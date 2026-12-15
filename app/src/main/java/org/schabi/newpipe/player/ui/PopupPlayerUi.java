@@ -254,6 +254,7 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         overlay.setLayoutParams(new android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        applyPopupRoundedOutline(overlay, radiusPx);
 
         final int btnSize = DeviceUtils.dpToPx(36, context);
         final int btnMargin = DeviceUtils.dpToPx(8, context);
@@ -263,19 +264,6 @@ public final class PopupPlayerUi extends VideoPlayerUi {
                 new android.graphics.drawable.GradientDrawable();
         circleBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         circleBg.setColor(0x66000000);
-
-        final View strokeFrame = new View(context);
-        final android.graphics.drawable.GradientDrawable borderDrawable =
-                new android.graphics.drawable.GradientDrawable();
-        borderDrawable.setColor(android.graphics.Color.TRANSPARENT);
-        borderDrawable.setCornerRadius(radiusPx);
-        borderDrawable.setStroke(DeviceUtils.dpToPx(1, context), 0x33FFFFFF);
-        strokeFrame.setBackground(borderDrawable);
-        strokeFrame.setClickable(false);
-        strokeFrame.setFocusable(false);
-        overlay.addView(strokeFrame, new android.widget.RelativeLayout.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
 
         // Top-Left: Play / Pause
         ytMiniPlayPauseBtn = new android.widget.ImageButton(context);

@@ -31,6 +31,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil3.imageLoader
 import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import coil3.toBitmap
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -485,6 +486,7 @@ class MusicPlayerSheetFragment : BottomSheetDialogFragment() {
         if (thumbUrl.isNullOrEmpty() || context == null) return
         val req = ImageRequest.Builder(requireContext())
             .data(thumbUrl)
+            .allowHardware(false)
             .target { result ->
                 val bmp = (result as? BitmapDrawable)?.bitmap ?: result.toBitmap()
                 val scaled = android.graphics.Bitmap.createScaledBitmap(bmp, 4, 4, true)
@@ -601,6 +603,16 @@ class MusicPlayerSheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun fetchLyrics(info: StreamInfo) {
+        val ctx = context
+        if (ctx != null) {
+            val offlineMeta = org.schabi.newpipe.util.DownloadMetadataStore
+                .getMetadata(ctx, null, info.url)
+            if (offlineMeta != null && offlineMeta.lyrics.isNotBlank()) {
+                cachedLyricsText = offlineMeta.lyrics
+                lyricsBody.text = offlineMeta.lyrics
+                return
+            }
+        }
         lyricsBody.text = "Searching lyrics..."
         val title = info.name ?: ""
         val artist = info.uploaderName ?: ""

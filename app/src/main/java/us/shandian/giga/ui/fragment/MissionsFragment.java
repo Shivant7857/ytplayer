@@ -68,8 +68,11 @@ public class MissionsFragment extends Fragment {
     private boolean mForceUpdate;
 
     private DownloadMission unsafeMissionTarget = null;
+    private us.shandian.giga.get.Mission exportTargetMission = null;
     private final ActivityResultLauncher<Intent> requestDownloadSaveAsLauncher =
             registerForActivityResult(new StartActivityForResult(), this::requestDownloadSaveAsResult);
+    private final ActivityResultLauncher<Intent> exportCustomLocationLauncher =
+            registerForActivityResult(new StartActivityForResult(), this::exportCustomLocationResult);
     private final ServiceConnection mConnection = new ServiceConnection() {
 
         @Override
@@ -80,6 +83,7 @@ public class MissionsFragment extends Fragment {
             mAdapter = new MissionAdapter(mContext, mBinder.getDownloadManager(), mEmpty, getView());
 
             mAdapter.setRecover(MissionsFragment.this::recoverMission);
+            mAdapter.setExportCustom(MissionsFragment.this::launchCustomExportPicker);
 
             setAdapterButtons();
 
@@ -399,6 +403,31 @@ public class MissionsFragment extends Fragment {
         }
 
         if (mBinder != null) mBinder.enableNotifications(true);
+    }
+
+    private void launchCustomExportPicker(@NonNull us.shandian.giga.get.Mission mission,
+                                          @NonNull String mimeType) {
+        if (mission.storage == null || mission.storage.isInvalid()) {
+            Toast.makeText(mContext, R.string.missing_file, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        exportTargetMission = mission;
+        final Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(mimeType)
+                .putExtra(Intent.EXTRA_TITLE, mission.storage.getName());
+        NoFileManagerSafeGuard.launchSafe(exportCustomLocationLauncher, intent, TAG, mContext);
+    }
+
+    private void exportCustomLocationResult(final ActivityResult result) {
+        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+            return;
+        }
+        final Uri destUri = result.getData().getData();
+        if (destUri != null && exportTargetMission != null) {
+            org.schabi.newpipe.util.DownloadMetadataStore.copyMissionToUri(
+                    mContext, exportTargetMission, destUri);
+        }
     }
 
     private void requestDownloadSaveAsResult(final ActivityResult result) {

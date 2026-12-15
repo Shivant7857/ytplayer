@@ -113,6 +113,10 @@ public final class ExtractorHelper {
 
     public static Single<StreamInfo> getStreamInfo(final int serviceId, final String url,
                                                    final boolean forceLoad) {
+        final StreamInfo offline = OfflineMediaPlaybackHelper.getCachedOfflineStreamInfo(url);
+        if (offline != null) {
+            return Single.just(offline);
+        }
         checkServiceId(serviceId);
         return checkCache(forceLoad, serviceId, url, InfoCache.Type.STREAM,
                 Single.fromCallable(() -> StreamInfo.getInfo(NewPipe.getService(serviceId), url)));
@@ -149,6 +153,10 @@ public final class ExtractorHelper {
     public static Single<CommentsInfo> getCommentsInfo(final int serviceId,
                                                        final String url,
                                                        final boolean forceLoad) {
+        final CommentsInfo offline = OfflineMediaPlaybackHelper.getCachedOfflineComments(url);
+        if (offline != null) {
+            return Single.just(offline);
+        }
         checkServiceId(serviceId);
         return checkCache(forceLoad, serviceId, url, InfoCache.Type.COMMENTS,
                 Single.fromCallable(() ->

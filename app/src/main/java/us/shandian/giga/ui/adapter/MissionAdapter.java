@@ -117,6 +117,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
     private MenuItem mPauseButton;
     private final View mEmptyMessage;
     private RecoverHelper mRecover;
+    private ExportCustomHelper mExportCustom;
     private final View mView;
     private final ArrayList<Mission> mHidden;
     private Snackbar mSnackbar;
@@ -707,8 +708,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         }
 
         if (id == R.id.save_to_gallery) {
-            DownloadMetadataStore.saveToGallery(
-                    mContext, h.item.mission, resolveMimeType(h.item.mission));
+            showSaveToGalleryChooser(h.item.mission);
             return true;
         } else if (id == R.id.menu_item_share) {
             shareFile(h.item.mission);
@@ -959,7 +959,8 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
 
             itemView.setOnClickListener(v -> {
                 if (item.mission instanceof FinishedMission) {
-                    viewWithFileProvider(item.mission);
+                    org.schabi.newpipe.util.OfflineMediaPlaybackHelper.playMissionInApp(
+                            mContext, item.mission);
                 }
             });
 
@@ -1054,7 +1055,46 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         }
     }
 
+    public void setExportCustom(@NonNull ExportCustomHelper helper) {
+        mExportCustom = helper;
+    }
+
+    private void showSaveToGalleryChooser(@NonNull Mission mission) {
+        final String mime = resolveMimeType(mission);
+        final String name = mission.storage != null && mission.storage.getName() != null
+                ? mission.storage.getName().toLowerCase(Locale.ROOT)
+                : "";
+        final boolean isAudio = mission.kind == 'a'
+                || mime.startsWith("audio/")
+                || name.endsWith(".mp3")
+                || name.endsWith(".m4a")
+                || name.endsWith(".opus")
+                || name.endsWith(".ogg");
+        final String presetLabel = isAudio
+                ? "Save to Downloads/ytplayer/Audio"
+                : "Save to Downloads/ytplayer/Video";
+        if (mExportCustom == null) {
+            DownloadMetadataStore.saveToGallery(mContext, mission, mime);
+            return;
+        }
+        new AlertDialog.Builder(mContext)
+                .setTitle("Save to Gallery / Downloads")
+                .setItems(new CharSequence[]{presetLabel, "Choose custom location..."},
+                        (dialog, which) -> {
+                            if (which == 0) {
+                                DownloadMetadataStore.saveToGallery(mContext, mission, mime);
+                            } else {
+                                mExportCustom.chooseLocation(mission, mime);
+                            }
+                        })
+                .show();
+    }
+
     public interface RecoverHelper {
         void tryRecover(DownloadMission mission);
+    }
+
+    public interface ExportCustomHelper {
+        void chooseLocation(Mission mission, String mimeType);
     }
 }

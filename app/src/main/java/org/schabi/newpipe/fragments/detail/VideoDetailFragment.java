@@ -1818,7 +1818,11 @@ public final class VideoDetailFragment
 
         updateTabs(info);
 
-        animate(binding.detailThumbnailPlayButton, true, 200);
+        if (isAutoplayEnabled()) {
+            binding.detailThumbnailPlayButton.setVisibility(View.GONE);
+        } else {
+            animate(binding.detailThumbnailPlayButton, true, 200);
+        }
         binding.detailVideoTitleView.setText(title);
 
         binding.detailSubChannelThumbnailView.setVisibility(View.GONE);
@@ -3175,15 +3179,20 @@ public final class VideoDetailFragment
 
         final int miniW = Math.round(Math.min(rootW, rootH) * 0.45f);
         final int miniH = Math.round(miniW * 9f / 16f);
+        final float targetScaleX = startW > 0 ? (miniW / (float) startW) : 0.45f;
+        final float targetScaleY = startH > 0 ? (miniH / (float) startH) : 0.45f;
         final int marginPx = DeviceUtils.dpToPx(12, requireContext());
         final int navH = ThemeHelper.getAndroidDimenPx(requireContext(), "navigation_bar_height");
         final int bottomOffset = DeviceUtils.dpToPx(84, requireContext()) + navH;
         final float targetX = Math.max(0f, rootW - miniW - marginPx);
         final float targetY = Math.max(0f, rootH - miniH - bottomOffset);
         final float targetRadius = DeviceUtils.dpToPx(18, requireContext());
+        final float detailSlidePx = DeviceUtils.dpToPx(40, requireContext());
 
         isInAppMiniPlayerMode = true;
         isMorphAnimating = true;
+        binding.detailThumbnailRootLayout.setPivotX(0f);
+        binding.detailThumbnailRootLayout.setPivotY(0f);
         binding.detailThumbnailRootLayout.setElevation(DeviceUtils.dpToPx(16, requireContext()));
         if (bottomSheetBehavior instanceof org.schabi.newpipe.player.gesture.CustomBottomSheetBehavior) {
             ((org.schabi.newpipe.player.gesture.CustomBottomSheetBehavior) bottomSheetBehavior)
@@ -3194,18 +3203,31 @@ public final class VideoDetailFragment
             miniRoot.setOnTapExpand(this::exitInAppMiniPlayerAndExpand);
             miniRoot.setMiniMode(true);
         }
-        binding.getRoot().setBackgroundColor(android.graphics.Color.TRANSPARENT);
 
-        binding.detailThumbnailRootLayout.setOutlineProvider(new android.view.ViewOutlineProvider() {
-            @Override
-            public void getOutline(final View view, final android.graphics.Outline outline) {
-                if (view.getWidth() > 0 && view.getHeight() > 0) {
-                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(),
-                            currentMiniCornerRadiusPx);
-                }
-            }
-        });
-        binding.detailThumbnailRootLayout.setClipToOutline(true);
+        final android.graphics.drawable.ColorDrawable rootBgDrawable =
+                new android.graphics.drawable.ColorDrawable(ThemeHelper.resolveColorFromAttr(
+                        requireContext(), android.R.attr.windowBackground));
+        binding.getRoot().setBackground(rootBgDrawable);
+
+        final android.view.ViewOutlineProvider miniOutlineProvider =
+                new android.view.ViewOutlineProvider() {
+                    @Override
+                    public void getOutline(final View view,
+                                           final android.graphics.Outline outline) {
+                        if (view.getWidth() > 0 && view.getHeight() > 0) {
+                            outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(),
+                                    currentMiniCornerRadiusPx);
+                        }
+                    }
+                };
+        for (final View clipTarget : new View[]{
+                binding.detailThumbnailRootLayout,
+                binding.playerPlaceholder,
+                binding.detailThumbnailImageView
+        }) {
+            clipTarget.setOutlineProvider(miniOutlineProvider);
+            clipTarget.setClipToOutline(true);
+        }
 
         if (isPlayerAvailable()) {
             player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
@@ -3213,16 +3235,6 @@ public final class VideoDetailFragment
         }
 
         binding.detailMainContent.animate().cancel();
-        binding.detailMainContent.animate()
-                .alpha(0f)
-                .setDuration(180L)
-                .withEndAction(() -> {
-                    if (binding != null && isInAppMiniPlayerMode) {
-                        binding.detailMainContent.setVisibility(View.GONE);
-                    }
-                })
-                .start();
-
         final float startX = binding.detailThumbnailRootLayout.getTranslationX();
         final float startY = binding.detailThumbnailRootLayout.getTranslationY();
         miniMorphAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f);
@@ -3234,28 +3246,61 @@ public final class VideoDetailFragment
                 return;
             }
             final float f = (float) anim.getAnimatedValue();
-            final int curW = Math.round(startW + (miniW - startW) * f);
-            final int curH = Math.round(startH + (miniH - startH) * f);
-            final android.view.ViewGroup.LayoutParams rlp =
-                    binding.detailThumbnailRootLayout.getLayoutParams();
-            rlp.width = curW;
-            rlp.height = curH;
-            binding.detailThumbnailRootLayout.setLayoutParams(rlp);
-            final android.view.ViewGroup.LayoutParams plp =
-                    binding.playerPlaceholder.getLayoutParams();
-            plp.width = curW;
-            plp.height = curH;
-            binding.playerPlaceholder.setLayoutParams(plp);
-
+            final float sx = 1f + (targetScaleX - 1f) * f;
+            final float sy = 1f + (targetScaleY - 1f) * f;
+            binding.detailThumbnailRootLayout.setScaleX(sx);
+            binding.detailThumbnailRootLayout.setScaleY(sy);
             binding.detailThumbnailRootLayout.setTranslationX(startX + (targetX - startX) * f);
             binding.detailThumbnailRootLayout.setTranslationY(startY + (targetY - startY) * f);
-            currentMiniCornerRadiusPx = targetRadius * f;
+
+            currentMiniCornerRadiusPx = (targetRadius / Math.max(0.05f, sx)) * f;
             binding.detailThumbnailRootLayout.invalidateOutline();
+            binding.playerPlaceholder.invalidateOutline();
+            binding.detailThumbnailImageView.invalidateOutline();
+            if (isPlayerAvailable()) {
+                player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
+                        ui.updateInAppMiniCornerRadius(currentMiniCornerRadiusPx));
+            }
+
+            binding.detailMainContent.setAlpha(Math.max(0f, 1f - f));
+            binding.detailMainContent.setTranslationY(detailSlidePx * f);
+            rootBgDrawable.setAlpha(Math.max(0, Math.round(255f * (1f - f))));
         });
         miniMorphAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(final android.animation.Animator animation) {
                 isMorphAnimating = false;
+                if (binding == null || !isInAppMiniPlayerMode) {
+                    return;
+                }
+                binding.detailMainContent.setVisibility(View.GONE);
+                binding.detailMainContent.setAlpha(1f);
+                binding.detailMainContent.setTranslationY(0f);
+                binding.getRoot().setBackgroundColor(android.graphics.Color.TRANSPARENT);
+
+                binding.detailThumbnailRootLayout.setScaleX(1f);
+                binding.detailThumbnailRootLayout.setScaleY(1f);
+                final android.view.ViewGroup.LayoutParams rlp =
+                        binding.detailThumbnailRootLayout.getLayoutParams();
+                rlp.width = miniW;
+                rlp.height = miniH;
+                binding.detailThumbnailRootLayout.setLayoutParams(rlp);
+                final android.view.ViewGroup.LayoutParams plp =
+                        binding.playerPlaceholder.getLayoutParams();
+                plp.width = miniW;
+                plp.height = miniH;
+                binding.playerPlaceholder.setLayoutParams(plp);
+                binding.detailThumbnailRootLayout.setTranslationX(targetX);
+                binding.detailThumbnailRootLayout.setTranslationY(targetY);
+
+                currentMiniCornerRadiusPx = targetRadius;
+                binding.detailThumbnailRootLayout.invalidateOutline();
+                binding.playerPlaceholder.invalidateOutline();
+                binding.detailThumbnailImageView.invalidateOutline();
+                if (isPlayerAvailable()) {
+                    player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
+                            ui.updateInAppMiniCornerRadius(targetRadius));
+                }
             }
         });
         miniMorphAnimator.start();
@@ -3288,25 +3333,46 @@ public final class VideoDetailFragment
                 ? binding.getRoot().getWidth() : metrics.widthPixels;
         final int targetH = (int) (metrics.heightPixels > metrics.widthPixels
                 ? targetW / (16.0f / 9.0f) : metrics.heightPixels / 2.0f);
-        final int startW = binding.detailThumbnailRootLayout.getWidth();
-        final int startH = binding.detailThumbnailRootLayout.getHeight();
+        final int startW = Math.max(1, Math.round(
+                binding.detailThumbnailRootLayout.getWidth()
+                        * binding.detailThumbnailRootLayout.getScaleX()));
+        final int startH = Math.max(1, Math.round(
+                binding.detailThumbnailRootLayout.getHeight()
+                        * binding.detailThumbnailRootLayout.getScaleY()));
         final float startX = binding.detailThumbnailRootLayout.getTranslationX();
         final float startY = binding.detailThumbnailRootLayout.getTranslationY();
-        final float startRadius = currentMiniCornerRadiusPx;
+        final float startRadius = DeviceUtils.dpToPx(18, requireContext());
+        final float startScaleX = targetW > 0 ? (startW / (float) targetW) : 0.45f;
+        final float startScaleY = targetH > 0 ? (startH / (float) targetH) : 0.45f;
+        final float detailSlidePx = DeviceUtils.dpToPx(40, requireContext());
 
-        final int bgColor = ThemeHelper.resolveColorFromAttr(
-                requireContext(), android.R.attr.windowBackground);
-        binding.getRoot().setBackgroundColor(bgColor);
+        final android.graphics.drawable.ColorDrawable rootBgDrawable =
+                new android.graphics.drawable.ColorDrawable(ThemeHelper.resolveColorFromAttr(
+                        requireContext(), android.R.attr.windowBackground));
+        rootBgDrawable.setAlpha(0);
+        binding.getRoot().setBackground(rootBgDrawable);
 
         binding.detailMainContent.setVisibility(View.VISIBLE);
         binding.detailMainContent.setAlpha(0f);
-        binding.detailMainContent.setTranslationY(DeviceUtils.dpToPx(40, requireContext()));
-        binding.detailMainContent.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(280L)
-                .setStartDelay(60L)
-                .start();
+        binding.detailMainContent.setTranslationY(detailSlidePx);
+
+        // Expand layout params once up front and animate smoothly via GPU scale + translation
+        binding.detailThumbnailRootLayout.setPivotX(0f);
+        binding.detailThumbnailRootLayout.setPivotY(0f);
+        final android.view.ViewGroup.LayoutParams initRlp =
+                binding.detailThumbnailRootLayout.getLayoutParams();
+        initRlp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+        initRlp.height = targetH;
+        binding.detailThumbnailRootLayout.setLayoutParams(initRlp);
+        final android.view.ViewGroup.LayoutParams initPlp =
+                binding.playerPlaceholder.getLayoutParams();
+        initPlp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+        initPlp.height = targetH;
+        binding.playerPlaceholder.setLayoutParams(initPlp);
+        binding.detailThumbnailRootLayout.setScaleX(startScaleX);
+        binding.detailThumbnailRootLayout.setScaleY(startScaleY);
+        binding.detailThumbnailRootLayout.setTranslationX(startX);
+        binding.detailThumbnailRootLayout.setTranslationY(startY);
 
         miniMorphAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f);
         miniMorphAnimator.setDuration(300L);
@@ -3317,23 +3383,25 @@ public final class VideoDetailFragment
                 return;
             }
             final float f = (float) anim.getAnimatedValue();
-            final int curW = Math.round(startW + (targetW - startW) * f);
-            final int curH = Math.round(startH + (targetH - startH) * f);
-            final android.view.ViewGroup.LayoutParams rlp =
-                    binding.detailThumbnailRootLayout.getLayoutParams();
-            rlp.width = curW;
-            rlp.height = curH;
-            binding.detailThumbnailRootLayout.setLayoutParams(rlp);
-            final android.view.ViewGroup.LayoutParams plp =
-                    binding.playerPlaceholder.getLayoutParams();
-            plp.width = curW;
-            plp.height = curH;
-            binding.playerPlaceholder.setLayoutParams(plp);
-
+            final float sx = startScaleX + (1f - startScaleX) * f;
+            final float sy = startScaleY + (1f - startScaleY) * f;
+            binding.detailThumbnailRootLayout.setScaleX(sx);
+            binding.detailThumbnailRootLayout.setScaleY(sy);
             binding.detailThumbnailRootLayout.setTranslationX(startX * (1f - f));
             binding.detailThumbnailRootLayout.setTranslationY(startY * (1f - f));
-            currentMiniCornerRadiusPx = startRadius * (1f - f);
+
+            currentMiniCornerRadiusPx = (startRadius / Math.max(0.05f, sx)) * (1f - f);
             binding.detailThumbnailRootLayout.invalidateOutline();
+            binding.playerPlaceholder.invalidateOutline();
+            binding.detailThumbnailImageView.invalidateOutline();
+            if (isPlayerAvailable()) {
+                player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
+                        ui.updateInAppMiniCornerRadius(currentMiniCornerRadiusPx));
+            }
+
+            binding.detailMainContent.setAlpha(f);
+            binding.detailMainContent.setTranslationY(detailSlidePx * (1f - f));
+            rootBgDrawable.setAlpha(Math.min(255, Math.round(255f * f)));
         });
         miniMorphAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
@@ -3342,22 +3410,22 @@ public final class VideoDetailFragment
                 if (binding == null) {
                     return;
                 }
-                binding.detailThumbnailRootLayout.setClipToOutline(false);
-                binding.detailThumbnailRootLayout.setElevation(0f);
-                binding.detailThumbnailRootLayout.setOutlineProvider(
-                        android.view.ViewOutlineProvider.BACKGROUND);
-                final android.view.ViewGroup.LayoutParams rlp =
-                        binding.detailThumbnailRootLayout.getLayoutParams();
-                rlp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
-                rlp.height = targetH;
-                binding.detailThumbnailRootLayout.setLayoutParams(rlp);
-                final android.view.ViewGroup.LayoutParams plp =
-                        binding.playerPlaceholder.getLayoutParams();
-                plp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
-                plp.height = targetH;
-                binding.playerPlaceholder.setLayoutParams(plp);
+                rootBgDrawable.setAlpha(255);
+                binding.detailMainContent.setAlpha(1f);
+                binding.detailMainContent.setTranslationY(0f);
+                binding.detailThumbnailRootLayout.setScaleX(1f);
+                binding.detailThumbnailRootLayout.setScaleY(1f);
                 binding.detailThumbnailRootLayout.setTranslationX(0f);
                 binding.detailThumbnailRootLayout.setTranslationY(0f);
+                for (final View clipTarget : new View[]{
+                        binding.detailThumbnailRootLayout,
+                        binding.playerPlaceholder,
+                        binding.detailThumbnailImageView
+                }) {
+                    clipTarget.setClipToOutline(false);
+                    clipTarget.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+                }
+                binding.detailThumbnailRootLayout.setElevation(0f);
                 if (isPlayerAvailable()) {
                     player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
                             ui.setInAppMiniMode(false, null));
@@ -3392,7 +3460,16 @@ public final class VideoDetailFragment
                     requireContext(), android.R.attr.windowBackground));
             binding.detailMainContent.setVisibility(View.VISIBLE);
             binding.detailMainContent.setAlpha(1f);
-            binding.detailThumbnailRootLayout.setClipToOutline(false);
+            binding.detailThumbnailRootLayout.setScaleX(1f);
+            binding.detailThumbnailRootLayout.setScaleY(1f);
+            for (final View clipTarget : new View[]{
+                    binding.detailThumbnailRootLayout,
+                    binding.playerPlaceholder,
+                    binding.detailThumbnailImageView
+            }) {
+                clipTarget.setClipToOutline(false);
+                clipTarget.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+            }
             binding.detailThumbnailRootLayout.setElevation(0f);
             binding.detailThumbnailRootLayout.setTranslationX(0f);
             binding.detailThumbnailRootLayout.setTranslationY(0f);

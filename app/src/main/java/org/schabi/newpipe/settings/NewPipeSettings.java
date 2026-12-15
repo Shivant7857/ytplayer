@@ -4,10 +4,12 @@ import static org.schabi.newpipe.extractor.utils.Utils.isNullOrEmpty;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.preference.PreferenceManager;
 
@@ -61,35 +63,96 @@ public final class NewPipeSettings {
         PreferenceManager.setDefaultValues(context, R.xml.debug_settings, true);
         PreferenceManager.setDefaultValues(context, R.xml.backup_restore_settings, true);
 
+        // Migrate existing installs that never chose a custom SAF tree so downloads automatically
+        // land in app-owned root ytplayer/Video & ytplayer/Audio with zero folder prompts.
+        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        if (!prefs.getBoolean("yt_download_app_root_v1", false)) {
+            final String videoKey = context.getString(R.string.download_path_video_key);
+            final String audioKey = context.getString(R.string.download_path_audio_key);
+            final SharedPreferences.Editor dlEd = prefs.edit()
+                    .putBoolean("yt_download_app_root_v1", true);
+            final String curV = prefs.getString(videoKey, "");
+            if (isNullOrEmpty(curV) || curV.startsWith(File.separator)) {
+                dlEd.putString(videoKey,
+                        Uri.fromFile(getAppRootDownloadDir(context, "Video")).toString());
+            }
+            final String curA = prefs.getString(audioKey, "");
+            if (isNullOrEmpty(curA) || curA.startsWith(File.separator)) {
+                dlEd.putString(audioKey,
+                        Uri.fromFile(getAppRootDownloadDir(context, "Audio")).toString());
+            }
+            dlEd.apply();
+        }
+
         saveDefaultVideoDownloadDirectory(context);
         saveDefaultAudioDownloadDirectory(context);
+
+        // Migrate existing installs that still had Wi-Fi-only autoplay persisted so video
+        // thumbnails auto-play by default on mobile data (5G/LTE) as well.
+        if (!prefs.getBoolean("yt_autoplay_always_migrated_v1", false)) {
+            final String autoplayKey = context.getString(R.string.autoplay_key);
+            final String wifiKey = context.getString(R.string.autoplay_wifi_key);
+            final String alwaysKey = context.getString(R.string.autoplay_always_key);
+            final String currentAutoplay = prefs.getString(autoplayKey, "");
+            final SharedPreferences.Editor ed = prefs.edit()
+                    .putBoolean("yt_autoplay_always_migrated_v1", true);
+            if (currentAutoplay.isEmpty() || wifiKey.equals(currentAutoplay)) {
+                ed.putString(autoplayKey, alwaysKey);
+            }
+            ed.apply();
+        }
 
         disableMediaTunnelingIfNecessary(context);
     }
 
-    static void saveDefaultVideoDownloadDirectory(final Context context) {
-        saveDefaultDirectory(context, R.string.download_path_video_key,
-                Environment.DIRECTORY_MOVIES);
+    public static void saveDefaultVideoDownloadDirectory(final Context context) {
+        saveDefaultDirectory(context, R.string.download_path_video_key, "Video");
     }
 
-    static void saveDefaultAudioDownloadDirectory(final Context context) {
-        saveDefaultDirectory(context, R.string.download_path_audio_key,
-                Environment.DIRECTORY_MUSIC);
+    public static void saveDefaultAudioDownloadDirectory(final Context context) {
+        saveDefaultDirectory(context, R.string.download_path_audio_key, "Audio");
     }
 
     private static void saveDefaultDirectory(final Context context, final int keyID,
-                                             final String defaultDirectoryName) {
-        if (!useStorageAccessFramework(context)) {
-            final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-            final String key = context.getString(keyID);
-            final String downloadPath = prefs.getString(key, null);
-            if (!isNullOrEmpty(downloadPath)) {
-                return;
-            }
+                                             final String subFolder) {
+        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        final String key = context.getString(keyID);
+        final String downloadPath = prefs.getString(key, null);
+        if (!isNullOrEmpty(downloadPath)) {
+            return;
+        }
+        prefs.edit().putString(key,
+                Uri.fromFile(getAppRootDownloadDir(context, subFolder)).toString()).apply();
+    }
 
-            final SharedPreferences.Editor spEditor = prefs.edit();
-            spEditor.putString(key, getNewPipeChildFolderPathForDir(getDir(defaultDirectoryName)));
-            spEditor.apply();
+    @NonNull
+    public static File getAppRootDownloadDir(@NonNull final Context context,
+                                             @NonNull final String subFolder) {
+        File base = context.getExternalFilesDir(null);
+        if (base == null) {
+            base = context.getFilesDir();
+        }
+        final File target = new File(base, "ytplayer/" + subFolder);
+        if (!target.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            target.mkdirs();
+        }
+        return target;
+    }
+
+    public static boolean isAppOwnedDirectPath(@NonNull final Context context,
+                                               @Nullable final String uriString) {
+        if (uriString == null || !uriString.startsWith("file:")) {
+            return false;
+        }
+        try {
+            final File ext = context.getExternalFilesDir(null);
+            final File files = context.getFilesDir();
+            final String path = new File(java.net.URI.create(uriString)).getAbsolutePath();
+            return (ext != null && path.startsWith(ext.getAbsolutePath()))
+                    || (files != null && path.startsWith(files.getAbsolutePath()));
+        } catch (final Exception ignored) {
+            return false;
         }
     }
 

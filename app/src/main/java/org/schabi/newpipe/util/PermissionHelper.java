@@ -28,8 +28,11 @@ public final class PermissionHelper {
     private PermissionHelper() { }
 
     public static boolean checkStoragePermissions(final Activity activity, final int requestCode) {
-        if (NewPipeSettings.useStorageAccessFramework(activity)) {
-            return true; // Storage permissions are not needed for SAF
+        if (requestCode == DOWNLOAD_DIALOG_REQUEST_CODE
+                || requestCode == DOWNLOADS_REQUEST_CODE
+                || NewPipeSettings.useStorageAccessFramework(activity)) {
+            // App-owned ytplayer/Video & ytplayer/Audio root directories require zero permissions
+            return true;
         }
 
         if (!checkReadStoragePermissions(activity, requestCode)) {

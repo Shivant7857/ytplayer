@@ -766,10 +766,12 @@ public class DownloadDialog extends DialogFragment
     }
 
     private void prepareSelectedDownload() {
-        final StoredDirectoryHelper mainStorage;
+        StoredDirectoryHelper mainStorage;
         final MediaFormat format;
         final String selectedMediaType;
         final long size;
+        final boolean isAudio = dialogBinding.videoAudioGroup.getCheckedRadioButtonId()
+                == R.id.audio_button;
 
         // first, build the filename and get the output folder (if possible)
         // later, run a very very very large file checking logic
@@ -816,24 +818,39 @@ public class DownloadDialog extends DialogFragment
             throw new RuntimeException("No stream selected");
         }
 
-        if (!askForSavePath && (mainStorage == null
-                || mainStorage.isDirect() == NewPipeSettings.useStorageAccessFramework(context)
-                || mainStorage.isInvalidSafStorage())) {
-            // Pick new download folder if one of:
-            // - Download folder is not set
-            // - Download folder uses SAF while SAF is disabled
-            // - Download folder doesn't use SAF while SAF is enabled
-            // - Download folder uses SAF but the user manually revoked access to it
-            Toast.makeText(context, getString(R.string.no_dir_yet),
-                    Toast.LENGTH_LONG).show();
+        final boolean needsAppRootFallback = !askForSavePath && (mainStorage == null
+                || mainStorage.isInvalidSafStorage()
+                || (mainStorage.isDirect()
+                && !NewPipeSettings.isAppOwnedDirectPath(
+                        context, mainStorage.getUri().toString())
+                && NewPipeSettings.useStorageAccessFramework(context)));
 
-            if (dialogBinding.videoAudioGroup.getCheckedRadioButtonId() == R.id.audio_button) {
-                launchDirectoryPicker(requestDownloadPickAudioFolderLauncher);
-            } else {
-                launchDirectoryPicker(requestDownloadPickVideoFolderLauncher);
+        if (needsAppRootFallback) {
+            try {
+                final String subFolder = isAudio ? "Audio" : "Video";
+                final String prefKey = isAudio
+                        ? getString(R.string.download_path_audio_key)
+                        : getString(R.string.download_path_video_key);
+                final String tag = isAudio
+                        ? DownloadManager.TAG_AUDIO
+                        : DownloadManager.TAG_VIDEO;
+                final Uri appRootUri = Uri.fromFile(
+                        NewPipeSettings.getAppRootDownloadDir(context, subFolder));
+                prefs.edit().putString(prefKey, appRootUri.toString()).apply();
+                mainStorage = new StoredDirectoryHelper(context, appRootUri, tag);
+                if (isAudio) {
+                    mainStorageAudio = mainStorage;
+                } else {
+                    mainStorageVideo = mainStorage;
+                }
+            } catch (final IOException e) {
+                if (isAudio) {
+                    launchDirectoryPicker(requestDownloadPickAudioFolderLauncher);
+                } else {
+                    launchDirectoryPicker(requestDownloadPickVideoFolderLauncher);
+                }
+                return;
             }
-
-            return;
         }
 
         if (askForSavePath) {

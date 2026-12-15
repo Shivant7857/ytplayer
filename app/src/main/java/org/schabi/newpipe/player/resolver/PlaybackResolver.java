@@ -262,6 +262,16 @@ public interface PlaybackResolver extends Resolver<StreamInfo, MediaSource> {
                                         final StreamInfo streamInfo,
                                         final String cacheKey,
                                         final MediaItemTag metadata) throws ResolverException {
+        if (stream.isUrl() && (stream.getContent().startsWith("file:")
+                || stream.getContent().startsWith("content:"))) {
+            throwResolverExceptionIfUrlNullOrEmpty(stream.getContent());
+            return dataSource.getLocalMediaSourceFactory().createMediaSource(
+                    new MediaItem.Builder()
+                            .setTag(metadata)
+                            .setUri(Uri.parse(stream.getContent()))
+                            .build());
+        }
+
         if (streamInfo.getService() == ServiceList.YouTube) {
             return createYoutubeMediaSource(stream, streamInfo, dataSource, cacheKey, metadata);
         }
