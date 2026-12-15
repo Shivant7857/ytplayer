@@ -950,7 +950,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         animate(binding.surfaceForeground, true, 100);
     }
 
-    private void animatePlayButtons(final boolean show, final long duration) {
+    protected void animatePlayButtons(final boolean show, final long duration) {
         animate(binding.playPauseButton, show, duration, AnimationType.SCALE_AND_ALPHA);
 
         @Nullable final PlayQueue playQueue = player.getPlayQueue();

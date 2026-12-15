@@ -233,6 +233,9 @@ public class DownloadDialog extends DialogFragment
                 askForSavePath = mgr.askForSavePath();
 
                 okButton.setEnabled(true);
+                if (dialogBinding != null) {
+                    dialogBinding.downloadCtaButton.setEnabled(true);
+                }
 
                 context.unbindService(this);
             }
@@ -311,6 +314,9 @@ public class DownloadDialog extends DialogFragment
         dialogBinding.videoAudioGroup.setOnCheckedChangeListener(this);
 
         initToolbar(dialogBinding.toolbarLayout.toolbar);
+        dialogBinding.toolbarLayout.ytToolbarBrand.setVisibility(View.GONE);
+        dialogBinding.toolbarLayout.ytToolbarNotifications.setVisibility(View.GONE);
+        dialogBinding.downloadCtaButton.setOnClickListener(v -> prepareSelectedDownload());
         setupDownloadOptions();
 
         prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
@@ -354,6 +360,16 @@ public class DownloadDialog extends DialogFragment
             }
             return false;
         });
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (getDialog() != null && getDialog().getWindow() != null) {
+            getDialog().getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            final int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.94f);
+            getDialog().getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
     }
 
     @Override

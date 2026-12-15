@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/yt_dark_bg">
+    android:background="?attr/yt_bg">
 
     <org.schabi.newpipe.views.NewPipeTextView
         android:id="@+id/correct_suggestion"
@@ -93,12 +93,12 @@
         android:id="@+id/suggestions_panel"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/yt_dark_bg"
+        android:background="?attr/yt_bg"
         android:focusable="true"
         android:focusableInTouchMode="true"
         android:orientation="vertical"
         android:visibility="gone"
-        tools:background="@color/yt_dark_bg"
+        tools:background="?attr/yt_bg"
         tools:visibility="visible">
 
         <androidx.recyclerview.widget.RecyclerView

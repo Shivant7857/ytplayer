@@ -25,13 +25,13 @@
             android:layout_height="20dp"
             android:layout_marginEnd="16dp"
             android:src="@drawable/ic_headset"
-            app:tint="@color/yt_dark_text_primary" />
+            app:tint="?attr/yt_text_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Play in background"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -52,13 +52,13 @@
             android:layout_height="20dp"
             android:layout_marginEnd="16dp"
             android:src="@drawable/ic_playlist_play"
-            app:tint="@color/yt_dark_text_primary" />
+            app:tint="?attr/yt_text_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Play next in queue"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -79,13 +79,13 @@
             android:layout_height="20dp"
             android:layout_marginEnd="16dp"
             android:src="@drawable/ic_playlist_add"
-            app:tint="@color/yt_dark_text_primary" />
+            app:tint="?attr/yt_text_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Play last in queue"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -106,13 +106,13 @@
             android:layout_height="20dp"
             android:layout_marginEnd="16dp"
             android:src="@drawable/ic_history"
-            app:tint="@color/yt_dark_text_primary" />
+            app:tint="?attr/yt_text_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Save to Watch Later"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -133,13 +133,13 @@
             android:layout_height="20dp"
             android:layout_marginEnd="16dp"
             android:src="@drawable/ic_bookmark"
-            app:tint="@color/yt_dark_text_primary" />
+            app:tint="?attr/yt_text_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Save to playlist"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -160,13 +160,13 @@
             android:layout_height="20dp"
             android:layout_marginEnd="16dp"
             android:src="@drawable/ic_file_download"
-            app:tint="@color/yt_dark_text_primary" />
+            app:tint="?attr/yt_text_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Download"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -187,13 +187,13 @@
             android:layout_height="20dp"
             android:layout_marginEnd="16dp"
             android:src="@drawable/ic_share"
-            app:tint="@color/yt_dark_text_primary" />
+            app:tint="?attr/yt_text_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Share"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -214,14 +214,14 @@
             android:layout_height="20dp"
             android:layout_marginEnd="16dp"
             android:src="@drawable/ic_tv"
-            app:tint="@color/yt_dark_text_primary" />
+            app:tint="?attr/yt_text_primary" />
 
         <TextView
             android:id="@+id/menu_subscribe_toggle_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Subscribe"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -242,14 +242,14 @@
             android:layout_height="20dp"
             android:layout_marginEnd="16dp"
             android:src="@drawable/ic_close"
-            app:tint="@color/yt_dark_text_primary" />
+            app:tint="?attr/yt_text_primary" />
 
         <TextView
             android:id="@+id/menu_hide_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Not interested"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -271,13 +271,13 @@
             android:layout_height="20dp"
             android:layout_marginEnd="16dp"
             android:src="@drawable/ic_yt_person"
-            app:tint="@color/yt_dark_text_primary" />
+            app:tint="?attr/yt_text_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Don't recommend channel"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="14sp" />
     </LinearLayout>
 

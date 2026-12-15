@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/yt_dark_bg"
+    android:background="?attr/yt_bg"
     android:orientation="vertical">
 
     <!-- Top Subscribed Channels Avatar Row + "All" button -->
@@ -58,13 +59,14 @@
             android:layout_width="16dp"
             android:layout_height="16dp"
             android:layout_marginEnd="6dp"
-            android:src="@drawable/ic_yt_person" />
+            android:src="@drawable/ic_yt_person"
+            app:tint="?attr/yt_text_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Visit channel"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -73,7 +75,7 @@
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/yt_dark_bg"
+        android:background="?attr/yt_bg"
         android:clipToPadding="false"
         android:paddingHorizontal="12dp"
         android:paddingVertical="8dp"
@@ -94,7 +96,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
                 android:text="All"
-                android:textColor="@color/yt_dark_chip_active_text"
+                android:textColor="?attr/yt_chip_active_text"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -107,7 +109,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
                 android:text="Today"
-                android:textColor="@color/yt_dark_text_primary"
+                android:textColor="?attr/yt_text_primary"
                 android:textSize="14sp" />
 
             <TextView
@@ -119,7 +121,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
                 android:text="Videos"
-                android:textColor="@color/yt_dark_text_primary"
+                android:textColor="?attr/yt_text_primary"
                 android:textSize="14sp" />
 
             <TextView
@@ -131,7 +133,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
                 android:text="Live"
-                android:textColor="@color/yt_dark_text_primary"
+                android:textColor="?attr/yt_text_primary"
                 android:textSize="14sp" />
 
             <TextView
@@ -142,7 +144,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
                 android:text="Unwatched"
-                android:textColor="@color/yt_dark_text_primary"
+                android:textColor="?attr/yt_text_primary"
                 android:textSize="14sp" />
 
         </LinearLayout>
@@ -175,7 +177,7 @@
             android:gravity="center"
             android:padding="24dp"
             android:text="No subscribed videos yet.\nTap 'All' or subscribe to channels to see them here."
-            android:textColor="@color/yt_dark_text_secondary"
+            android:textColor="?attr/yt_text_secondary"
             android:textSize="14sp"
             android:visibility="gone" />
     </FrameLayout>

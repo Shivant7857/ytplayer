@@ -47,7 +47,6 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.TooltipCompat;
 import androidx.collection.SparseArrayCompat;
-import androidx.core.content.ContextCompat;
 import androidx.core.text.HtmlCompat;
 import androidx.core.view.SoftwareKeyboardControllerCompat;
 import androidx.preference.PreferenceManager;
@@ -84,6 +83,7 @@ import org.schabi.newpipe.util.DeviceUtils;
 import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.ServiceHelper;
+import org.schabi.newpipe.util.ThemeHelper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -430,9 +430,9 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         }
         if (searchEditText != null && getContext() != null) {
             searchEditText.setTextColor(
-                    ContextCompat.getColor(requireContext(), R.color.yt_dark_text_primary));
+                    ThemeHelper.resolveColorFromAttr(requireContext(), R.attr.yt_text_primary));
             searchEditText.setHintTextColor(
-                    ContextCompat.getColor(requireContext(), R.color.yt_dark_text_secondary));
+                    ThemeHelper.resolveColorFromAttr(requireContext(), R.attr.yt_text_secondary));
         }
         if (searchVoice != null) {
             searchVoice.setVisibility(View.VISIBLE);

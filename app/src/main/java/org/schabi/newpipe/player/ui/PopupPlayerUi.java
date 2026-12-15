@@ -14,6 +14,8 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.PixelFormat;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Gravity;
@@ -27,6 +29,7 @@ import android.view.animation.AnticipateInterpolator;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.math.MathUtils;
 
@@ -41,6 +44,7 @@ import org.schabi.newpipe.player.gesture.BasePlayerGestureListener;
 import org.schabi.newpipe.player.gesture.PopupPlayerGestureListener;
 import org.schabi.newpipe.player.helper.PlayerHelper;
 import org.schabi.newpipe.util.DeviceUtils;
+import org.schabi.newpipe.util.ThemeHelper;
 
 public final class PopupPlayerUi extends VideoPlayerUi {
     private static final String TAG = PopupPlayerUi.class.getSimpleName();
@@ -67,10 +71,15 @@ public final class PopupPlayerUi extends VideoPlayerUi {
 
     private boolean isPopupClosing = false;
 
+    private static final long YT_MINI_CONTROLS_HIDE_DELAY_MS = 2500L;
+
     private int screenWidth;
     private int screenHeight;
     private android.widget.ImageButton ytMiniPlayPauseBtn;
+    private android.widget.ImageButton ytMiniCloseBtn;
     private android.widget.ProgressBar ytMiniProgressBar;
+    private final Handler ytMiniControlsHandler = new Handler(Looper.getMainLooper());
+    private final Runnable ytMiniHideRunnable = this::hideYtMiniOverlayControls;
 
     /*//////////////////////////////////////////////////////////////////////////
     // Popup player window manager
@@ -139,7 +148,7 @@ public final class PopupPlayerUi extends VideoPlayerUi {
 
     private void setupYtMiniOverlay() {
         final View root = binding.getRoot();
-        final float radiusPx = DeviceUtils.dpToPx(14, context);
+        final float radiusPx = DeviceUtils.dpToPx(18, context);
         root.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
             public void getOutline(final View view, final android.graphics.Outline outline) {
@@ -188,24 +197,25 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         ytMiniPlayPauseBtn.setOnClickListener(v -> {
             player.playPause();
             updateYtMiniPlayPauseIcon();
+            showYtMiniOverlayControls(player.isPlaying());
         });
         overlay.addView(ytMiniPlayPauseBtn);
 
         // Top-Right: Close (X)
-        final android.widget.ImageButton closeBtn = new android.widget.ImageButton(context);
+        ytMiniCloseBtn = new android.widget.ImageButton(context);
         final android.widget.RelativeLayout.LayoutParams closeLp =
                 new android.widget.RelativeLayout.LayoutParams(btnSize, btnSize);
         closeLp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_END);
         closeLp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_TOP);
         closeLp.setMargins(0, btnMargin, btnMargin, 0);
-        closeBtn.setLayoutParams(closeLp);
-        closeBtn.setPadding(btnPad, btnPad, btnPad, btnPad);
-        closeBtn.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        closeBtn.setBackground(circleBg.getConstantState().newDrawable().mutate());
-        closeBtn.setColorFilter(android.graphics.Color.WHITE);
-        closeBtn.setImageResource(R.drawable.ic_close);
-        closeBtn.setOnClickListener(v -> closePopup());
-        overlay.addView(closeBtn);
+        ytMiniCloseBtn.setLayoutParams(closeLp);
+        ytMiniCloseBtn.setPadding(btnPad, btnPad, btnPad, btnPad);
+        ytMiniCloseBtn.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        ytMiniCloseBtn.setBackground(circleBg.getConstantState().newDrawable().mutate());
+        ytMiniCloseBtn.setColorFilter(android.graphics.Color.WHITE);
+        ytMiniCloseBtn.setImageResource(R.drawable.ic_close);
+        ytMiniCloseBtn.setOnClickListener(v -> closePopup());
+        overlay.addView(ytMiniCloseBtn);
 
         // Bottom: thin progress bar
         ytMiniProgressBar = new android.widget.ProgressBar(
@@ -224,6 +234,51 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         overlay.addView(ytMiniProgressBar);
 
         rootGroup.addView(overlay);
+        showYtMiniOverlayControls(player.isPlaying());
+    }
+
+    private void showYtMiniOverlayControls(final boolean autoHide) {
+        ytMiniControlsHandler.removeCallbacks(ytMiniHideRunnable);
+        animateMiniButton(ytMiniPlayPauseBtn, true);
+        animateMiniButton(ytMiniCloseBtn, true);
+        if (autoHide) {
+            ytMiniControlsHandler.postDelayed(ytMiniHideRunnable, YT_MINI_CONTROLS_HIDE_DELAY_MS);
+        }
+    }
+
+    private void hideYtMiniOverlayControls() {
+        ytMiniControlsHandler.removeCallbacks(ytMiniHideRunnable);
+        animateMiniButton(ytMiniPlayPauseBtn, false);
+        animateMiniButton(ytMiniCloseBtn, false);
+    }
+
+    private void animateMiniButton(@Nullable final View btn, final boolean show) {
+        if (btn == null) {
+            return;
+        }
+        btn.animate().setListener(null).cancel();
+        if (show) {
+            if (btn.getVisibility() != View.VISIBLE) {
+                btn.setAlpha(0f);
+                btn.setScaleX(0.8f);
+                btn.setScaleY(0.8f);
+                btn.setVisibility(View.VISIBLE);
+            }
+            btn.animate()
+                    .alpha(1f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(200)
+                    .start();
+        } else if (btn.getVisibility() == View.VISIBLE) {
+            btn.animate()
+                    .alpha(0f)
+                    .scaleX(0.8f)
+                    .scaleY(0.8f)
+                    .setDuration(220)
+                    .withEndAction(() -> btn.setVisibility(View.GONE))
+                    .start();
+        }
     }
 
     private void updateYtMiniPlayPauseIcon() {
@@ -234,12 +289,17 @@ public final class PopupPlayerUi extends VideoPlayerUi {
     }
 
     public void expandToMainPlayer() {
-        if (player.getPlayQueue() == null) {
+        if (player.getPlayQueue() == null || isPopupClosing) {
             return;
         }
+        ytMiniControlsHandler.removeCallbacksAndMessages(null);
+        player.saveStreamProgressState();
         player.setRecovery();
+        final org.schabi.newpipe.player.playqueue.PlayQueue queue = player.getPlayQueue();
+        removePopupFromView();
+        closeOverlayBinding = null;
         org.schabi.newpipe.util.NavigationHelper.playOnMainPlayer(
-                context, player.getPlayQueue(), true);
+                context, queue, true);
     }
 
     @Override
@@ -296,7 +356,45 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         binding.openInBrowser.setVisibility(View.GONE);
         binding.switchMute.setVisibility(View.GONE);
         binding.playerCloseButton.setVisibility(View.GONE);
+        binding.playbackControlRoot.setVisibility(View.GONE);
+        binding.playPauseButton.setVisibility(View.GONE);
+        binding.playPreviousButton.setVisibility(View.GONE);
+        binding.playNextButton.setVisibility(View.GONE);
         super.setupElementsVisibility();
+    }
+
+    private void ensureCenterPlaybackControlsHidden() {
+        if (binding == null) {
+            return;
+        }
+        binding.playbackControlRoot.animate().setListener(null).cancel();
+        binding.playPauseButton.animate().setListener(null).cancel();
+        binding.playPreviousButton.animate().setListener(null).cancel();
+        binding.playNextButton.animate().setListener(null).cancel();
+        binding.playbackControlRoot.setVisibility(View.GONE);
+        binding.playPauseButton.setVisibility(View.GONE);
+        binding.playPreviousButton.setVisibility(View.GONE);
+        binding.playNextButton.setVisibility(View.GONE);
+    }
+
+    @Override
+    public void showControlsThenHide() {
+        ensureCenterPlaybackControlsHidden();
+    }
+
+    @Override
+    public void showControls(final long duration) {
+        ensureCenterPlaybackControlsHidden();
+    }
+
+    @Override
+    public void hideControls(final long duration, final long delay) {
+        ensureCenterPlaybackControlsHidden();
+    }
+
+    @Override
+    protected void animatePlayButtons(final boolean show, final long duration) {
+        ensureCenterPlaybackControlsHidden();
     }
 
     @Override
@@ -317,6 +415,7 @@ public final class PopupPlayerUi extends VideoPlayerUi {
 
     @Override
     public void destroy() {
+        ytMiniControlsHandler.removeCallbacksAndMessages(null);
         super.destroy();
         removePopupFromView();
     }
@@ -448,6 +547,7 @@ public final class PopupPlayerUi extends VideoPlayerUi {
             return;
         }
         isPopupClosing = true;
+        ytMiniControlsHandler.removeCallbacksAndMessages(null);
 
         player.saveStreamProgressState();
         windowManager.removeView(binding.getRoot());
@@ -540,22 +640,28 @@ public final class PopupPlayerUi extends VideoPlayerUi {
     @Override
     public void onPlaying() {
         super.onPlaying();
+        ensureCenterPlaybackControlsHidden();
         changePopupWindowFlags(ONGOING_PLAYBACK_WINDOW_FLAGS);
         updateYtMiniPlayPauseIcon();
+        showYtMiniOverlayControls(true);
     }
 
     @Override
     public void onPaused() {
         super.onPaused();
+        ensureCenterPlaybackControlsHidden();
         changePopupWindowFlags(IDLE_WINDOW_FLAGS);
         updateYtMiniPlayPauseIcon();
+        showYtMiniOverlayControls(false);
     }
 
     @Override
     public void onCompleted() {
         super.onCompleted();
+        ensureCenterPlaybackControlsHidden();
         changePopupWindowFlags(IDLE_WINDOW_FLAGS);
         updateYtMiniPlayPauseIcon();
+        showYtMiniOverlayControls(false);
     }
 
     @Override
@@ -637,12 +743,15 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         params.gravity = Gravity.LEFT | Gravity.TOP;
         params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
 
-        final int centerX = (int) (screenWidth / 2f - popupWidth / 2f);
-        final int centerY = (int) (screenHeight / 2f - popupHeight / 2f);
+        final int marginPx = DeviceUtils.dpToPx(12, context);
+        final int navBarHeight = ThemeHelper.getAndroidDimenPx(context, "navigation_bar_height");
+        final int bottomOffsetPx = DeviceUtils.dpToPx(84, context) + navBarHeight;
+        final int defaultX = Math.max(0, (int) (screenWidth - popupWidth - marginPx));
+        final int defaultY = Math.max(0, (int) (screenHeight - popupHeight - bottomOffsetPx));
         params.x = popupRememberSizeAndPos
-                ? prefs.getInt(context.getString(R.string.popup_saved_x_key), centerX) : centerX;
+                ? prefs.getInt(context.getString(R.string.popup_saved_x_key), defaultX) : defaultX;
         params.y = popupRememberSizeAndPos
-                ? prefs.getInt(context.getString(R.string.popup_saved_y_key), centerY) : centerY;
+                ? prefs.getInt(context.getString(R.string.popup_saved_y_key), defaultY) : defaultY;
 
         return params;
     }

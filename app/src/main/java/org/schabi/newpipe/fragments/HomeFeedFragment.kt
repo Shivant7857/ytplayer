@@ -1,5 +1,6 @@
 package org.schabi.newpipe.fragments
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -7,7 +8,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ProgressBar
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -23,6 +24,7 @@ import org.schabi.newpipe.util.HomeFeedAutoplayManager
 import org.schabi.newpipe.util.NavigationHelper
 import org.schabi.newpipe.util.OnClickGesture
 import org.schabi.newpipe.util.ServiceHelper
+import org.schabi.newpipe.util.ThemeHelper
 import org.schabi.newpipe.util.YouTubeFeedEngine
 
 class HomeFeedFragment : BaseFragment() {
@@ -37,6 +39,8 @@ class HomeFeedFragment : BaseFragment() {
     private var isLoadingMore = false
     private var hasMoreFeed = true
     private var autoplayManager: HomeFeedAutoplayManager? = null
+    private var currentViewMode: ItemViewMode? = null
+    private var currentSpanCount = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,7 +60,6 @@ class HomeFeedFragment : BaseFragment() {
         loadingProgress = rootView.findViewById(R.id.home_loading_progress)
 
         infoListAdapter = InfoListAdapter(requireContext())
-        infoListAdapter.setItemViewMode(ItemViewMode.CARD)
         infoListAdapter.setOnStreamSelectedListener(object : OnClickGesture<StreamInfoItem> {
             override fun selected(selectedItem: StreamInfoItem) {
                 YouTubeFeedEngine.markDirty()
@@ -88,13 +91,10 @@ class HomeFeedFragment : BaseFragment() {
             }
         })
 
-        val lm = LinearLayoutManager(requireContext()).apply {
-            initialPrefetchItemCount = 6
-        }
-        recyclerView.layoutManager = lm
         recyclerView.setHasFixedSize(true)
         recyclerView.setItemViewCacheSize(20)
         recyclerView.adapter = infoListAdapter
+        applyItemViewMode(requireContext())
 
         recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
@@ -104,7 +104,8 @@ class HomeFeedFragment : BaseFragment() {
 
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
                 if (dy <= 0) return
-                val lastVisible = lm.findLastVisibleItemPosition()
+                val layoutManager = rv.layoutManager as? LinearLayoutManager ?: return
+                val lastVisible = layoutManager.findLastVisibleItemPosition()
                 if (lastVisible >= 0 && lastVisible + 6 > lastPrefetchedEnd) {
                     val start = (lastVisible + 1).coerceAtLeast(lastPrefetchedEnd + 1)
                     if (start < currentFeedItems.size) {
@@ -146,6 +147,7 @@ class HomeFeedFragment : BaseFragment() {
     override fun onResume() {
         super.onResume()
         val ctx = context ?: return
+        applyItemViewMode(ctx)
         org.schabi.newpipe.local.feed.service.SmartFeedSyncManager.startForegroundPings(ctx)
         val serviceId = ServiceHelper.getSelectedServiceId(ctx)
         if (YouTubeFeedEngine.isCacheStale(serviceId)) {
@@ -231,6 +233,31 @@ class HomeFeedFragment : BaseFragment() {
                     infoListAdapter.showFooter(false)
                 })
         )
+    }
+
+    private fun applyItemViewMode(ctx: Context) {
+        val mode = ThemeHelper.getItemViewMode(ctx)
+        val spanCount = if (mode == ItemViewMode.GRID) {
+            ThemeHelper.getGridSpanCountStreams(ctx)
+        } else {
+            1
+        }
+        if (mode == currentViewMode && spanCount == currentSpanCount) {
+            return
+        }
+        currentViewMode = mode
+        currentSpanCount = spanCount
+        recyclerView.layoutManager = if (mode == ItemViewMode.GRID) {
+            GridLayoutManager(ctx, spanCount).apply {
+                this.spanSizeLookup = infoListAdapter.getSpanSizeLookup(spanCount)
+            }
+        } else {
+            LinearLayoutManager(ctx).apply {
+                initialPrefetchItemCount = 6
+            }
+        }
+        infoListAdapter.setItemViewMode(mode)
+        infoListAdapter.notifyDataSetChanged()
     }
 
     private fun refreshDisplayedFeed() {

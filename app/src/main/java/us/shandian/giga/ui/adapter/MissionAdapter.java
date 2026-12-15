@@ -956,17 +956,6 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
 
             itemView.setOnClickListener(v -> {
                 if (item.mission instanceof FinishedMission) {
-                    if (item.mission.source != null && !item.mission.source.isEmpty()) {
-                        try {
-                            Intent intent = NavigationHelper.getIntentByLink(
-                                    mContext, item.mission.source);
-                            intent.addFlags(Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP);
-                            mContext.startActivity(intent);
-                            return;
-                        } catch (Exception e) {
-                            Log.w(TAG, "Falling back to file provider", e);
-                        }
-                    }
                     viewWithFileProvider(item.mission);
                 }
             });

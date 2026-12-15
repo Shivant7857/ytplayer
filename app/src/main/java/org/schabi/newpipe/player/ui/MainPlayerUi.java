@@ -146,6 +146,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         } else {
             player.pause();
         }
+        if (!isFullscreen) {
+            showControlsThenHide();
+        }
     }
 
     @Override

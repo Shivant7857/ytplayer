@@ -1,156 +1,225 @@
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_download_card"
+    android:clipToOutline="true"
+    android:orientation="vertical">
 
     <include
         android:id="@+id/toolbar_layout"
         layout="@layout/toolbar_layout" />
 
-    <org.schabi.newpipe.views.NewPipeTextView
-        android:id="@+id/file_name_text_view"
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/yt_divider_color" />
+
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/toolbar_layout"
-        android:layout_marginLeft="24dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginRight="24dp"
-        android:layout_marginBottom="6dp"
-        android:text="@string/msg_name" />
+        android:fillViewport="true"
+        android:scrollbars="none">
 
-    <org.schabi.newpipe.views.NewPipeEditText
-        android:id="@+id/file_name"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/file_name_text_view"
-        android:layout_marginLeft="20dp"
-        android:layout_marginRight="20dp"
-        android:layout_marginBottom="6dp"
-        android:inputType="text"
-        android:maxLines="1" />
-
-    <RadioGroup
-        android:id="@+id/video_audio_group"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/file_name"
-        android:layout_marginLeft="20dp"
-        android:layout_marginBottom="6dp"
-        android:gravity="left"
-        android:orientation="horizontal"
-        tools:ignore="RtlHardcoded">
-
-        <RadioButton
-            android:id="@+id/video_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checked="true"
-            android:text="@string/video" />
-
-        <RadioButton
-            android:id="@+id/audio_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/audio" />
-
-        <RadioButton
-            android:id="@+id/subtitle_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/caption_setting_title" />
-    </RadioGroup>
-
-    <Spinner
-        android:id="@+id/quality_spinner"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/video_audio_group"
-        android:layout_marginLeft="20dp"
-        android:layout_marginRight="20dp"
-        android:layout_marginBottom="12dp"
-        android:minWidth="150dp"
-        tools:listitem="@layout/stream_quality_item" />
-
-    <Spinner
-        android:id="@+id/audio_track_spinner"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/quality_spinner"
-        android:layout_marginLeft="20dp"
-        android:layout_marginRight="20dp"
-        android:layout_marginBottom="12dp"
-        android:minWidth="150dp"
-        tools:visibility="gone" />
-
-    <Spinner
-        android:id="@+id/audio_stream_spinner"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/audio_track_spinner"
-        android:layout_marginLeft="20dp"
-        android:layout_marginRight="20dp"
-        android:layout_marginBottom="12dp"
-        android:minWidth="150dp"
-        tools:visibility="gone" />
-
-    <org.schabi.newpipe.views.NewPipeTextView
-        android:id="@+id/audio_track_present_in_video_text"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/audio_stream_spinner"
-        android:layout_marginLeft="24dp"
-        android:layout_marginRight="24dp"
-        android:layout_marginBottom="12dp"
-        android:gravity="center"
-        android:text="@string/audio_track_present_in_video"
-        android:textSize="12sp" />
-
-    <org.schabi.newpipe.views.NewPipeTextView
-        android:id="@+id/threads_text_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/audio_track_present_in_video_text"
-        android:layout_marginLeft="24dp"
-        android:layout_marginRight="24dp"
-        android:layout_marginBottom="6dp"
-        android:text="@string/msg_threads" />
-
-    <LinearLayout
-        android:id="@+id/threads_layout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/threads_text_view"
-        android:layout_marginLeft="24dp"
-        android:layout_marginRight="24dp"
-        android:layout_marginBottom="12dp"
-        android:orientation="horizontal">
-
-        <org.schabi.newpipe.views.NewPipeTextView
-            android:id="@+id/threads_count"
-            android:layout_width="25dp"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:paddingLeft="2dp"
-            tools:ignore="RtlHardcoded,RtlSymmetry"
-            tools:text="3" />
-
-        <SeekBar
-            android:id="@+id/threads"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:max="31"
-            android:progress="3" />
-    </LinearLayout>
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="18dp">
 
-    <org.schabi.newpipe.views.NewPipeTextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/threads_layout"
-        android:layout_marginLeft="24dp"
-        android:layout_marginRight="24dp"
-        android:layout_marginBottom="12dp"
-        android:gravity="center"
-        android:text="@string/streams_not_yet_supported_removed"
-        android:textSize="12sp" />
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/file_name_text_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:text="@string/msg_name"
+                android:textColor="?attr/yt_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
-</RelativeLayout>
+            <org.schabi.newpipe.views.NewPipeEditText
+                android:id="@+id/file_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_download_input_box"
+                android:inputType="text"
+                android:maxLines="1"
+                android:minHeight="44dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:textColor="?attr/yt_text_primary"
+                android:textColorHint="?attr/yt_text_secondary"
+                android:textSize="14sp" />
+
+            <RadioGroup
+                android:id="@+id/video_audio_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_download_pill_segment"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:padding="4dp">
+
+                <RadioButton
+                    android:id="@+id/video_button"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/selector_download_pill_tab"
+                    android:button="@null"
+                    android:checked="true"
+                    android:gravity="center"
+                    android:text="@string/video"
+                    android:textColor="@color/selector_download_pill_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <RadioButton
+                    android:id="@+id/audio_button"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/selector_download_pill_tab"
+                    android:button="@null"
+                    android:gravity="center"
+                    android:text="@string/audio"
+                    android:textColor="@color/selector_download_pill_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <RadioButton
+                    android:id="@+id/subtitle_button"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/selector_download_pill_tab"
+                    android:button="@null"
+                    android:gravity="center"
+                    android:text="@string/caption_setting_title"
+                    android:textColor="@color/selector_download_pill_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </RadioGroup>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_download_input_box"
+                android:orientation="vertical"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp">
+
+                <Spinner
+                    android:id="@+id/quality_spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minWidth="150dp"
+                    android:minHeight="48dp"
+                    tools:listitem="@layout/stream_quality_item" />
+
+                <Spinner
+                    android:id="@+id/audio_stream_spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minWidth="150dp"
+                    android:minHeight="48dp"
+                    tools:visibility="gone" />
+            </LinearLayout>
+
+            <Spinner
+                android:id="@+id/audio_track_spinner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_download_input_box"
+                android:minWidth="150dp"
+                android:minHeight="48dp"
+                android:paddingHorizontal="8dp"
+                tools:visibility="gone" />
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/audio_track_present_in_video_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:gravity="center"
+                android:text="@string/audio_track_present_in_video"
+                android:textColor="?attr/yt_text_secondary"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_download_input_box"
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp">
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/threads_text_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="@string/msg_threads"
+                    android:textColor="?attr/yt_text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/threads_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/threads_count"
+                        android:layout_width="28dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textColor="?attr/yt_text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        tools:text="3" />
+
+                    <SeekBar
+                        android:id="@+id/threads"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:max="31"
+                        android:progress="3" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:gravity="center"
+                android:text="@string/streams_not_yet_supported_removed"
+                android:textColor="?attr/yt_text_secondary"
+                android:textSize="11sp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/download_cta_button"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_download_cta_button"
+                android:enabled="false"
+                android:text="@string/download"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

@@ -27,7 +27,6 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentStatePagerAdapterMenuWorkaround;
@@ -246,11 +245,11 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         tabLayout.setLayoutParams(tabParams);
         viewPager.setLayoutParams(pagerParams);
 
-        tabLayout.setBackgroundColor(ContextCompat.getColor(
-                requireContext(), R.color.yt_dark_bg));
+        tabLayout.setBackgroundColor(ThemeHelper.resolveColorFromAttr(
+                requireContext(), R.attr.yt_bg));
 
-        @ColorInt final int iconColor = ContextCompat.getColor(
-                requireContext(), R.color.yt_dark_text_primary);
+        @ColorInt final int iconColor = ThemeHelper.resolveColorFromAttr(
+                requireContext(), R.attr.yt_text_primary);
         tabLayout.setTabRippleColor(ColorStateList.valueOf(iconColor).withAlpha(32));
         tabLayout.setTabIconTint(ColorStateList.valueOf(iconColor));
         tabLayout.setSelectedTabIndicatorColor(iconColor);

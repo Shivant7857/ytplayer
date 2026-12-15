@@ -123,7 +123,6 @@ import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.PermissionHelper;
 import org.schabi.newpipe.util.PlayButtonHelper;
 import org.schabi.newpipe.util.StreamTypeUtil;
-import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.KoreUtils;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.image.CoilHelper;
@@ -215,6 +214,7 @@ public final class VideoDetailFragment
     protected boolean autoPlayEnabled = true;
     private boolean forceFullscreen = false;
     private boolean backgroundModeArmed = false;
+    private boolean switchingToMainPlayer = false;
 
     public boolean isPlayerExpanded() {
         return bottomSheetBehavior != null
@@ -1057,7 +1057,8 @@ public final class VideoDetailFragment
                             }
                         }
 
-                        if (isAutoplayEnabled() || forceFullscreen) {
+                        if (isAutoplayEnabled() || forceFullscreen || switchingToMainPlayer) {
+                            switchingToMainPlayer = false;
                             openVideoPlayerAutoFullscreen();
                         }
                     }
@@ -1368,6 +1369,33 @@ public final class VideoDetailFragment
         forceFullscreen = false;
     }
 
+    public void setSwitchingToMainPlayer(final boolean switching) {
+        this.switchingToMainPlayer = switching;
+        if (switching) {
+            this.autoPlayEnabled = true;
+        }
+    }
+
+    public boolean hasLoadedStreamInfo() {
+        return currentInfo != null;
+    }
+
+    public void expandPlayerSheet() {
+        lastStableBottomSheetState = BottomSheetBehavior.STATE_EXPANDED;
+        updateBottomSheetState(BottomSheetBehavior.STATE_EXPANDED);
+        if (binding != null) {
+            binding.overlayLayout.setVisibility(View.VISIBLE);
+            binding.overlayLayout.setAlpha(0f);
+            setOverlayElementsClickable(false);
+            setHeightThumbnail();
+        }
+        if (bottomSheetBehavior != null) {
+            final int peekHeight = getResources().getDimensionPixelSize(R.dimen.mini_player_height);
+            bottomSheetBehavior.setPeekHeight(peekHeight);
+            bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+        }
+    }
+
     public void setForceFullscreen(final boolean force) {
         this.forceFullscreen = force;
     }
@@ -1658,7 +1686,7 @@ public final class VideoDetailFragment
             public void onReceive(final Context context, final Intent intent) {
                 switch (intent.getAction()) {
                     case ACTION_SHOW_MAIN_PLAYER:
-                        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                        expandPlayerSheet();
                         break;
                     case ACTION_HIDE_MAIN_PLAYER:
                         bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
@@ -2566,8 +2594,10 @@ public final class VideoDetailFragment
         }
         activity.getWindow().getDecorView().setSystemUiVisibility(0);
         activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        activity.getWindow().setStatusBarColor(ThemeHelper.resolveColorFromAttr(
-                requireContext(), android.R.attr.colorPrimary));
+        activity.getWindow().setStatusBarColor(Color.BLACK);
+        new androidx.core.view.WindowInsetsControllerCompat(
+                activity.getWindow(), activity.getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
         if (activity instanceof org.schabi.newpipe.MainActivity) {
             ((org.schabi.newpipe.MainActivity) activity).updatePlayerNavVisibility(false);
         }
@@ -3024,6 +3054,7 @@ public final class VideoDetailFragment
                             break;
                         }
                         if (isPlayerAvailable()
+                                && !switchingToMainPlayer
                                 && (player.audioPlayerSelected() || player.popupPlayerSelected())) {
                             isTransitioningToExternalPlayer = true;
                             bottomSheetBehavior.setHideable(true);

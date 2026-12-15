@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/yt_dark_bg"
+    android:background="?attr/yt_bg"
     android:scrollbars="vertical">
 
     <LinearLayout
@@ -30,7 +30,7 @@
                 android:id="@+id/yt_desc_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/yt_dark_text_primary"
+                android:textColor="?attr/yt_text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 tools:text="Barsaat - Banjaare (Official Video)" />
@@ -62,7 +62,7 @@
                     android:layout_marginStart="8dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="@color/yt_dark_text_primary"
+                    android:textColor="?attr/yt_text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     tools:text="Banjaare" />
@@ -74,7 +74,7 @@
                     android:layout_marginStart="4dp"
                     android:src="@drawable/ic_yt_verified_badge"
                     android:visibility="gone"
-                    app:tint="@color/yt_dark_text_secondary"
+                    app:tint="?attr/yt_text_secondary"
                     tools:ignore="ContentDescription"
                     tools:visibility="visible" />
             </LinearLayout>
@@ -103,7 +103,7 @@
                     android:id="@+id/yt_desc_likes_count"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/yt_dark_text_primary"
+                    android:textColor="?attr/yt_text_primary"
                     android:textSize="17sp"
                     android:textStyle="bold"
                     tools:text="1.6M" />
@@ -113,7 +113,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="@string/detail_likes_img_view_description"
-                    android:textColor="@color/yt_dark_text_secondary"
+                    android:textColor="?attr/yt_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -128,7 +128,7 @@
                     android:id="@+id/yt_desc_views_count"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/yt_dark_text_primary"
+                    android:textColor="?attr/yt_text_primary"
                     android:textSize="17sp"
                     android:textStyle="bold"
                     tools:text="251M" />
@@ -138,7 +138,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="Views"
-                    android:textColor="@color/yt_dark_text_secondary"
+                    android:textColor="?attr/yt_text_secondary"
                     android:textSize="12sp"
                     tools:ignore="HardcodedText" />
             </LinearLayout>
@@ -154,7 +154,7 @@
                     android:id="@+id/yt_desc_date_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/yt_dark_text_primary"
+                    android:textColor="?attr/yt_text_primary"
                     android:textSize="17sp"
                     android:textStyle="bold"
                     tools:text="9 Jul" />
@@ -164,7 +164,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="@color/yt_dark_text_secondary"
+                    android:textColor="?attr/yt_text_secondary"
                     android:textSize="12sp"
                     tools:text="2026" />
             </LinearLayout>
@@ -190,7 +190,7 @@
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
                     android:layout_toStartOf="@id/detail_select_description_button"
-                    android:textColor="@color/yt_dark_text_secondary"
+                    android:textColor="?attr/yt_text_secondary"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     tools:text="Published on Jul 9, 2026" />
@@ -207,7 +207,7 @@
                     android:focusable="true"
                     android:padding="4dp"
                     android:src="@drawable/ic_select_all"
-                    app:tint="@color/yt_dark_text_secondary" />
+                    app:tint="?attr/yt_text_secondary" />
             </RelativeLayout>
 
             <org.schabi.newpipe.views.NewPipeTextView
@@ -217,7 +217,7 @@
                 android:layout_marginTop="6dp"
                 android:gravity="center"
                 android:text="@string/description_select_note"
-                android:textColor="@color/yt_dark_text_secondary"
+                android:textColor="?attr/yt_text_secondary"
                 android:textSize="12sp"
                 android:textStyle="italic"
                 android:visibility="gone"
@@ -231,7 +231,7 @@
                 android:ellipsize="end"
                 android:lineSpacingExtra="3dp"
                 android:maxLines="6"
-                android:textColor="@color/yt_dark_text_primary"
+                android:textColor="?attr/yt_text_primary"
                 android:textSize="14sp"
                 tools:text="Sometimes the hardest thing is not losing someone..." />
 
@@ -245,7 +245,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:text="@string/show_more"
-                android:textColor="@color/yt_dark_text_primary"
+                android:textColor="?attr/yt_text_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -286,7 +286,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="@color/yt_dark_text_primary"
+                    android:textColor="?attr/yt_text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     tools:text="Banjaare" />
@@ -296,7 +296,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="@color/yt_dark_text_secondary"
+                    android:textColor="?attr/yt_text_secondary"
                     android:textSize="13sp"
                     tools:text="878K subscribers" />
             </LinearLayout>

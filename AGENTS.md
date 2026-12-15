@@ -2,13 +2,14 @@
 
 All contributors and AI coding agents working in this repository **must** follow this workflow on every task, bug fix, or feature update.
 
-## 1. Sync with GitHub Before Starting Any Work
-- Before making any edits or starting a new feature/fix, always check GitHub (`origin`) for updates:
+## 1. Fast GitHub Check & Incremental Sync Before Any Work
+- Before making any edits or starting a new feature/fix, do a **fast hash/timestamp check** against GitHub (`origin/main`) without scanning the entire repository:
   ```bash
-  git fetch origin
-  git status -sb
+  git ls-remote origin refs/heads/main
+  git rev-parse HEAD
   ```
-- If `origin/main` has new commits ahead of your local branch, update your local code first (`git pull --rebase origin main` or merge) and resolve any conflicts before writing new code.
+- If the remote commit hash matches local `HEAD`, **skip full repo scanning/pulling** and start work immediately.
+- Only if the remote hash differs, fetch and trace **only the updated files** since your last synced commit (`git fetch origin && git diff --name-status HEAD..origin/main`), then apply those updates (`git pull --rebase origin main`) before writing new code.
 
 ## 2. Verify Every Bug Fix & Change Before Pushing
 - Never push unverified code or assume a fix works from inspection alone.

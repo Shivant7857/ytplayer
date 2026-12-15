@@ -52,7 +52,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="15sp"
             android:textStyle="bold"
             tools:text="Top Donghua 4K Moments" />
@@ -64,7 +64,7 @@
             android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/yt_dark_text_secondary"
+            android:textColor="?attr/yt_text_secondary"
             android:textSize="12sp"
             tools:text="Local Playlist" />
     </LinearLayout>

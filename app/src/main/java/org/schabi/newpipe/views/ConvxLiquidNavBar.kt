@@ -183,6 +183,24 @@ private fun ConvxLiquidGlassNavBar(
     val hostView = LocalView.current
     val scope = rememberCoroutineScope()
 
+    val isLightTheme = remember(composeHostView.context) {
+        org.schabi.newpipe.util.ThemeHelper.isLightThemeSelected(composeHostView.context)
+    }
+    val pillBgBrush = if (isLightTheme) {
+        Brush.verticalGradient(colors = listOf(Color(0xECF8F8FC), Color(0xF5FFFFFF)))
+    } else {
+        Brush.verticalGradient(colors = listOf(Color(0xE6181820), Color(0xF00E0E14)))
+    }
+    val pillBorderBrush = if (isLightTheme) {
+        Brush.linearGradient(colors = listOf(Color(0x28000000), Color(0x14000000), Color(0x1A000000)))
+    } else {
+        Brush.linearGradient(colors = listOf(Color(0x55FFFFFF), Color(0x18FFFFFF), Color(0x10FFFFFF)))
+    }
+    val compactBgColor = if (isLightTheme) Color(0xECF8F8FC) else Color(0xD916161C)
+    val compactBorderColor = if (isLightTheme) Color(0x24000000) else Color.White.copy(alpha = 0.22f)
+    val compactIconColor = if (isLightTheme) Color(0xFF1C1C1E) else Color.White
+    val inactiveTabColor = if (isLightTheme) Color(0xFF2C2C32) else Color(0xFFEBEBF5)
+
     // Damped spring animation states (matching Convx LiquidBottomTabs)
     val puckProgress = remember { Animatable(selectedIndex.toFloat()) }
     val dropletBloom = remember { Animatable(0f) }
@@ -241,10 +259,10 @@ private fun ConvxLiquidGlassNavBar(
                     modifier = Modifier
                         .size(56.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(Color(0xD916161C))
+                        .background(compactBgColor)
                         .border(
                             width = 1.dp,
-                            color = Color.White.copy(alpha = 0.22f),
+                            color = compactBorderColor,
                             shape = RoundedCornerShape(50)
                         )
                         .pointerInput(Unit) {
@@ -258,7 +276,7 @@ private fun ConvxLiquidGlassNavBar(
                     Icon(
                         painter = painterResource(id = tabs[0].iconRes),
                         contentDescription = tabs[0].label,
-                        tint = Color.White,
+                        tint = compactIconColor,
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -351,23 +369,10 @@ private fun ConvxLiquidGlassNavBar(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(50))
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color(0xE6181820),
-                                        Color(0xF00E0E14)
-                                    )
-                                )
-                            )
+                            .background(pillBgBrush)
                             .border(
                                 width = 1.dp,
-                                brush = Brush.linearGradient(
-                                    colors = listOf(
-                                        Color(0x55FFFFFF),
-                                        Color(0x18FFFFFF),
-                                        Color(0x10FFFFFF)
-                                    )
-                                ),
+                                brush = pillBorderBrush,
                                 shape = RoundedCornerShape(50)
                             )
                     )
@@ -445,7 +450,7 @@ private fun ConvxLiquidGlassNavBar(
                         tabs.forEachIndexed { index, tab ->
                             val isActive = index == selectedIndex
                             val tint by animateColorAsState(
-                                targetValue = if (isActive) Color(0xFFFF2D55) else Color(0xFFEBEBF5),
+                                targetValue = if (isActive) Color(0xFFFF2D55) else inactiveTabColor,
                                 label = "tabTint"
                             )
                             Column(

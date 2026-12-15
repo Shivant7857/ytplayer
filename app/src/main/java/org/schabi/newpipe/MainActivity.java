@@ -186,6 +186,10 @@ public class MainActivity extends AppCompatActivity {
                 .getHeaderView(0));
         toolbarLayoutBinding = mainBinding.toolbarLayout;
         setContentView(mainBinding.getRoot());
+        getWindow().setStatusBarColor(android.graphics.Color.BLACK);
+        new androidx.core.view.WindowInsetsControllerCompat(
+                getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
 
         if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
             initFragments();
@@ -447,19 +451,21 @@ public class MainActivity extends AppCompatActivity {
         chip.setText(text);
         chip.setTextSize(14f);
         chip.setBackgroundResource(R.drawable.convx_glass_chip_bg);
-        chip.setTextColor(ContextCompat.getColor(this, R.color.yt_dark_text_primary));
+        chip.setTextColor(ThemeHelper.resolveColorFromAttr(this, R.attr.yt_text_primary));
         org.schabi.newpipe.util.LiquidGlassHelper.applyElasticTouch(chip);
         return chip;
     }
 
     private void setActiveChip(final List<TextView> allChips, final TextView active) {
+        final int primaryText = ThemeHelper.resolveColorFromAttr(this, R.attr.yt_text_primary);
+        final int activeText = ThemeHelper.resolveColorFromAttr(this, R.attr.yt_chip_active_text);
         for (final TextView c : allChips) {
             c.setBackgroundResource(R.drawable.convx_glass_chip_bg);
-            c.setTextColor(ContextCompat.getColor(this, R.color.yt_dark_text_primary));
+            c.setTextColor(primaryText);
             c.setTypeface(null, Typeface.NORMAL);
         }
         active.setBackgroundResource(R.drawable.convx_glass_chip_active_bg);
-        active.setTextColor(ContextCompat.getColor(this, R.color.yt_dark_chip_active_text));
+        active.setTextColor(activeText);
         active.setTypeface(null, Typeface.BOLD);
     }
 

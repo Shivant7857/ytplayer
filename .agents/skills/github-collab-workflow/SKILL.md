@@ -10,18 +10,20 @@ description: >-
 
 Follow these four phases in order whenever working on a new update, feature, or bug fix in this repository.
 
-## Phase 1: Check GitHub & Sync Local Code First
-1. Check current branch, remote tracking, and fetch latest updates from `origin`:
+## Phase 1: Fast GitHub Check & Incremental Sync (No Full-Repo Scan)
+1. Compare the remote `origin/main` commit hash/timestamp with local `HEAD` without scanning or downloading the whole repo:
+   ```bash
+   git ls-remote origin refs/heads/main
+   git rev-parse HEAD
+   ```
+2. **If the commit hash matches local `HEAD`:** There are no new GitHub updates — skip scanning and proceed directly to Phase 2.
+3. **Only if `origin/main` has a newer commit:** Fetch and trace **only the files that changed** since the last synced commit:
    ```bash
    git fetch origin
-   git branch -vv
-   git status -sb
+   git log --oneline --format="%h %ci %s" HEAD..origin/main
+   git diff --name-status HEAD..origin/main
    ```
-2. Compare local `HEAD` with `origin/main`:
-   ```bash
-   git log --oneline HEAD..origin/main
-   ```
-3. If `origin/main` has new commits, update local code before starting work:
+4. Sync only those updated changes into your local branch before making edits:
    ```bash
    git pull --rebase origin main
    ```

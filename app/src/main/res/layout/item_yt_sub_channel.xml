@@ -51,7 +51,7 @@
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="1"
-        android:textColor="@color/yt_dark_text_secondary"
+        android:textColor="?attr/yt_text_secondary"
         android:textSize="11sp"
         tools:text="Tech Kar..." />
 

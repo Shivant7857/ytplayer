@@ -431,9 +431,12 @@ public final class NavigationHelper {
         }
 
         final RunnableWithVideoDetailFragment onVideoDetailFragmentReady = detailFragment -> {
+            detailFragment.expandPlayerSheet();
             expandMainPlayer(detailFragment.requireActivity());
-            detailFragment.setAutoPlay(autoPlay);
-            if (switchingPlayers && TextUtils.equals(detailFragment.getUrl(), url)) {
+            detailFragment.setSwitchingToMainPlayer(switchingPlayers);
+            detailFragment.setAutoPlay(switchingPlayers ? true : autoPlay);
+            if (switchingPlayers && TextUtils.equals(detailFragment.getUrl(), url)
+                    && detailFragment.hasLoadedStreamInfo()) {
                 // Situation when user switches from players to main player. All needed data is
                 // here, we can start watching (assuming newQueue equals playQueue).
                 detailFragment.openVideoPlayer(false);

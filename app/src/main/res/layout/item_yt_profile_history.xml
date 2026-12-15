@@ -50,7 +50,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="13sp"
             android:textStyle="bold"
             tools:text="18) Life Lamp Awakened | Boy..." />
@@ -60,7 +60,8 @@
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:layout_marginStart="2dp"
-            android:src="@drawable/ic_yt_more_vert" />
+            android:src="@drawable/ic_yt_more_vert"
+            app:tint="?attr/yt_text_secondary" />
     </LinearLayout>
 
     <TextView
@@ -70,7 +71,7 @@
         android:layout_marginTop="2dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="@color/yt_dark_text_secondary"
+        android:textColor="?attr/yt_text_secondary"
         android:textSize="11sp"
         tools:text="Desi Masala Anime" />
 

@@ -1,5 +1,6 @@
 package org.schabi.newpipe.fragments
 
+import android.content.Context
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -10,7 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -42,6 +43,7 @@ import org.schabi.newpipe.util.NavigationHelper
 import org.schabi.newpipe.util.OnClickGesture
 import org.schabi.newpipe.util.ServiceHelper
 import org.schabi.newpipe.util.StreamTypeUtil
+import org.schabi.newpipe.util.ThemeHelper
 import org.schabi.newpipe.util.image.CoilHelper
 
 class YouTubeSubscriptionsFragment : BaseFragment() {
@@ -79,6 +81,8 @@ class YouTubeSubscriptionsFragment : BaseFragment() {
     private val displayedUrls = HashSet<String>()
     private var isLoadingMore = false
     private var hasMoreItems = true
+    private var currentViewMode: ItemViewMode? = null
+    private var currentSpanCount = 1
 
     // Single-channel live pagination state
     private var selectedChannelTabHandler: ListLinkHandler? = null
@@ -139,7 +143,6 @@ class YouTubeSubscriptionsFragment : BaseFragment() {
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
 
         infoListAdapter = InfoListAdapter(requireContext())
-        infoListAdapter.setItemViewMode(ItemViewMode.CARD)
         infoListAdapter.setOnStreamSelectedListener(object : OnClickGesture<StreamInfoItem> {
             override fun selected(selectedItem: StreamInfoItem) {
                 NavigationHelper.openVideoDetailFragment(
@@ -167,11 +170,10 @@ class YouTubeSubscriptionsFragment : BaseFragment() {
             }
         })
 
-        val lm = LinearLayoutManager(requireContext())
-        feedRecycler.layoutManager = lm
         feedRecycler.setHasFixedSize(true)
         feedRecycler.setItemViewCacheSize(20)
         feedRecycler.adapter = infoListAdapter
+        applyItemViewMode(requireContext())
         feedRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
                 val scrolling = newState != RecyclerView.SCROLL_STATE_IDLE
@@ -180,7 +182,8 @@ class YouTubeSubscriptionsFragment : BaseFragment() {
 
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
                 if (dy <= 0) return
-                val lastVisible = lm.findLastVisibleItemPosition()
+                val layoutManager = rv.layoutManager as? LinearLayoutManager ?: return
+                val lastVisible = layoutManager.findLastVisibleItemPosition()
                 val totalCount = infoListAdapter.itemCount
                 if (!isLoadingMore && hasMoreItems && totalCount > 0 &&
                     lastVisible >= totalCount - 6
@@ -218,7 +221,33 @@ class YouTubeSubscriptionsFragment : BaseFragment() {
 
     override fun onResume() {
         super.onResume()
-        context?.let { SmartFeedSyncManager.startForegroundPings(it) }
+        context?.let { ctx ->
+            applyItemViewMode(ctx)
+            SmartFeedSyncManager.startForegroundPings(ctx)
+        }
+    }
+
+    private fun applyItemViewMode(ctx: Context) {
+        val mode = ThemeHelper.getItemViewMode(ctx)
+        val spanCount = if (mode == ItemViewMode.GRID) {
+            ThemeHelper.getGridSpanCountStreams(ctx)
+        } else {
+            1
+        }
+        if (mode == currentViewMode && spanCount == currentSpanCount) {
+            return
+        }
+        currentViewMode = mode
+        currentSpanCount = spanCount
+        feedRecycler.layoutManager = if (mode == ItemViewMode.GRID) {
+            GridLayoutManager(ctx, spanCount).apply {
+                this.spanSizeLookup = infoListAdapter.getSpanSizeLookup(spanCount)
+            }
+        } else {
+            LinearLayoutManager(ctx)
+        }
+        infoListAdapter.setItemViewMode(mode)
+        infoListAdapter.notifyDataSetChanged()
     }
 
     private fun clearChannelSelection() {
@@ -239,7 +268,7 @@ class YouTubeSubscriptionsFragment : BaseFragment() {
             if (isAll) {
                 0xFF3EA6FF.toInt()
             } else {
-                ContextCompat.getColor(requireContext(), R.color.yt_dark_text_secondary)
+                ThemeHelper.resolveColorFromAttr(requireContext(), R.attr.yt_text_secondary)
             }
         )
         allChannelsBtn.setTypeface(null, if (isAll) Typeface.BOLD else Typeface.NORMAL)
@@ -265,13 +294,21 @@ class YouTubeSubscriptionsFragment : BaseFragment() {
                     updateSelectionUi()
                     channelsRecycler.adapter?.notifyDataSetChanged()
                 }
+                val primaryText = ThemeHelper.resolveColorFromAttr(
+                    requireContext(),
+                    R.attr.yt_text_primary
+                )
+                val activeText = ThemeHelper.resolveColorFromAttr(
+                    requireContext(),
+                    R.attr.yt_chip_active_text
+                )
                 for ((c, _) in chipMap) {
                     c.setBackgroundResource(R.drawable.yt_chip_inactive_bg)
-                    c.setTextColor(ContextCompat.getColor(requireContext(), R.color.yt_dark_text_primary))
+                    c.setTextColor(primaryText)
                     c.setTypeface(null, Typeface.NORMAL)
                 }
                 chipView.setBackgroundResource(R.drawable.yt_chip_active_bg)
-                chipView.setTextColor(ContextCompat.getColor(requireContext(), R.color.yt_dark_chip_active_text))
+                chipView.setTextColor(activeText)
                 chipView.setTypeface(null, Typeface.BOLD)
                 applyFilter()
             }
@@ -664,9 +701,9 @@ class YouTubeSubscriptionsFragment : BaseFragment() {
             holder.selectionRing.visibility = if (isSelected) View.VISIBLE else View.GONE
             holder.avatar.alpha = if (!hasSelection || isSelected) 1.0f else 0.55f
             holder.name.setTextColor(
-                ContextCompat.getColor(
+                ThemeHelper.resolveColorFromAttr(
                     holder.itemView.context,
-                    if (isSelected) R.color.white else R.color.yt_dark_text_secondary
+                    if (isSelected) R.attr.yt_text_primary else R.attr.yt_text_secondary
                 )
             )
             holder.name.setTypeface(null, if (isSelected) Typeface.BOLD else Typeface.NORMAL)

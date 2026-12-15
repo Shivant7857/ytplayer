@@ -24,6 +24,8 @@ import org.schabi.newpipe.fragments.list.BaseListInfoFragment;
 import org.schabi.newpipe.info_list.ItemViewMode;
 import org.schabi.newpipe.info_list.dialog.InfoItemDialog;
 import org.schabi.newpipe.ktx.ViewUtils;
+import org.schabi.newpipe.player.Player;
+import org.schabi.newpipe.player.helper.PlayerHolder;
 
 import java.io.Serializable;
 import java.util.function.Supplier;
@@ -82,9 +84,14 @@ public class RelatedItemsFragment extends BaseListInfoFragment<InfoItem, Related
                 .getDefaultSharedPreferences(requireContext());
         final boolean autoplay = pref.getBoolean(getString(R.string.auto_queue_key), false);
         headerBinding.autoplaySwitch.setChecked(autoplay);
-        headerBinding.autoplaySwitch.setOnCheckedChangeListener((compoundButton, b) ->
-                PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
-                        .putBoolean(getString(R.string.auto_queue_key), b).apply());
+        headerBinding.autoplaySwitch.setOnCheckedChangeListener((compoundButton, b) -> {
+            PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
+                    .putBoolean(getString(R.string.auto_queue_key), b).apply();
+            if (b) {
+                PlayerHolder.getInstance().getPlayer()
+                        .ifPresent(Player::maybeAutoQueueCurrentStream);
+            }
+        });
 
         return headerBinding::getRoot;
     }

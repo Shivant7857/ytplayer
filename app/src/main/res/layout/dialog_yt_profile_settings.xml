@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/yt_dark_bg">
+    android:background="?attr/yt_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,7 +16,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
             android:text="@string/settings"
-            android:textColor="@color/yt_dark_text_primary"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -43,20 +43,20 @@
                     android:layout_height="22dp"
                     android:layout_marginEnd="16dp"
                     android:src="@drawable/ic_settings"
-                    app:tint="@color/yt_dark_text_primary" />
+                    app:tint="?attr/yt_text_primary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/settings"
-                    android:textColor="@color/yt_dark_text_primary"
+                    android:textColor="?attr/yt_text_primary"
                     android:textSize="15sp" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#333333" />
+                android:background="?attr/yt_divider_color" />
 
             <LinearLayout
                 android:id="@+id/wheel_donate"
@@ -74,20 +74,20 @@
                     android:layout_height="22dp"
                     android:layout_marginEnd="16dp"
                     android:src="@drawable/volunteer_activism_ic"
-                    app:tint="@color/yt_dark_text_primary" />
+                    app:tint="?attr/yt_text_primary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/donation_title"
-                    android:textColor="@color/yt_dark_text_primary"
+                    android:textColor="?attr/yt_text_primary"
                     android:textSize="15sp" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#333333" />
+                android:background="?attr/yt_divider_color" />
 
             <LinearLayout
                 android:id="@+id/wheel_about"
@@ -105,13 +105,13 @@
                     android:layout_height="22dp"
                     android:layout_marginEnd="16dp"
                     android:src="@drawable/ic_info_outline"
-                    app:tint="@color/yt_dark_text_primary" />
+                    app:tint="?attr/yt_text_primary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/tab_about"
-                    android:textColor="@color/yt_dark_text_primary"
+                    android:textColor="?attr/yt_text_primary"
                     android:textSize="15sp" />
             </LinearLayout>
         </LinearLayout>
@@ -122,7 +122,7 @@
             android:layout_marginTop="20dp"
             android:layout_marginBottom="10dp"
             android:text="Services"
-            android:textColor="@color/yt_dark_text_secondary"
+            android:textColor="?attr/yt_text_secondary"
             android:textSize="13sp"
             android:textStyle="bold" />
 

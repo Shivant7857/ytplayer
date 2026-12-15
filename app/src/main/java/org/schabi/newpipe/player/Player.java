@@ -1106,8 +1106,19 @@ public final class Player implements PlaybackListener, Listener {
                 changeState(playWhenReady ? STATE_PLAYING : STATE_PAUSED);
                 break;
             case com.google.android.exoplayer2.Player.STATE_ENDED: // 4
-                changeState(STATE_COMPLETED);
                 saveStreamProgressStateCompleted();
+                if (playQueue != null
+                        && playQueue.getIndex() == playQueue.size() - 1
+                        && getRepeatMode() == REPEAT_MODE_OFF
+                        && PlayerHelper.isAutoQueueEnabled(context)) {
+                    maybeAutoQueueCurrentStream();
+                    if (playQueue.getIndex() < playQueue.size() - 1) {
+                        isPrepared = false;
+                        playNext();
+                        break;
+                    }
+                }
+                changeState(STATE_COMPLETED);
                 isPrepared = false;
                 break;
         }
@@ -1980,6 +1991,12 @@ public final class Player implements PlaybackListener, Listener {
     // Play queue, segments and streams
     //////////////////////////////////////////////////////////////////////////*/
     //region Play queue, segments and streams
+
+    public void maybeAutoQueueCurrentStream() {
+        if (currentMetadata != null) {
+            currentMetadata.getMaybeStreamInfo().ifPresent(this::maybeAutoQueueNextStream);
+        }
+    }
 
     private void maybeAutoQueueNextStream(@NonNull final StreamInfo info) {
         if (playQueue == null || playQueue.getIndex() != playQueue.size() - 1

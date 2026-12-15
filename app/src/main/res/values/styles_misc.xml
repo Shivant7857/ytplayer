@@ -87,6 +87,15 @@
         <item name="toolbarSearchColor">@color/contrastColor</item>
     </style>
 
+    <style name="YtToolbarTheme" parent="ThemeOverlay.AppCompat.DayNight.ActionBar">
+        <item name="popupTheme">@style/ToolbarPopupTheme</item>
+        <item name="android:textColorPrimary">?attr/yt_text_primary</item>
+        <item name="android:textColorSecondary">?attr/yt_text_primary</item>
+        <item name="tint">?attr/yt_text_primary</item>
+        <item name="iconTint">?attr/yt_text_primary</item>
+        <item name="toolbarSearchColor">?attr/yt_text_primary</item>
+    </style>
+
     <style name="WhiteTintTheme">
         <item name="tint">@color/white</item>
         <item name="iconTint">@color/white</item>

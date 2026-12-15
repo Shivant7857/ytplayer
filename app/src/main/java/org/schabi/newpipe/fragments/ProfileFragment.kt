@@ -356,10 +356,11 @@ class ProfileFragment : BaseFragment() {
                 }
                 setImageResource(ServiceHelper.getIcon(service.serviceId))
                 setColorFilter(
-                    ContextCompat.getColor(
-                        ctx,
-                        if (isSelected) R.color.yt_red_accent else R.color.yt_dark_text_primary
-                    )
+                    if (isSelected) {
+                        ContextCompat.getColor(ctx, R.color.yt_red_accent)
+                    } else {
+                        org.schabi.newpipe.util.ThemeHelper.resolveColorFromAttr(ctx, R.attr.yt_text_primary)
+                    }
                 )
             }
             row.addView(icon)
@@ -369,10 +370,7 @@ class ProfileFragment : BaseFragment() {
                 text = service.serviceInfo.name
                 textSize = 15f
                 setTextColor(
-                    ContextCompat.getColor(
-                        ctx,
-                        if (isSelected) R.color.white else R.color.yt_dark_text_primary
-                    )
+                    org.schabi.newpipe.util.ThemeHelper.resolveColorFromAttr(ctx, R.attr.yt_text_primary)
                 )
                 if (isSelected) setTypeface(null, Typeface.BOLD)
             }
@@ -382,7 +380,12 @@ class ProfileFragment : BaseFragment() {
                 val activeBadge = TextView(ctx).apply {
                     text = "Active"
                     textSize = 11f
-                    setTextColor(ContextCompat.getColor(ctx, R.color.yt_dark_chip_active_text))
+                    setTextColor(
+                        org.schabi.newpipe.util.ThemeHelper.resolveColorFromAttr(
+                            ctx,
+                            R.attr.yt_chip_active_text
+                        )
+                    )
                     setBackgroundResource(R.drawable.yt_chip_active_bg)
                     setPadding(
                         (8 * density).toInt(),

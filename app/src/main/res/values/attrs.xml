@@ -18,4 +18,23 @@
     <attr name="card_item_background_color" format="color" />
     <attr name="card_item_contrast_color" format="color" />
     <attr name="border_color" format="color" />
+
+    <!-- YouTube UI Theme-Aware Tokens -->
+    <attr name="yt_bg" format="color" />
+    <attr name="yt_surface" format="color" />
+    <attr name="yt_chip_bg" format="color" />
+    <attr name="yt_chip_active_bg" format="color" />
+    <attr name="yt_chip_active_text" format="color" />
+    <attr name="yt_text_primary" format="color" />
+    <attr name="yt_text_secondary" format="color" />
+    <attr name="yt_divider_color" format="color" />
+    <attr name="yt_skeleton_bg" format="color" />
+    <attr name="yt_playlist_stack_back" format="color" />
+    <attr name="yt_playlist_stack_mid" format="color" />
+    <attr name="yt_desc_card_bg" format="color" />
+    <attr name="yt_desc_see_more_bg" format="color" />
+    <attr name="yt_desc_see_more_stroke" format="color" />
+    <attr name="yt_floating_menu_bg" format="color" />
+    <attr name="yt_floating_menu_stroke" format="color" />
+    <attr name="yt_sheet_handle" format="color" />
 </resources>

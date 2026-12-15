@@ -82,7 +82,7 @@
             android:layout_height="22dp"
             android:layout_gravity="center"
             android:src="@drawable/ic_mic"
-            app:tint="@color/yt_dark_text_primary"
+            app:tint="?attr/yt_text_primary"
             tools:ignore="ContentDescription" />
     </FrameLayout>
 
