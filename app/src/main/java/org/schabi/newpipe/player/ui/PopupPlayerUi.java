@@ -146,16 +146,38 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
     }
 
-    private void setupYtMiniOverlay() {
-        final View root = binding.getRoot();
-        final float radiusPx = DeviceUtils.dpToPx(18, context);
-        root.setOutlineProvider(new android.view.ViewOutlineProvider() {
+    private void applyPopupRoundedOutline(@NonNull final View target, final float radiusPx) {
+        target.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
             public void getOutline(final View view, final android.graphics.Outline outline) {
                 outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radiusPx);
             }
         });
-        root.setClipToOutline(true);
+        target.setClipToOutline(true);
+    }
+
+    private void clearPopupRoundedOutline(@NonNull final View target) {
+        target.setClipToOutline(false);
+        target.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+    }
+
+    private void setupYtMiniOverlay() {
+        final View root = binding.getRoot();
+        final float radiusPx = DeviceUtils.dpToPx(18, context);
+        final android.graphics.drawable.GradientDrawable roundedBlackBg =
+                new android.graphics.drawable.GradientDrawable();
+        roundedBlackBg.setColor(android.graphics.Color.BLACK);
+        roundedBlackBg.setCornerRadius(radiusPx);
+        root.setBackground(roundedBlackBg);
+        binding.surfaceForeground.setBackground(
+                roundedBlackBg.getConstantState().newDrawable().mutate());
+        binding.loadingPanel.setBackground(
+                roundedBlackBg.getConstantState().newDrawable().mutate());
+        applyPopupRoundedOutline(root, radiusPx);
+        applyPopupRoundedOutline(binding.surfaceView, radiusPx);
+        applyPopupRoundedOutline(binding.surfaceForeground, radiusPx);
+        applyPopupRoundedOutline(binding.loadingPanel, radiusPx);
+        applyPopupRoundedOutline(binding.endScreen, radiusPx);
 
         if (!(root instanceof android.view.ViewGroup)) {
             return;
@@ -225,6 +247,8 @@ public final class PopupPlayerUi extends VideoPlayerUi {
                         android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                         DeviceUtils.dpToPx(3, context));
         progLp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_BOTTOM);
+        final int progMargin = DeviceUtils.dpToPx(14, context);
+        progLp.setMargins(progMargin, 0, progMargin, 0);
         ytMiniProgressBar.setLayoutParams(progLp);
         ytMiniProgressBar.setMax(1000);
         ytMiniProgressBar.setProgressTintList(
@@ -234,6 +258,17 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         overlay.addView(ytMiniProgressBar);
 
         rootGroup.addView(overlay);
+        showYtMiniOverlayControls(player.isPlaying());
+    }
+
+    public boolean areYtMiniControlsVisible() {
+        return ytMiniPlayPauseBtn != null
+                && ytMiniPlayPauseBtn.getVisibility() == View.VISIBLE
+                && ytMiniPlayPauseBtn.getAlpha() > 0.2f;
+    }
+
+    public void showYtMiniOverlayControlsOnTap() {
+        updateYtMiniPlayPauseIcon();
         showYtMiniOverlayControls(player.isPlaying());
     }
 
@@ -288,6 +323,32 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         }
     }
 
+    private void cleanupYtMiniOverlay() {
+        ytMiniControlsHandler.removeCallbacksAndMessages(null);
+        if (binding == null) {
+            return;
+        }
+        final View root = binding.getRoot();
+        root.setBackgroundColor(android.graphics.Color.BLACK);
+        binding.surfaceForeground.setBackgroundColor(android.graphics.Color.BLACK);
+        binding.loadingPanel.setBackgroundColor(android.graphics.Color.BLACK);
+        clearPopupRoundedOutline(root);
+        clearPopupRoundedOutline(binding.surfaceView);
+        clearPopupRoundedOutline(binding.surfaceForeground);
+        clearPopupRoundedOutline(binding.loadingPanel);
+        clearPopupRoundedOutline(binding.endScreen);
+        if (root instanceof android.view.ViewGroup) {
+            final android.view.ViewGroup rootGroup = (android.view.ViewGroup) root;
+            final View overlay = rootGroup.findViewWithTag("yt_mini_overlay");
+            if (overlay != null) {
+                rootGroup.removeView(overlay);
+            }
+        }
+        ytMiniPlayPauseBtn = null;
+        ytMiniCloseBtn = null;
+        ytMiniProgressBar = null;
+    }
+
     public void expandToMainPlayer() {
         if (player.getPlayQueue() == null || isPopupClosing) {
             return;
@@ -296,8 +357,6 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         player.saveStreamProgressState();
         player.setRecovery();
         final org.schabi.newpipe.player.playqueue.PlayQueue queue = player.getPlayQueue();
-        removePopupFromView();
-        closeOverlayBinding = null;
         org.schabi.newpipe.util.NavigationHelper.playOnMainPlayer(
                 context, queue, true);
     }
@@ -415,7 +474,7 @@ public final class PopupPlayerUi extends VideoPlayerUi {
 
     @Override
     public void destroy() {
-        ytMiniControlsHandler.removeCallbacksAndMessages(null);
+        cleanupYtMiniOverlay();
         super.destroy();
         removePopupFromView();
     }
@@ -724,14 +783,15 @@ public final class PopupPlayerUi extends VideoPlayerUi {
 
         final boolean popupRememberSizeAndPos = prefs.getBoolean(
                 context.getString(R.string.popup_remember_size_pos_key), true);
+        final float minimumWidth = context.getResources().getDimension(R.dimen.popup_minimum_width);
         final float defaultSize = Math.max(
                 context.getResources().getDimension(R.dimen.popup_default_width),
-                screenWidth * 0.62f);
+                screenWidth * 0.56f);
         final float savedWidth = popupRememberSizeAndPos
                 ? prefs.getFloat(context.getString(R.string.popup_saved_width_key), defaultSize)
                 : defaultSize;
         final float popupWidth = Math.min(
-                Math.max(savedWidth, screenWidth * 0.62f),
+                Math.max(savedWidth, minimumWidth),
                 screenWidth - DeviceUtils.dpToPx(24, context));
         final float popupHeight = getMinimumVideoHeight(popupWidth);
 

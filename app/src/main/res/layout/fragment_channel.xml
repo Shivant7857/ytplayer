@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0F0F0F">
+    android:background="?attr/yt_bg">
 
     <!-- since ToolbarTheme sets the tint to icons, it would make images all white,
     therefore app:tint="@null" is used to undo that setting -->
@@ -12,14 +12,14 @@
         android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#0F0F0F"
+        android:background="?attr/yt_bg"
         android:theme="@style/ToolbarTheme"
         app:elevation="0dp">
 
         <org.schabi.newpipe.views.CustomCollapsingToolbarLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#0F0F0F"
+            android:background="?attr/yt_bg"
             android:fitsSystemWindows="true"
             app:layout_scrollFlags="scroll|exitUntilCollapsed">
 
@@ -27,7 +27,7 @@
                 android:id="@+id/channel_metadata"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="#0F0F0F"
+                android:background="?attr/yt_bg"
                 android:orientation="vertical"
                 android:paddingBottom="10dp"
                 app:layout_collapseMode="parallax">
@@ -66,7 +66,7 @@
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
                         app:shapeAppearance="@style/CircularImageView"
-                        app:strokeColor="#272727"
+                        app:strokeColor="?attr/yt_divider_color"
                         app:strokeWidth="1dp"
                         app:tint="@null" />
 
@@ -79,7 +79,7 @@
                         app:layout_constraintBottom_toBottomOf="@id/channel_avatar_view"
                         app:layout_constraintEnd_toEndOf="@id/channel_avatar_view"
                         app:shapeAppearance="@style/CircularImageView"
-                        app:strokeColor="#0F0F0F"
+                        app:strokeColor="?attr/yt_bg"
                         app:strokeWidth="2dp"
                         app:tint="@null"
                         tools:visibility="visible" />
@@ -102,7 +102,7 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="2"
-                            android:textColor="#F1F1F1"
+                            android:textColor="?attr/yt_text_primary"
                             android:textSize="20sp"
                             android:textStyle="bold"
                             app:layout_constrainedWidth="true"
@@ -128,7 +128,7 @@
                         android:layout_marginTop="2dp"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:textColor="#AAAAAA"
+                        android:textColor="?attr/yt_text_secondary"
                         android:textSize="13sp"
                         android:visibility="gone"
                         app:layout_constraintEnd_toEndOf="parent"
@@ -144,7 +144,7 @@
                         android:layout_marginStart="14dp"
                         android:ellipsize="end"
                         android:lines="1"
-                        android:textColor="#AAAAAA"
+                        android:textColor="?attr/yt_text_secondary"
                         android:textSize="12sp"
                         android:visibility="gone"
                         app:layout_constraintEnd_toEndOf="parent"
@@ -160,7 +160,7 @@
                         android:layout_marginTop="2dp"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:textColor="#AAAAAA"
+                        android:textColor="?attr/yt_text_secondary"
                         android:textSize="13sp"
                         app:layout_constraintBottom_toBottomOf="@id/channel_avatar_view"
                         app:layout_constraintEnd_toEndOf="parent"
@@ -190,7 +190,7 @@
                         android:layout_weight="1"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:textColor="#AAAAAA"
+                        android:textColor="?attr/yt_text_secondary"
                         android:textSize="13sp"
                         tools:text="Here you will get novel anime video like btth etc in hindi" />
 
@@ -201,7 +201,7 @@
                         android:layout_gravity="bottom"
                         android:layout_marginStart="4dp"
                         android:text="...more"
-                        android:textColor="#F1F1F1"
+                        android:textColor="?attr/yt_text_primary"
                         android:textSize="13sp"
                         android:textStyle="bold"
                         tools:ignore="HardcodedText" />
@@ -233,7 +233,7 @@
                             android:layout_marginEnd="6dp"
                             android:src="@drawable/ic_notifications"
                             android:visibility="gone"
-                            app:tint="#F1F1F1"
+                            app:tint="?attr/yt_text_primary"
                             tools:ignore="ContentDescription"
                             tools:visibility="visible" />
 
@@ -242,7 +242,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/subscribe_button_title"
-                            android:textColor="#0F0F0F"
+                            android:textColor="?attr/yt_chip_active_text"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -253,7 +253,7 @@
                             android:layout_marginStart="4dp"
                             android:src="@drawable/ic_arrow_drop_down"
                             android:visibility="gone"
-                            app:tint="#F1F1F1"
+                            app:tint="?attr/yt_text_primary"
                             tools:ignore="ContentDescription"
                             tools:visibility="visible" />
                     </LinearLayout>
@@ -276,14 +276,14 @@
                             android:layout_height="16dp"
                             android:layout_marginEnd="6dp"
                             android:src="@drawable/ic_share"
-                            app:tint="#F1F1F1"
+                            app:tint="?attr/yt_text_primary"
                             tools:ignore="ContentDescription" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/share"
-                            android:textColor="#F1F1F1"
+                            android:textColor="?attr/yt_text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -297,7 +297,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/app_bar_layout"
-        android:background="#0F0F0F"
+        android:background="?attr/yt_bg"
         android:orientation="vertical"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
@@ -305,33 +305,33 @@
             android:id="@+id/tab_layout"
             android:layout_width="match_parent"
             android:layout_height="44dp"
-            android:background="#0F0F0F"
+            android:background="?attr/yt_bg"
             android:paddingHorizontal="8dp"
             app:tabGravity="start"
-            app:tabIndicatorColor="#F1F1F1"
+            app:tabIndicatorColor="?attr/yt_text_primary"
             app:tabIndicatorFullWidth="false"
             app:tabIndicatorHeight="2dp"
             app:tabMode="scrollable"
             app:tabPaddingEnd="14dp"
             app:tabPaddingStart="14dp"
-            app:tabRippleColor="#272727"
-            app:tabSelectedTextColor="#F1F1F1"
+            app:tabRippleColor="?attr/yt_divider_color"
+            app:tabSelectedTextColor="?attr/yt_text_primary"
             app:tabTextAppearance="@style/YouTubeChannelTabText"
-            app:tabTextColor="#AAAAAA" />
+            app:tabTextColor="?attr/yt_text_secondary" />
 
         <View
             android:id="@+id/tab_divider"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_below="@id/tab_layout"
-            android:background="#272727" />
+            android:background="?attr/yt_divider_color" />
 
         <androidx.viewpager.widget.ViewPager
             android:id="@+id/view_pager"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_below="@id/tab_divider"
-            android:background="#0F0F0F" />
+            android:background="?attr/yt_bg" />
 
         <ProgressBar
             android:id="@+id/loading_progress_bar"

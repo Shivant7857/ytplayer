@@ -57,7 +57,7 @@
         android:layout_marginEnd="4dp"
         android:ellipsize="end"
         android:maxLines="2"
-        android:textColor="#F1F1F1"
+        android:textColor="?attr/yt_text_primary"
         android:textSize="14sp"
         app:layout_constraintEnd_toStartOf="@+id/yt_more_vert_icon"
         app:layout_constraintStart_toEndOf="@+id/itemThumbnailView"
@@ -71,7 +71,7 @@
         android:layout_marginTop="2dp"
         android:ellipsize="end"
         android:lines="1"
-        android:textColor="#AAAAAA"
+        android:textColor="?attr/yt_text_secondary"
         android:textSize="12sp"
         app:layout_constraintEnd_toEndOf="@+id/itemVideoTitleView"
         app:layout_constraintStart_toStartOf="@+id/itemVideoTitleView"
@@ -85,7 +85,7 @@
         android:layout_marginTop="1dp"
         android:ellipsize="end"
         android:lines="1"
-        android:textColor="#AAAAAA"
+        android:textColor="?attr/yt_text_secondary"
         android:textSize="12sp"
         app:layout_constraintEnd_toEndOf="@+id/itemVideoTitleView"
         app:layout_constraintStart_toStartOf="@+id/itemVideoTitleView"
@@ -103,6 +103,6 @@
         android:src="@drawable/ic_yt_more_vert"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:tint="#AAAAAA" />
+        app:tint="?attr/yt_text_secondary" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

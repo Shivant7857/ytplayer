@@ -53,6 +53,7 @@ import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.StateSaver;
+import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.image.CoilHelper;
 import org.schabi.newpipe.util.image.ImageStrategy;
@@ -409,15 +410,21 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
         }
 
         if (isSubscribed) {
+            final int textColor = ThemeHelper.resolveColorFromAttr(
+                    requireContext(), R.attr.yt_text_primary);
             binding.channelSubscribeButton.setBackgroundResource(R.drawable.yt_chip_inactive_bg);
             binding.channelSubscribeText.setText(R.string.subscribed_button_title);
-            binding.channelSubscribeText.setTextColor(0xFFF1F1F1);
+            binding.channelSubscribeText.setTextColor(textColor);
+            binding.channelSubscribeBell.setColorFilter(textColor);
+            binding.channelSubscribeChevron.setColorFilter(textColor);
             binding.channelSubscribeBell.setVisibility(View.VISIBLE);
             binding.channelSubscribeChevron.setVisibility(View.VISIBLE);
         } else {
+            final int textColor = ThemeHelper.resolveColorFromAttr(
+                    requireContext(), R.attr.yt_chip_active_text);
             binding.channelSubscribeButton.setBackgroundResource(R.drawable.yt_chip_active_bg);
             binding.channelSubscribeText.setText(R.string.subscribe_button_title);
-            binding.channelSubscribeText.setTextColor(0xFF0F0F0F);
+            binding.channelSubscribeText.setTextColor(textColor);
             binding.channelSubscribeBell.setVisibility(View.GONE);
             binding.channelSubscribeChevron.setVisibility(View.GONE);
         }

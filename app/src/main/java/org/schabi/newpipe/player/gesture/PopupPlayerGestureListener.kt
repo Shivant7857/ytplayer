@@ -216,7 +216,11 @@ class PopupPlayerGestureListener(
             return false
         }
 
-        playerUi.expandToMainPlayer()
+        if (!playerUi.areYtMiniControlsVisible()) {
+            playerUi.showYtMiniOverlayControlsOnTap()
+        } else {
+            playerUi.expandToMainPlayer()
+        }
         return true
     }
 

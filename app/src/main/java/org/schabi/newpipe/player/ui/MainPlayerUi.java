@@ -330,6 +330,12 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         closeItemsList();
         showHideKodiButton();
+        binding.topControls.setVisibility(View.VISIBLE);
+        binding.bottomControls.setVisibility(View.VISIBLE);
+        binding.primaryControls.setVisibility(View.VISIBLE);
+        binding.playPauseButton.setVisibility(View.VISIBLE);
+        binding.playPreviousButton.setVisibility(View.VISIBLE);
+        binding.playNextButton.setVisibility(View.VISIBLE);
         binding.fullScreenButton.setVisibility(View.GONE);
         setupScreenRotationButton();
         binding.resizeTextView.setVisibility(View.VISIBLE);

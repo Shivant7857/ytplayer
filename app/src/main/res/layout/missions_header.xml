@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#0F0F0F"
+    android:background="?attr/yt_bg"
     android:orientation="vertical"
     android:paddingHorizontal="16dp"
     android:paddingTop="14dp"
@@ -13,7 +13,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Your downloads"
-        android:textColor="#F1F1F1"
+        android:textColor="?attr/yt_text_primary"
         android:textSize="18sp"
         android:textStyle="bold" />
 

@@ -1620,6 +1620,18 @@ public final class VideoDetailFragment
     }
 
     private void setHeightThumbnail(final int newHeight, final DisplayMetrics metrics) {
+        final android.view.ViewGroup.LayoutParams rootLp =
+                binding.detailThumbnailRootLayout.getLayoutParams();
+        if (rootLp != null) {
+            rootLp.height = newHeight;
+            binding.detailThumbnailRootLayout.setLayoutParams(rootLp);
+        }
+        final android.view.ViewGroup.LayoutParams placeholderLp =
+                binding.playerPlaceholder.getLayoutParams();
+        if (placeholderLp != null) {
+            placeholderLp.height = newHeight;
+            binding.playerPlaceholder.setLayoutParams(placeholderLp);
+        }
         binding.detailThumbnailImageView.setLayoutParams(
                 new FrameLayout.LayoutParams(
                         RelativeLayout.LayoutParams.MATCH_PARENT, newHeight));

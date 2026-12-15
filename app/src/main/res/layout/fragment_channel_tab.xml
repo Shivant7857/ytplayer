@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0F0F0F">
+    android:background="?attr/yt_bg">
 
     <!-- Videos Sort Chips: Latest | Popular | Oldest -->
     <HorizontalScrollView
@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
-        android:background="#0F0F0F"
+        android:background="?attr/yt_bg"
         android:clipToPadding="false"
         android:paddingHorizontal="16dp"
         android:paddingVertical="10dp"
@@ -34,7 +34,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
                 android:text="Latest"
-                android:textColor="#0F0F0F"
+                android:textColor="?attr/yt_chip_active_text"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -48,7 +48,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
                 android:text="Popular"
-                android:textColor="#F1F1F1"
+                android:textColor="?attr/yt_text_primary"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -61,7 +61,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
                 android:text="Oldest"
-                android:textColor="#F1F1F1"
+                android:textColor="?attr/yt_text_primary"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -74,7 +74,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/yt_videos_sort_bar"
-        android:background="#0F0F0F"
+        android:background="?attr/yt_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp"
@@ -97,7 +97,7 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:src="@drawable/ic_sort"
-                app:tint="#F1F1F1"
+                app:tint="?attr/yt_text_primary"
                 tools:ignore="ContentDescription" />
 
             <TextView
@@ -106,7 +106,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:text="Sort by"
-                android:textColor="#F1F1F1"
+                android:textColor="?attr/yt_text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -116,7 +116,7 @@
                 android:layout_height="18dp"
                 android:layout_marginStart="4dp"
                 android:src="@drawable/ic_arrow_drop_down"
-                app:tint="#F1F1F1"
+                app:tint="?attr/yt_text_primary"
                 tools:ignore="ContentDescription" />
         </LinearLayout>
     </LinearLayout>
@@ -126,7 +126,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/yt_playlists_sort_bar"
-        android:background="#0F0F0F"
+        android:background="?attr/yt_bg"
         android:scrollbars="vertical"
         tools:listitem="@layout/list_stream_item" />
 

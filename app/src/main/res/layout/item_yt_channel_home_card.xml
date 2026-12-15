@@ -72,7 +72,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:textColor="#F1F1F1"
+                android:textColor="?attr/yt_text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 tools:text="18) Life Lamp Awakened | Boy Who Survived Divine Destruction" />
@@ -84,7 +84,7 @@
                 android:layout_marginTop="3dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#AAAAAA"
+                android:textColor="?attr/yt_text_secondary"
                 android:textSize="12sp"
                 tools:text="▷ 12k  1 day ago" />
         </LinearLayout>

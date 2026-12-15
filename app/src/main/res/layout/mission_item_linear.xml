@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#0F0F0F"
+    android:background="?attr/yt_bg"
     android:foreground="?attr/selectableItemBackground"
     android:paddingHorizontal="16dp"
     android:paddingVertical="8dp">
@@ -35,7 +35,7 @@
             android:background="@drawable/yt_duration_pill_bg"
             android:paddingHorizontal="5dp"
             android:paddingVertical="1.5dp"
-            android:textColor="#F1F1F1"
+            android:textColor="@color/duration_text_color"
             android:textSize="11sp"
             android:textStyle="bold"
             android:visibility="gone"
@@ -59,7 +59,7 @@
         android:layout_marginEnd="4dp"
         android:ellipsize="end"
         android:maxLines="2"
-        android:textColor="#F1F1F1"
+        android:textColor="?attr/yt_text_primary"
         android:textSize="14sp"
         app:layout_constraintEnd_toStartOf="@id/item_more"
         app:layout_constraintStart_toEndOf="@id/item_thumb_container"
@@ -85,7 +85,7 @@
             android:layout_height="14dp"
             android:layout_marginEnd="5dp"
             android:src="@drawable/ic_file_download"
-            app:tint="#AAAAAA"
+            app:tint="?attr/yt_text_secondary"
             tools:ignore="ContentDescription" />
 
         <org.schabi.newpipe.views.NewPipeTextView
@@ -95,7 +95,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#AAAAAA"
+            android:textColor="?attr/yt_text_secondary"
             android:textSize="12sp"
             tools:text="TechiBoy" />
     </LinearLayout>
@@ -116,7 +116,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:singleLine="true"
-            android:textColor="#AAAAAA"
+            android:textColor="?attr/yt_text_secondary"
             android:textSize="12sp"
             tools:text="283 MB" />
 
@@ -126,7 +126,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:singleLine="true"
-            android:textColor="#AAAAAA"
+            android:textColor="?attr/yt_text_secondary"
             android:textSize="12sp"
             tools:text="100%" />
 
@@ -137,7 +137,7 @@
             android:layout_marginStart="6dp"
             android:ellipsize="end"
             android:singleLine="true"
-            android:textColor="#AAAAAA"
+            android:textColor="?attr/yt_text_secondary"
             android:textSize="12sp"
             tools:text="11 Dec 2026" />
     </LinearLayout>
@@ -153,6 +153,6 @@
         android:src="@drawable/ic_yt_more_vert"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/item_thumb_container"
-        app:tint="#AAAAAA" />
+        app:tint="?attr/yt_text_secondary" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

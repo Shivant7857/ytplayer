@@ -37,7 +37,7 @@
             android:background="@drawable/yt_duration_pill_bg"
             android:paddingHorizontal="5dp"
             android:paddingVertical="1.5dp"
-            android:textColor="#F1F1F1"
+            android:textColor="?attr/yt_text_primary"
             android:textSize="11sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -65,7 +65,7 @@
         android:layout_marginEnd="4dp"
         android:ellipsize="end"
         android:maxLines="3"
-        android:textColor="#F1F1F1"
+        android:textColor="?attr/yt_text_primary"
         android:textSize="14sp"
         app:layout_constraintEnd_toStartOf="@id/yt_row_more"
         app:layout_constraintStart_toEndOf="@id/yt_row_thumb_container"
@@ -81,7 +81,7 @@
         android:layout_marginEnd="4dp"
         android:ellipsize="end"
         android:maxLines="2"
-        android:textColor="#AAAAAA"
+        android:textColor="?attr/yt_text_secondary"
         android:textSize="12sp"
         app:layout_constraintEnd_toStartOf="@id/yt_row_more"
         app:layout_constraintStart_toEndOf="@id/yt_row_thumb_container"
@@ -99,6 +99,6 @@
         android:src="@drawable/ic_yt_more_vert"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/yt_row_thumb_container"
-        app:tint="#AAAAAA" />
+        app:tint="?attr/yt_text_secondary" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

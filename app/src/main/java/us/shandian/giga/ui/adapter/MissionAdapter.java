@@ -231,7 +231,10 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
             }
         }
 
-        h.progress.setColors(0xFF272727, 0xFFFF0000);
+        h.progress.setColors(
+                org.schabi.newpipe.util.ThemeHelper.resolveColorFromAttr(
+                        mContext, R.attr.yt_divider_color),
+                0xFFFF0000);
 
         if (h.item.mission instanceof DownloadMission) {
             if (h.progressBarView != null) h.progressBarView.setVisibility(View.VISIBLE);

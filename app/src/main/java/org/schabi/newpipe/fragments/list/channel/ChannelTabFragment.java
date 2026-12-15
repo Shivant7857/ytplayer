@@ -296,7 +296,9 @@ public class ChannelTabFragment extends BaseListInfoFragment<InfoItem, ChannelTa
             final boolean selected = (i == currentSortMode);
             chips[i].setBackgroundResource(
                     selected ? R.drawable.yt_chip_active_bg : R.drawable.yt_chip_inactive_bg);
-            chips[i].setTextColor(selected ? 0xFF0F0F0F : 0xFFF1F1F1);
+            chips[i].setTextColor(org.schabi.newpipe.util.ThemeHelper.resolveColorFromAttr(
+                    requireContext(),
+                    selected ? R.attr.yt_chip_active_text : R.attr.yt_text_primary));
         }
     }
 

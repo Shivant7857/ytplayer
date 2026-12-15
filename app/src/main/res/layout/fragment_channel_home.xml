@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0F0F0F">
+    android:background="?attr/yt_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -36,7 +36,7 @@
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginBottom="12dp"
                 android:text="For you"
-                android:textColor="#F1F1F1"
+                android:textColor="?attr/yt_text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 tools:ignore="HardcodedText" />
@@ -75,7 +75,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Videos"
-                    android:textColor="#F1F1F1"
+                    android:textColor="?attr/yt_text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
@@ -85,7 +85,7 @@
                     android:layout_height="20dp"
                     android:layout_marginStart="4dp"
                     android:src="@drawable/ic_yt_chevron_right"
-                    app:tint="#F1F1F1"
+                    app:tint="?attr/yt_text_primary"
                     tools:ignore="ContentDescription" />
             </LinearLayout>
 
@@ -102,7 +102,7 @@
                 android:background="?attr/selectableItemBackground"
                 android:contentDescription="@string/show_more"
                 android:src="@drawable/ic_expand_more"
-                app:tint="#AAAAAA" />
+                app:tint="?attr/yt_text_secondary" />
         </LinearLayout>
 
         <!-- Popular videos section -->
@@ -131,7 +131,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Popular videos"
-                    android:textColor="#F1F1F1"
+                    android:textColor="?attr/yt_text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText" />
@@ -141,7 +141,7 @@
                     android:layout_height="20dp"
                     android:layout_marginStart="4dp"
                     android:src="@drawable/ic_yt_chevron_right"
-                    app:tint="#F1F1F1"
+                    app:tint="?attr/yt_text_primary"
                     tools:ignore="ContentDescription" />
             </LinearLayout>
 
@@ -158,7 +158,7 @@
                 android:background="?attr/selectableItemBackground"
                 android:contentDescription="@string/show_more"
                 android:src="@drawable/ic_expand_more"
-                app:tint="#AAAAAA" />
+                app:tint="?attr/yt_text_secondary" />
         </LinearLayout>
 
         <!-- Featured Playlist shelf -->
@@ -190,7 +190,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="2"
-                    android:textColor="#F1F1F1"
+                    android:textColor="?attr/yt_text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold"
                     tools:text="Battle Through The Heavens Season 5" />
@@ -200,7 +200,7 @@
                     android:layout_height="20dp"
                     android:layout_marginStart="8dp"
                     android:src="@drawable/ic_yt_chevron_right"
-                    app:tint="#F1F1F1"
+                    app:tint="?attr/yt_text_primary"
                     tools:ignore="ContentDescription" />
             </LinearLayout>
 
