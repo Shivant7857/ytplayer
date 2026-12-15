@@ -227,25 +227,14 @@ class ChannelHomeFragment : Fragment() {
         }
 
         val ctx = context ?: return
-        val views = if (item.viewCount >= 0) {
-            Localization.shortViewCount(ctx, item.viewCount)
-                .replace(" views", "")
-                .replace(" view", "")
-                .trim()
-        } else {
-            ""
-        }
-        val date = item.textualUploadDate?.takeIf { it.isNotBlank() } ?: ""
-        val metaText = when {
-            views.isNotEmpty() && date.isNotEmpty() -> {
-                if (showPlayIconInMeta) "$views  $date" else "$views • $date"
-            }
-
-            views.isNotEmpty() -> views
-
-            else -> date
-        }
-        meta.text = if (showPlayIconInMeta && metaText.isNotEmpty()) "▷ $metaText" else metaText
+        meta.text = Localization.formatYoutubeStreamMeta(
+            ctx,
+            item.streamType,
+            item.viewCount,
+            item.uploadDate,
+            item.textualUploadDate,
+            meta.currentTextColor
+        )
 
         // Load watch progress if available
         progress.visibility = View.GONE

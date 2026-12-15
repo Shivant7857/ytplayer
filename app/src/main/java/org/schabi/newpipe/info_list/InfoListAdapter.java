@@ -334,9 +334,12 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                     + "position = [" + position + "]");
         }
         if (holder instanceof InfoItemHolder) {
+            final int actualPos = hasHeader() ? position - 1 : position;
             ((InfoItemHolder) holder).updateFromItem(
                     // If header is present, offset the items by -1
-                    infoItemList.get(hasHeader() ? position - 1 : position), recordManager);
+                    infoItemList.get(actualPos), recordManager);
+            org.schabi.newpipe.util.StreamPrefetchManager.prefetchAroundInfoList(
+                    infoItemList, actualPos);
         }
     }
 

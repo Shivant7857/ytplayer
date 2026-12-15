@@ -96,32 +96,13 @@ public class StreamInfoItemHolder extends StreamMiniInfoItemHolder {
         }
     }
 
-    private String getStreamInfoDetailLine(final StreamInfoItem infoItem) {
-        String viewsAndDate = "";
-        if (infoItem.getViewCount() >= 0) {
-            if (infoItem.getStreamType().equals(StreamType.AUDIO_LIVE_STREAM)) {
-                viewsAndDate = Localization
-                        .listeningCount(itemBuilder.getContext(), infoItem.getViewCount());
-            } else if (infoItem.getStreamType().equals(StreamType.LIVE_STREAM)) {
-                viewsAndDate = Localization
-                        .shortWatchingCount(itemBuilder.getContext(), infoItem.getViewCount());
-            } else {
-                viewsAndDate = Localization
-                        .shortViewCount(itemBuilder.getContext(), infoItem.getViewCount());
-            }
-        }
-
-        final String uploadDate = Localization.relativeTimeOrTextual(itemBuilder.getContext(),
+    private CharSequence getStreamInfoDetailLine(final StreamInfoItem infoItem) {
+        return Localization.formatYoutubeStreamMeta(
+                itemBuilder.getContext(),
+                infoItem.getStreamType(),
+                infoItem.getViewCount(),
                 infoItem.getUploadDate(),
-                infoItem.getTextualUploadDate());
-        if (!TextUtils.isEmpty(uploadDate)) {
-            if (viewsAndDate.isEmpty()) {
-                return uploadDate;
-            }
-
-            return Localization.concatenateStrings(viewsAndDate, uploadDate);
-        }
-
-        return viewsAndDate;
+                infoItem.getTextualUploadDate(),
+                itemAdditionalDetails.getCurrentTextColor());
     }
 }

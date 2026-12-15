@@ -103,9 +103,17 @@ class HomeFeedFragment : BaseFragment() {
             }
 
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
-                if (dy <= 0) return
                 val layoutManager = rv.layoutManager as? LinearLayoutManager ?: return
+                val firstVisible = layoutManager.findFirstVisibleItemPosition()
                 val lastVisible = layoutManager.findLastVisibleItemPosition()
+                if (firstVisible >= 0 && lastVisible >= firstVisible) {
+                    org.schabi.newpipe.util.StreamPrefetchManager.prefetchStreams(
+                        currentFeedItems,
+                        firstVisible,
+                        lastVisible
+                    )
+                }
+                if (dy <= 0) return
                 if (lastVisible >= 0 && lastVisible + 6 > lastPrefetchedEnd) {
                     val start = (lastVisible + 1).coerceAtLeast(lastPrefetchedEnd + 1)
                     if (start < currentFeedItems.size) {

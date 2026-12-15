@@ -404,6 +404,118 @@ public final class Localization {
         return relativeTime(parsed.offsetDateTime());
     }
 
+    @NonNull
+    public static String compactRelativeTime(@NonNull final OffsetDateTime offsetDateTime) {
+        final long seconds = Math.max(0L, java.time.Duration.between(
+                offsetDateTime, OffsetDateTime.now()).getSeconds());
+        if (seconds < 60L) {
+            return "1 min ago";
+        }
+        final long minutes = seconds / 60L;
+        if (minutes < 60L) {
+            return minutes + " min ago";
+        }
+        final long hours = minutes / 60L;
+        if (hours < 24L) {
+            return hours + " hr ago";
+        }
+        final long days = hours / 24L;
+        if (days == 1L) {
+            return "1 day ago";
+        }
+        if (days < 7L) {
+            return days + " days ago";
+        }
+        if (days < 30L) {
+            return Math.max(1L, days / 7L) + " wk ago";
+        }
+        if (days < 365L) {
+            return Math.max(1L, days / 30L) + " mo ago";
+        }
+        return Math.max(1L, days / 365L) + " yr ago";
+    }
+
+    @Nullable
+    public static String compactRelativeTimeOrTextual(@Nullable final Context context,
+                                                      @Nullable final DateWrapper parsed,
+                                                      @Nullable final String textual) {
+        if (parsed != null) {
+            return compactRelativeTime(parsed.offsetDateTime());
+        }
+        return normalizeTextualRelativeTime(textual);
+    }
+
+    @Nullable
+    public static String normalizeTextualRelativeTime(@Nullable final String textual) {
+        if (TextUtils.isEmpty(textual)) {
+            return textual;
+        }
+        return textual
+                .replace(" seconds ago", " sec ago")
+                .replace(" second ago", " sec ago")
+                .replace(" minutes ago", " min ago")
+                .replace(" minute ago", " min ago")
+                .replace(" hours ago", " hr ago")
+                .replace(" hour ago", " hr ago")
+                .replace(" weeks ago", " wk ago")
+                .replace(" week ago", " wk ago")
+                .replace(" months ago", " mo ago")
+                .replace(" month ago", " mo ago")
+                .replace(" years ago", " yr ago")
+                .replace(" year ago", " yr ago");
+    }
+
+    @NonNull
+    public static CharSequence formatYoutubeStreamMeta(
+            @NonNull final Context context,
+            @NonNull final org.schabi.newpipe.extractor.stream.StreamType streamType,
+            final long viewCount,
+            @Nullable final DateWrapper uploadDate,
+            @Nullable final String textualUploadDate,
+            final int tintColor) {
+        final android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
+        final boolean hasViews = viewCount >= 0;
+        if (hasViews) {
+            if (streamType == org.schabi.newpipe.extractor.stream.StreamType.AUDIO_LIVE_STREAM) {
+                sb.append(listeningCount(context, viewCount));
+            } else if (streamType == org.schabi.newpipe.extractor.stream.StreamType.LIVE_STREAM) {
+                sb.append(shortWatchingCount(context, viewCount));
+            } else {
+                final android.graphics.drawable.Drawable icon = androidx.appcompat.content.res
+                        .AppCompatResources.getDrawable(context, R.drawable.ic_meta_play_triangle);
+                final String countStr = shortCount(context, viewCount);
+                if (icon != null) {
+                    final android.graphics.drawable.Drawable mutated =
+                            androidx.core.graphics.drawable.DrawableCompat.wrap(icon).mutate();
+                    androidx.core.graphics.drawable.DrawableCompat.setTint(mutated, tintColor);
+                    final int size = Math.round(11f * context.getResources().getDisplayMetrics().density);
+                    mutated.setBounds(0, 0, size, size);
+                    sb.append(" ");
+                    final android.text.style.ImageSpan span;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        span = new android.text.style.ImageSpan(
+                                mutated, android.text.style.ImageSpan.ALIGN_CENTER);
+                    } else {
+                        span = new android.text.style.ImageSpan(mutated);
+                    }
+                    sb.setSpan(span, 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    sb.append(" ").append(countStr);
+                } else {
+                    sb.append("▷ ").append(countStr);
+                }
+            }
+        }
+
+        final String date = compactRelativeTimeOrTextual(context, uploadDate, textualUploadDate);
+        if (!TextUtils.isEmpty(date)) {
+            if (sb.length() > 0) {
+                sb.append("  ");
+            }
+            sb.append(date);
+        }
+        return sb;
+    }
+
     private static Locale getLocaleFromPrefs(@NonNull final Context context,
                                              @StringRes final int prefKey) {
         final SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);

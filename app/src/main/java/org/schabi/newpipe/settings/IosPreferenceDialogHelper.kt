@@ -42,14 +42,17 @@ object IosPreferenceDialogHelper {
                 showListDialog(context, preference)
                 true
             }
+
             is MultiSelectListPreference -> {
                 showMultiSelectDialog(context, preference)
                 true
             }
+
             is EditTextPreference -> {
                 showEditTextDialog(context, preference)
                 true
             }
+
             else -> false
         }
     }
@@ -322,11 +325,10 @@ object IosPreferenceDialogHelper {
         val rv = view.findViewById<RecyclerView>(R.id.ios_dialog_list)
         rv.layoutManager = LinearLayoutManager(context)
         rv.adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-                object : RecyclerView.ViewHolder(
-                    LayoutInflater.from(parent.context)
-                        .inflate(R.layout.ios_dialog_list_item, parent, false)
-                ) {}
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = object : RecyclerView.ViewHolder(
+                LayoutInflater.from(parent.context)
+                    .inflate(R.layout.ios_dialog_list_item, parent, false)
+            ) {}
 
             override fun getItemCount(): Int = items.size
 
@@ -423,11 +425,10 @@ object IosPreferenceDialogHelper {
         val rv = view.findViewById<RecyclerView>(R.id.ios_dialog_list)
         rv.layoutManager = LinearLayoutManager(context)
         rv.adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-                object : RecyclerView.ViewHolder(
-                    LayoutInflater.from(parent.context)
-                        .inflate(R.layout.ios_dialog_list_item, parent, false)
-                ) {}
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = object : RecyclerView.ViewHolder(
+                LayoutInflater.from(parent.context)
+                    .inflate(R.layout.ios_dialog_list_item, parent, false)
+            ) {}
 
             override fun getItemCount(): Int = entries.size
 

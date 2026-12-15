@@ -57,7 +57,10 @@ data class StreamItem(
         if (payloads.contains(UPDATE_RELATIVE_TIME)) {
             if (itemVersion != ItemVersion.MINI) {
                 viewBinding.itemAdditionalDetails.text =
-                    getStreamInfoDetailLine(viewBinding.itemAdditionalDetails.context)
+                    getStreamInfoDetailLine(
+                        viewBinding.itemAdditionalDetails.context,
+                        viewBinding.itemAdditionalDetails.currentTextColor
+                    )
             }
             return
         }
@@ -105,7 +108,10 @@ data class StreamItem(
 
         if (itemVersion != ItemVersion.MINI) {
             viewBinding.itemAdditionalDetails.text =
-                getStreamInfoDetailLine(viewBinding.itemAdditionalDetails.context)
+                getStreamInfoDetailLine(
+                    viewBinding.itemAdditionalDetails.context,
+                    viewBinding.itemAdditionalDetails.currentTextColor
+                )
         }
 
         execBindEnd?.accept(viewBinding)
@@ -116,31 +122,22 @@ data class StreamItem(
         else -> false
     }
 
-    private fun getStreamInfoDetailLine(context: Context): String {
-        var viewsAndDate = ""
-        val viewCount = stream.viewCount
-        if (viewCount != null && viewCount >= 0) {
-            viewsAndDate = when (stream.streamType) {
-                AUDIO_LIVE_STREAM -> Localization.listeningCount(context, viewCount)
-                LIVE_STREAM -> Localization.shortWatchingCount(context, viewCount)
-                else -> Localization.shortViewCount(context, viewCount)
-            }
-        }
-        val uploadDate = getFormattedRelativeUploadDate(context)
-        return when {
-            !TextUtils.isEmpty(uploadDate) -> when {
-                viewsAndDate.isEmpty() -> uploadDate!!
-                else -> Localization.concatenateStrings(viewsAndDate, uploadDate)
-            }
-
-            else -> viewsAndDate
-        }
+    private fun getStreamInfoDetailLine(context: Context, tintColor: Int): CharSequence {
+        val textual = getFormattedRelativeUploadDate(context)
+        return Localization.formatYoutubeStreamMeta(
+            context,
+            stream.streamType,
+            stream.viewCount ?: -1L,
+            stream.uploadDate?.let { org.schabi.newpipe.extractor.localization.DateWrapper(it) },
+            textual,
+            tintColor
+        )
     }
 
     private fun getFormattedRelativeUploadDate(context: Context): String? {
         val uploadDate = stream.uploadDate
         return if (uploadDate != null) {
-            var formattedRelativeTime = Localization.relativeTime(uploadDate)
+            var formattedRelativeTime = Localization.compactRelativeTime(uploadDate)
 
             if (MainActivity.DEBUG) {
                 val key = context.getString(R.string.show_original_time_ago_key)
@@ -151,7 +148,7 @@ data class StreamItem(
 
             formattedRelativeTime
         } else {
-            stream.textualUploadDate
+            Localization.normalizeTextualRelativeTime(stream.textualUploadDate)
         }
     }
 

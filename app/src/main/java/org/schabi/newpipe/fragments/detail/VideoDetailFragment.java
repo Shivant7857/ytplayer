@@ -123,6 +123,7 @@ import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.PermissionHelper;
 import org.schabi.newpipe.util.PlayButtonHelper;
 import org.schabi.newpipe.util.StreamTypeUtil;
+import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.external_communication.KoreUtils;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.image.CoilHelper;
@@ -218,7 +219,8 @@ public final class VideoDetailFragment
 
     public boolean isPlayerExpanded() {
         return bottomSheetBehavior != null
-                && bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED;
+                && bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED
+                && !isInAppMiniPlayerMode;
     }
 
     @Nullable
@@ -233,6 +235,15 @@ public final class VideoDetailFragment
     private BottomSheetBehavior.BottomSheetCallback bottomSheetCallback;
     private BroadcastReceiver broadcastReceiver;
     private boolean isTransitioningToExternalPlayer = false;
+    private boolean isInAppMiniPlayerMode = false;
+    private boolean isMorphAnimating = false;
+    @Nullable
+    private android.animation.ValueAnimator miniMorphAnimator;
+    private float currentMiniCornerRadiusPx = 0f;
+
+    public boolean isInAppMiniPlayerMode() {
+        return isInAppMiniPlayerMode;
+    }
 
     /*//////////////////////////////////////////////////////////////////////////
     // Views
@@ -1381,6 +1392,10 @@ public final class VideoDetailFragment
     }
 
     public void expandPlayerSheet() {
+        if (isInAppMiniPlayerMode) {
+            exitInAppMiniPlayerAndExpand();
+            return;
+        }
         lastStableBottomSheetState = BottomSheetBehavior.STATE_EXPANDED;
         updateBottomSheetState(BottomSheetBehavior.STATE_EXPANDED);
         if (binding != null) {
@@ -1515,7 +1530,6 @@ public final class VideoDetailFragment
     private boolean isAutoplayEnabled() {
         return autoPlayEnabled
                 && !isExternalPlayerEnabled()
-                && (!isPlayerAvailable() || player.videoPlayerSelected())
                 && bottomSheetState != BottomSheetBehavior.STATE_HIDDEN
                 && PlayerHelper.isAutoplayAllowedByUser(requireContext());
     }
@@ -1597,6 +1611,9 @@ public final class VideoDetailFragment
      * {@link #MAX_PLAYER_HEIGHT})
      */
     private void setHeightThumbnail() {
+        if (isInAppMiniPlayerMode || isMorphAnimating || binding == null) {
+            return;
+        }
         final DisplayMetrics metrics = getResources().getDisplayMetrics();
         final boolean isPortrait = metrics.heightPixels > metrics.widthPixels;
         requireView().getViewTreeObserver().removeOnPreDrawListener(preDrawListener);
@@ -1973,12 +1990,12 @@ public final class VideoDetailFragment
             if (sb.length() > 0) {
                 sb.append("  ");
             }
-            sb.append(Localization.relativeTime(info.getUploadDate().offsetDateTime()));
+            sb.append(Localization.compactRelativeTime(info.getUploadDate().offsetDateTime()));
         } else if (!isEmpty(info.getTextualUploadDate())) {
             if (sb.length() > 0) {
                 sb.append("  ");
             }
-            sb.append(info.getTextualUploadDate());
+            sb.append(Localization.normalizeTextualRelativeTime(info.getTextualUploadDate()));
         }
         if (info.getTags() != null && !info.getTags().isEmpty()) {
             final String firstTag = info.getTags().get(0);
@@ -3068,10 +3085,16 @@ public final class VideoDetailFragment
                             break;
                         }
                         if (isPlayerAvailable() && player.videoPlayerSelected()) {
-                            isTransitioningToExternalPlayer = true;
-                            bottomSheetBehavior.setHideable(true);
-                            bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
-                            openPopupPlayer(false);
+                            if (activity instanceof org.schabi.newpipe.MainActivity
+                                    && !isInAppMiniPlayerMode) {
+                                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                                enterInAppMiniPlayer();
+                            } else {
+                                isTransitioningToExternalPlayer = true;
+                                bottomSheetBehavior.setHideable(true);
+                                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+                                openPopupPlayer(false);
+                            }
                             break;
                         }
                         if (isPlayerAvailable()
@@ -3116,12 +3139,277 @@ public final class VideoDetailFragment
 
         bottomSheetBehavior.addBottomSheetCallback(bottomSheetCallback);
 
-        // User opened a new page and the player will hide itself
+        // User opened a new page and the player will minimize smoothly
         activity.getSupportFragmentManager().addOnBackStackChangedListener(() -> {
-            if (bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED) {
-                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+            if (bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED
+                    && !isInAppMiniPlayerMode) {
+                enterInAppMiniPlayer();
             }
         });
+    }
+
+    public void enterInAppMiniPlayer() {
+        if (binding == null || getContext() == null || isInAppMiniPlayerMode || isMorphAnimating) {
+            return;
+        }
+        if (isFullscreen()) {
+            toggleFullscreenIfInFullscreenMode();
+        }
+        if (miniMorphAnimator != null) {
+            miniMorphAnimator.cancel();
+        }
+
+        final View rootView = binding.getRoot();
+        final int rootW = rootView.getWidth() > 0
+                ? rootView.getWidth()
+                : getResources().getDisplayMetrics().widthPixels;
+        final int rootH = rootView.getHeight() > 0
+                ? rootView.getHeight()
+                : getResources().getDisplayMetrics().heightPixels;
+        final int startW = binding.detailThumbnailRootLayout.getWidth() > 0
+                ? binding.detailThumbnailRootLayout.getWidth()
+                : rootW;
+        final int startH = binding.detailThumbnailRootLayout.getHeight() > 0
+                ? binding.detailThumbnailRootLayout.getHeight()
+                : (int) (startW * 9f / 16f);
+
+        final int miniW = Math.round(Math.min(rootW, rootH) * 0.45f);
+        final int miniH = Math.round(miniW * 9f / 16f);
+        final int marginPx = DeviceUtils.dpToPx(12, requireContext());
+        final int navH = ThemeHelper.getAndroidDimenPx(requireContext(), "navigation_bar_height");
+        final int bottomOffset = DeviceUtils.dpToPx(84, requireContext()) + navH;
+        final float targetX = Math.max(0f, rootW - miniW - marginPx);
+        final float targetY = Math.max(0f, rootH - miniH - bottomOffset);
+        final float targetRadius = DeviceUtils.dpToPx(18, requireContext());
+
+        isInAppMiniPlayerMode = true;
+        isMorphAnimating = true;
+        binding.detailThumbnailRootLayout.setElevation(DeviceUtils.dpToPx(16, requireContext()));
+        if (bottomSheetBehavior instanceof org.schabi.newpipe.player.gesture.CustomBottomSheetBehavior) {
+            ((org.schabi.newpipe.player.gesture.CustomBottomSheetBehavior) bottomSheetBehavior)
+                    .setAllowTouchPassThrough(true);
+        }
+        if (binding.getRoot() instanceof org.schabi.newpipe.views.InAppMiniPlayerRootLayout miniRoot) {
+            miniRoot.setMiniTarget(binding.detailThumbnailRootLayout);
+            miniRoot.setOnTapExpand(this::exitInAppMiniPlayerAndExpand);
+            miniRoot.setMiniMode(true);
+        }
+        binding.getRoot().setBackgroundColor(android.graphics.Color.TRANSPARENT);
+
+        binding.detailThumbnailRootLayout.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(final View view, final android.graphics.Outline outline) {
+                if (view.getWidth() > 0 && view.getHeight() > 0) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(),
+                            currentMiniCornerRadiusPx);
+                }
+            }
+        });
+        binding.detailThumbnailRootLayout.setClipToOutline(true);
+
+        if (isPlayerAvailable()) {
+            player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
+                    ui.setInAppMiniMode(true, this::dismissInAppMiniPlayer));
+        }
+
+        binding.detailMainContent.animate().cancel();
+        binding.detailMainContent.animate()
+                .alpha(0f)
+                .setDuration(180L)
+                .withEndAction(() -> {
+                    if (binding != null && isInAppMiniPlayerMode) {
+                        binding.detailMainContent.setVisibility(View.GONE);
+                    }
+                })
+                .start();
+
+        final float startX = binding.detailThumbnailRootLayout.getTranslationX();
+        final float startY = binding.detailThumbnailRootLayout.getTranslationY();
+        miniMorphAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        miniMorphAnimator.setDuration(300L);
+        miniMorphAnimator.setInterpolator(
+                new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f));
+        miniMorphAnimator.addUpdateListener(anim -> {
+            if (binding == null) {
+                return;
+            }
+            final float f = (float) anim.getAnimatedValue();
+            final int curW = Math.round(startW + (miniW - startW) * f);
+            final int curH = Math.round(startH + (miniH - startH) * f);
+            final android.view.ViewGroup.LayoutParams rlp =
+                    binding.detailThumbnailRootLayout.getLayoutParams();
+            rlp.width = curW;
+            rlp.height = curH;
+            binding.detailThumbnailRootLayout.setLayoutParams(rlp);
+            final android.view.ViewGroup.LayoutParams plp =
+                    binding.playerPlaceholder.getLayoutParams();
+            plp.width = curW;
+            plp.height = curH;
+            binding.playerPlaceholder.setLayoutParams(plp);
+
+            binding.detailThumbnailRootLayout.setTranslationX(startX + (targetX - startX) * f);
+            binding.detailThumbnailRootLayout.setTranslationY(startY + (targetY - startY) * f);
+            currentMiniCornerRadiusPx = targetRadius * f;
+            binding.detailThumbnailRootLayout.invalidateOutline();
+        });
+        miniMorphAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(final android.animation.Animator animation) {
+                isMorphAnimating = false;
+            }
+        });
+        miniMorphAnimator.start();
+    }
+
+    public void exitInAppMiniPlayerAndExpand() {
+        if (binding == null || getContext() == null || !isInAppMiniPlayerMode || isMorphAnimating) {
+            return;
+        }
+        if (miniMorphAnimator != null) {
+            miniMorphAnimator.cancel();
+        }
+
+        isMorphAnimating = true;
+        isInAppMiniPlayerMode = false;
+        if (binding.getRoot() instanceof org.schabi.newpipe.views.InAppMiniPlayerRootLayout miniRoot) {
+            miniRoot.setMiniMode(false);
+        }
+        if (bottomSheetBehavior instanceof org.schabi.newpipe.player.gesture.CustomBottomSheetBehavior) {
+            ((org.schabi.newpipe.player.gesture.CustomBottomSheetBehavior) bottomSheetBehavior)
+                    .setAllowTouchPassThrough(false);
+        }
+
+        if (isPlayerAvailable()) {
+            player.UIs().get(MainPlayerUi.class).ifPresent(MainPlayerUi::hideInAppMiniOverlayOnly);
+        }
+
+        final DisplayMetrics metrics = getResources().getDisplayMetrics();
+        final int targetW = binding.getRoot().getWidth() > 0
+                ? binding.getRoot().getWidth() : metrics.widthPixels;
+        final int targetH = (int) (metrics.heightPixels > metrics.widthPixels
+                ? targetW / (16.0f / 9.0f) : metrics.heightPixels / 2.0f);
+        final int startW = binding.detailThumbnailRootLayout.getWidth();
+        final int startH = binding.detailThumbnailRootLayout.getHeight();
+        final float startX = binding.detailThumbnailRootLayout.getTranslationX();
+        final float startY = binding.detailThumbnailRootLayout.getTranslationY();
+        final float startRadius = currentMiniCornerRadiusPx;
+
+        final int bgColor = ThemeHelper.resolveColorFromAttr(
+                requireContext(), android.R.attr.windowBackground);
+        binding.getRoot().setBackgroundColor(bgColor);
+
+        binding.detailMainContent.setVisibility(View.VISIBLE);
+        binding.detailMainContent.setAlpha(0f);
+        binding.detailMainContent.setTranslationY(DeviceUtils.dpToPx(40, requireContext()));
+        binding.detailMainContent.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(280L)
+                .setStartDelay(60L)
+                .start();
+
+        miniMorphAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        miniMorphAnimator.setDuration(300L);
+        miniMorphAnimator.setInterpolator(
+                new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f));
+        miniMorphAnimator.addUpdateListener(anim -> {
+            if (binding == null) {
+                return;
+            }
+            final float f = (float) anim.getAnimatedValue();
+            final int curW = Math.round(startW + (targetW - startW) * f);
+            final int curH = Math.round(startH + (targetH - startH) * f);
+            final android.view.ViewGroup.LayoutParams rlp =
+                    binding.detailThumbnailRootLayout.getLayoutParams();
+            rlp.width = curW;
+            rlp.height = curH;
+            binding.detailThumbnailRootLayout.setLayoutParams(rlp);
+            final android.view.ViewGroup.LayoutParams plp =
+                    binding.playerPlaceholder.getLayoutParams();
+            plp.width = curW;
+            plp.height = curH;
+            binding.playerPlaceholder.setLayoutParams(plp);
+
+            binding.detailThumbnailRootLayout.setTranslationX(startX * (1f - f));
+            binding.detailThumbnailRootLayout.setTranslationY(startY * (1f - f));
+            currentMiniCornerRadiusPx = startRadius * (1f - f);
+            binding.detailThumbnailRootLayout.invalidateOutline();
+        });
+        miniMorphAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(final android.animation.Animator animation) {
+                isMorphAnimating = false;
+                if (binding == null) {
+                    return;
+                }
+                binding.detailThumbnailRootLayout.setClipToOutline(false);
+                binding.detailThumbnailRootLayout.setElevation(0f);
+                binding.detailThumbnailRootLayout.setOutlineProvider(
+                        android.view.ViewOutlineProvider.BACKGROUND);
+                final android.view.ViewGroup.LayoutParams rlp =
+                        binding.detailThumbnailRootLayout.getLayoutParams();
+                rlp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+                rlp.height = targetH;
+                binding.detailThumbnailRootLayout.setLayoutParams(rlp);
+                final android.view.ViewGroup.LayoutParams plp =
+                        binding.playerPlaceholder.getLayoutParams();
+                plp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+                plp.height = targetH;
+                binding.playerPlaceholder.setLayoutParams(plp);
+                binding.detailThumbnailRootLayout.setTranslationX(0f);
+                binding.detailThumbnailRootLayout.setTranslationY(0f);
+                if (isPlayerAvailable()) {
+                    player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
+                            ui.setInAppMiniMode(false, null));
+                }
+                setHeightThumbnail();
+                scrollToTop();
+            }
+        });
+        miniMorphAnimator.start();
+    }
+
+    public void dismissInAppMiniPlayer() {
+        if (miniMorphAnimator != null) {
+            miniMorphAnimator.cancel();
+        }
+        isInAppMiniPlayerMode = false;
+        isMorphAnimating = false;
+        if (bottomSheetBehavior instanceof org.schabi.newpipe.player.gesture.CustomBottomSheetBehavior) {
+            ((org.schabi.newpipe.player.gesture.CustomBottomSheetBehavior) bottomSheetBehavior)
+                    .setAllowTouchPassThrough(false);
+        }
+        if (isPlayerAvailable()) {
+            player.pause();
+            player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
+                    ui.setInAppMiniMode(false, null));
+        }
+        if (binding != null && getContext() != null) {
+            if (binding.getRoot() instanceof org.schabi.newpipe.views.InAppMiniPlayerRootLayout miniRoot) {
+                miniRoot.setMiniMode(false);
+            }
+            binding.getRoot().setBackgroundColor(ThemeHelper.resolveColorFromAttr(
+                    requireContext(), android.R.attr.windowBackground));
+            binding.detailMainContent.setVisibility(View.VISIBLE);
+            binding.detailMainContent.setAlpha(1f);
+            binding.detailThumbnailRootLayout.setClipToOutline(false);
+            binding.detailThumbnailRootLayout.setElevation(0f);
+            binding.detailThumbnailRootLayout.setTranslationX(0f);
+            binding.detailThumbnailRootLayout.setTranslationY(0f);
+            final android.view.ViewGroup.LayoutParams rlp =
+                    binding.detailThumbnailRootLayout.getLayoutParams();
+            rlp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+            binding.detailThumbnailRootLayout.setLayoutParams(rlp);
+            final android.view.ViewGroup.LayoutParams plp =
+                    binding.playerPlaceholder.getLayoutParams();
+            plp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+            binding.playerPlaceholder.setLayoutParams(plp);
+        }
+        if (bottomSheetBehavior != null) {
+            bottomSheetBehavior.setHideable(true);
+            bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+        }
+        playerHolder.stopService();
     }
 
     private void updateOverlayPlayQueueButtonVisibility() {

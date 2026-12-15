@@ -63,6 +63,18 @@
         android:visibility="gone"
         tools:visibility="visible" />
 
+    <!-- Border-hugging ultra-thin white duration bar shown only while playing & controls hidden -->
+    <ProgressBar
+        android:id="@+id/ytPlayingThinProgress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_alignParentBottom="true"
+        android:clickable="false"
+        android:focusable="false"
+        android:progressDrawable="@drawable/player_thin_playing_progress"
+        android:visibility="gone" />
+
     <!-- transparent background is needed for selectableItemBackgroundBorderless to work -->
     <RelativeLayout
         android:id="@+id/playbackControlRoot"

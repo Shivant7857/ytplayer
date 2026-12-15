@@ -26,6 +26,18 @@ public class CustomBottomSheetBehavior extends BottomSheetBehavior<FrameLayout> 
 
     Rect globalRect = new Rect();
     private boolean skippingInterception = false;
+    private boolean allowTouchPassThrough = false;
+
+    public void setAllowTouchPassThrough(final boolean allow) {
+        this.allowTouchPassThrough = allow;
+        if (allow) {
+            this.skippingInterception = false;
+        }
+    }
+
+    public boolean isAllowTouchPassThrough() {
+        return allowTouchPassThrough;
+    }
     private final List<Integer> skipInterceptionOfElements = List.of(
             R.id.detail_content_root_layout, R.id.relatedItemsLayout,
             R.id.itemsListPanel, R.id.view_pager, R.id.tab_layout, R.id.bottomControls,
@@ -35,6 +47,9 @@ public class CustomBottomSheetBehavior extends BottomSheetBehavior<FrameLayout> 
     public boolean onInterceptTouchEvent(@NonNull final CoordinatorLayout parent,
                                          @NonNull final FrameLayout child,
                                          @NonNull final MotionEvent event) {
+        if (allowTouchPassThrough) {
+            return false;
+        }
         // Drop following when action ends
         if (event.getAction() == MotionEvent.ACTION_CANCEL
                 || event.getAction() == MotionEvent.ACTION_UP) {
@@ -79,6 +94,16 @@ public class CustomBottomSheetBehavior extends BottomSheetBehavior<FrameLayout> 
         }
 
         return super.onInterceptTouchEvent(parent, child, event);
+    }
+
+    @Override
+    public boolean onTouchEvent(@NonNull final CoordinatorLayout parent,
+                                @NonNull final FrameLayout child,
+                                @NonNull final MotionEvent event) {
+        if (allowTouchPassThrough) {
+            return false;
+        }
+        return super.onTouchEvent(parent, child, event);
     }
 
 }

@@ -536,8 +536,10 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
             updatePlayBackElementsCurrentDuration(currentProgress);
         }
         if (player.isLoading() || bufferPercent > 90) {
-            binding.playbackSeekBar.setSecondaryProgress(
-                    (int) (binding.playbackSeekBar.getMax() * ((float) bufferPercent / 100)));
+            final int secProg = (int) (binding.playbackSeekBar.getMax()
+                    * ((float) bufferPercent / 100));
+            binding.playbackSeekBar.setSecondaryProgress(secProg);
+            binding.ytPlayingThinProgress.setSecondaryProgress(secProg);
         }
         if (DEBUG && bufferPercent % 20 == 0) { //Limit log
             Log.d(TAG, "notifyProgressUpdateToListeners() called with: "
@@ -557,6 +559,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         // Don't set seekbar progress while user is seeking
         if (player.getCurrentState() != STATE_PAUSED_SEEK) {
             binding.playbackSeekBar.setProgress(currentProgress);
+            binding.ytPlayingThinProgress.setProgress(currentProgress);
         }
         binding.playbackCurrentTime.setText(getTimeString(currentProgress));
     }
@@ -570,6 +573,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.playbackEndTime.setText(getTimeString(duration));
 
         binding.playbackSeekBar.setMax(duration);
+        binding.ytPlayingThinProgress.setMax(duration);
+        updatePlayingThinProgressVisibility();
         // This is important for Android TVs otherwise it would apply the default from
         // setMax/Min methods which is (max - min) / 20
         binding.playbackSeekBar.setKeyProgressIncrement(
@@ -737,6 +742,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
                 ? DEFAULT_CONTROLS_HIDE_TIME
                 : DPAD_CONTROLS_HIDE_TIME;
 
+        binding.ytPlayingThinProgress.setVisibility(View.GONE);
         showHideShadow(true, DEFAULT_CONTROLS_DURATION);
         animate(binding.playbackControlRoot, true, DEFAULT_CONTROLS_DURATION,
                 AnimationType.ALPHA, 0, () -> hideControls(DEFAULT_CONTROLS_DURATION, hideTime));
@@ -749,6 +755,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         showOrHideButtons();
         showSystemUIPartially();
         controlsVisibilityHandler.removeCallbacksAndMessages(null);
+        binding.ytPlayingThinProgress.setVisibility(View.GONE);
         showHideShadow(true, duration);
         animate(binding.playbackControlRoot, true, duration);
     }
@@ -765,8 +772,26 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         controlsVisibilityHandler.postDelayed(() -> {
             showHideShadow(false, duration);
             animate(binding.playbackControlRoot, false, duration, AnimationType.ALPHA,
-                    0, this::hideSystemUIIfNeeded);
+                    0, () -> {
+                        hideSystemUIIfNeeded();
+                        updatePlayingThinProgressVisibility();
+                    });
         }, delay);
+    }
+
+    protected void updatePlayingThinProgressVisibility() {
+        if (binding == null) {
+            return;
+        }
+        final boolean showThin = !(this instanceof PopupPlayerUi)
+                && player.videoPlayerSelected()
+                && !isControlsVisible()
+                && binding.ytPlayingThinProgress.getMax() > 0;
+        if (showThin) {
+            animate(binding.ytPlayingThinProgress, true, 160, AnimationType.ALPHA, 0, null);
+        } else {
+            binding.ytPlayingThinProgress.setVisibility(View.GONE);
+        }
     }
 
     public void showHideShadow(final boolean show, final long duration) {

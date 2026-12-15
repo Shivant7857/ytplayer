@@ -1244,8 +1244,12 @@ public class MainActivity extends AppCompatActivity {
             // delegate the back press to it
             if (fragmentPlayer instanceof BackPressable) {
                 if (!((BackPressable) fragmentPlayer).onBackPressed()) {
-                    BottomSheetBehavior.from(mainBinding.fragmentPlayerHolder)
-                            .setState(BottomSheetBehavior.STATE_COLLAPSED);
+                    if (fragmentPlayer instanceof VideoDetailFragment) {
+                        ((VideoDetailFragment) fragmentPlayer).enterInAppMiniPlayer();
+                    } else {
+                        BottomSheetBehavior.from(mainBinding.fragmentPlayerHolder)
+                                .setState(BottomSheetBehavior.STATE_COLLAPSED);
+                    }
                 }
                 return;
             }
@@ -1624,6 +1628,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean bottomSheetHiddenOrCollapsed() {
+        final Fragment playerFrag = getSupportFragmentManager()
+                .findFragmentById(R.id.fragment_player_holder);
+        if (playerFrag instanceof VideoDetailFragment
+                && ((VideoDetailFragment) playerFrag).isInAppMiniPlayerMode()) {
+            return true;
+        }
         final BottomSheetBehavior<FrameLayout> bottomSheetBehavior =
                 BottomSheetBehavior.from(mainBinding.fragmentPlayerHolder);
 

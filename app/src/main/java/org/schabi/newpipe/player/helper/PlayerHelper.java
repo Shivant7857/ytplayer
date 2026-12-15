@@ -273,12 +273,12 @@ public final class PlayerHelper {
     public static int getAutoplayType(@NonNull final Context context) {
         final String type = getPreferences(context).getString(
                 context.getString(R.string.autoplay_key), "");
-        if (type.equals(context.getString(R.string.autoplay_always_key))) {
-            return AUTOPLAY_TYPE_ALWAYS;
+        if (type.equals(context.getString(R.string.autoplay_wifi_key))) {
+            return AUTOPLAY_TYPE_WIFI;
         } else if (type.equals(context.getString(R.string.autoplay_never_key))) {
             return AUTOPLAY_TYPE_NEVER;
         } else {
-            return AUTOPLAY_TYPE_WIFI; // default
+            return AUTOPLAY_TYPE_ALWAYS; // default
         }
     }
 

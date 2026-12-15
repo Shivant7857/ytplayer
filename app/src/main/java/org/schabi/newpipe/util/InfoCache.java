@@ -35,11 +35,11 @@ public final class InfoCache {
     private static final boolean DEBUG = MainActivity.DEBUG;
 
     private static final InfoCache INSTANCE = new InfoCache();
-    private static final int MAX_ITEMS_ON_CACHE = 60;
+    private static final int MAX_ITEMS_ON_CACHE = 120;
     /**
      * Trim the cache to this size.
      */
-    private static final int TRIM_CACHE_TO = 30;
+    private static final int TRIM_CACHE_TO = 80;
 
     private static final LruCache<String, CacheData> LRU_CACHE = new LruCache<>(MAX_ITEMS_ON_CACHE);
 

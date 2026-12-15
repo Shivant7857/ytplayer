@@ -77,10 +77,14 @@ class IosPreferenceGroupAdapter(
             setShape(GradientDrawable.RECTANGLE)
             setColor(cardFill)
             cornerRadii = floatArrayOf(
-                topLeft, topLeft,
-                topRight, topRight,
-                botRight, botRight,
-                botLeft, botLeft
+                topLeft,
+                topLeft,
+                topRight,
+                topRight,
+                botRight,
+                botRight,
+                botLeft,
+                botLeft
             )
             if (isLight) {
                 setStroke((0.75f * density).toInt(), 0x10000000)
@@ -189,20 +193,35 @@ class IosPreferenceGroupAdapter(
 
         val tileColor = when {
             k.contains("appearance") || k.contains("theme") || k.contains("palette") || k.contains("list_view") -> Color.parseColor("#FF375F")
+
             k.contains("night") || k.contains("sleep") || k.contains("lock") || k.contains("restrict") -> Color.parseColor("#5E5CE6")
+
             k.contains("video") || k.contains("player") || k.contains("exoplayer") || k.contains("resolution") -> Color.parseColor("#0A84FF")
+
             k.contains("audio") || k.contains("headset") || k.contains("volume") -> Color.parseColor("#FF2D55")
+
             k.contains("download") || k.contains("storage") || k.contains("saf") -> Color.parseColor("#30D158")
+
             k.contains("content") || k.contains("language") || k.contains("country") || k.contains("peertube") -> Color.parseColor("#FF9F0A")
+
             k.contains("history") || k.contains("cache") || k.contains("search") -> Color.parseColor("#AF52DE")
+
             k.contains("delete") || k.contains("clear") || k.contains("reset") -> Color.parseColor("#FF453A")
+
             k.contains("notification") -> Color.parseColor("#FF453A")
+
             k.contains("backup") || k.contains("restore") || k.contains("export") || k.contains("import") -> Color.parseColor("#32ADE6")
+
             k.contains("debug") || k.contains("crash") || k.contains("leak") -> Color.parseColor("#FF9500")
+
             k.contains("update") -> Color.parseColor("#0A84FF")
+
             k.contains("caption") || k.contains("subtitle") -> Color.parseColor("#5AC8FA")
+
             k.contains("donate") -> Color.parseColor("#FF2D55")
+
             k.contains("service") || k.contains("platform") || k.contains("about") -> Color.parseColor("#0A84FF")
+
             else -> {
                 val palette = intArrayOf(
                     0xFF0A84FF.toInt(),
