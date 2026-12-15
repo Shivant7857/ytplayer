@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Optical lens specular rim -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="#70FFFFFF"
+                android:centerColor="#26FFFFFF"
+                android:endColor="#14FFFFFF" />
+            <corners android:radius="27dp" />
+        </shape>
+    </item>
+    <!-- Glowing frosted puck body -->
+    <item
+        android:bottom="1dp"
+        android:left="1dp"
+        android:right="1dp"
+        android:top="1dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#3AFFFFFF"
+                android:endColor="#1EFFFFFF" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+</layer-list>

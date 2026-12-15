@@ -1,0 +1,654 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/music_player_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#1A1512"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingBottom="16dp">
+
+    <!-- Drag Handle -->
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_yt_sheet_handle" />
+
+    <!-- MODE 1: MAIN ARTWORK PLAYER -->
+    <LinearLayout
+        android:id="@+id/mp_main_view"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/mp_artwork"
+            android:layout_width="272dp"
+            android:layout_height="272dp"
+            android:layout_gravity="center_horizontal"
+            android:elevation="16dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/placeholder_thumbnail_video"
+            app:shapeAppearance="@style/Rounded12dpImageView" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Title + Artist + Heart + More -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/mp_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="marquee"
+                    android:fadingEdgeLength="16dp"
+                    android:marqueeRepeatLimit="marquee_forever"
+                    android:requiresFadingEdge="horizontal"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    tools:text="Barsaat Lagdi Ae" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/mp_artist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="marquee"
+                    android:fadingEdgeLength="16dp"
+                    android:marqueeRepeatLimit="marquee_forever"
+                    android:requiresFadingEdge="horizontal"
+                    android:singleLine="true"
+                    android:textColor="#B3FFFFFF"
+                    android:textSize="15sp"
+                    tools:text="Darshan Raval" />
+
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/mp_heart_btn"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_music_circle_btn"
+                android:contentDescription="@string/detail_likes_img_view_description"
+                android:padding="7dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_heart_outline"
+                app:tint="@android:color/white" />
+
+            <ImageButton
+                android:id="@+id/mp_more_btn"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_music_circle_btn"
+                android:contentDescription="More"
+                android:padding="7dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_more_horiz"
+                app:tint="@android:color/white"
+                tools:ignore="HardcodedText" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- MODE 2: LYRICS VIEW (hidden by default) -->
+    <LinearLayout
+        android:id="@+id/mp_lyrics_view"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="10dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/mp_lyrics_thumb"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/placeholder_thumbnail_video"
+                app:shapeAppearance="@style/RoundedImageView" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/mp_lyrics_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/mp_lyrics_artist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:textColor="#AAFFFFFF"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <ScrollView
+                android:id="@+id/mp_lyrics_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scrollbars="none">
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/mp_lyrics_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="8dp"
+                    android:paddingVertical="12dp"
+                    android:text="Fetching lyrics..."
+                    android:textColor="@android:color/white"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText" />
+
+            </ScrollView>
+
+            <TextView
+                android:id="@+id/mp_recenter_lyrics_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_music_pill"
+                android:clickable="true"
+                android:elevation="6dp"
+                android:focusable="true"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp"
+                android:text="Recenter"
+                android:textColor="@android:color/white"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:ignore="HardcodedText" />
+
+        </FrameLayout>
+
+    </LinearLayout>
+
+    <!-- MODE 3: PLAYING NEXT QUEUE VIEW (hidden by default) -->
+    <LinearLayout
+        android:id="@+id/mp_queue_view"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <!-- Mini Now-Playing Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="4dp"
+            android:paddingBottom="12dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/mp_queue_art"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/placeholder_thumbnail_video"
+                app:shapeAppearance="@style/Rounded8dpImageView" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/mp_queue_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    tools:text="Barsaat Lagdi Ae" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/mp_queue_artist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#B3FFFFFF"
+                    android:textSize="13sp"
+                    tools:text="Youngveer, Simaran Cha..." />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/mp_queue_heart_btn"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_music_circle_btn"
+                android:contentDescription="@string/detail_likes_img_view_description"
+                android:padding="7dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_heart_outline"
+                app:tint="@android:color/white" />
+
+            <ImageButton
+                android:id="@+id/mp_queue_more_btn"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_music_circle_btn"
+                android:contentDescription="More"
+                android:padding="7dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_more_horiz"
+                app:tint="@android:color/white"
+                tools:ignore="HardcodedText" />
+        </LinearLayout>
+
+        <!-- 4 Pill Action Buttons: Shuffle | Repeat | Autoplay | Crossfade -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/mp_queue_shuffle_btn"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_apple_queue_pill"
+                android:contentDescription="Shuffle"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_shuffle"
+                app:tint="@android:color/white"
+                tools:ignore="HardcodedText" />
+
+            <ImageButton
+                android:id="@+id/mp_queue_repeat_btn"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginHorizontal="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_apple_queue_pill"
+                android:contentDescription="Repeat"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_loop_video"
+                app:tint="@android:color/white"
+                tools:ignore="HardcodedText" />
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/mp_queue_autoplay_btn"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginHorizontal="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_apple_queue_pill_active"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="∞"
+                android:textColor="@android:color/black"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
+
+            <ImageButton
+                android:id="@+id/mp_queue_crossfade_btn"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_apple_queue_pill"
+                android:contentDescription="Mix"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_shuffle"
+                app:tint="#AAFFFFFF"
+                tools:ignore="HardcodedText" />
+        </LinearLayout>
+
+        <!-- Playing Next + Clear + Lock -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Playing Next"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/mp_queue_source"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#99FFFFFF"
+                    android:textSize="13sp"
+                    tools:text="From Barsaat Lagdi Ae mix" />
+            </LinearLayout>
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/mp_queue_clear_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="6dp"
+                android:text="Clear"
+                android:textColor="#CCFFFFFF"
+                android:textSize="14sp"
+                tools:ignore="HardcodedText" />
+
+            <ImageButton
+                android:id="@+id/mp_queue_lock_btn"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_music_circle_btn"
+                android:contentDescription="Lock Queue"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_lock_screen"
+                app:tint="@android:color/white"
+                tools:ignore="HardcodedText" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/mp_queue_recycler"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="8dp" />
+
+    </LinearLayout>
+
+    <!-- SEEKBAR + TIME + CODEC PILL -->
+    <SeekBar
+        android:id="@+id/mp_seekbar"
+        android:layout_width="match_parent"
+        android:layout_height="22dp"
+        android:layout_marginTop="14dp"
+        android:maxHeight="6dp"
+        android:minHeight="6dp"
+        android:paddingStart="0dp"
+        android:paddingEnd="0dp"
+        android:progressDrawable="@drawable/bg_apple_scrubber_track"
+        android:splitTrack="false"
+        android:thumb="@drawable/bg_apple_scrubber_thumb" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/mp_time_elapsed"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0:00"
+            android:textColor="#99FFFFFF"
+            android:textSize="12sp"
+            tools:ignore="HardcodedText" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/mp_codec_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_music_circle_btn"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
+            android:text="Audio"
+            android:textColor="#CCFFFFFF"
+            android:textSize="11sp"
+            tools:ignore="HardcodedText" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/mp_time_remaining"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="-0:00"
+            android:textColor="#99FFFFFF"
+            android:textSize="12sp"
+            tools:ignore="HardcodedText" />
+
+    </LinearLayout>
+
+    <!-- PLAYBACK CONTROLS (Prev | Play/Pause | Next) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/mp_prev_btn"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/previous_stream"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_apple_prev"
+            app:tint="@android:color/white" />
+
+        <ImageButton
+            android:id="@+id/mp_play_pause_btn"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginHorizontal="38dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/pause"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_apple_pause"
+            app:tint="@android:color/white" />
+
+        <ImageButton
+            android:id="@+id/mp_next_btn"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/next_stream"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_apple_next"
+            app:tint="@android:color/white" />
+
+    </LinearLayout>
+
+    <!-- VOLUME SLIDER -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_volume_down"
+            app:tint="#99FFFFFF" />
+
+        <SeekBar
+            android:id="@+id/mp_volume_seekbar"
+            android:layout_width="0dp"
+            android:layout_height="20dp"
+            android:layout_marginHorizontal="10dp"
+            android:layout_weight="1"
+            android:maxHeight="5dp"
+            android:minHeight="5dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:progressDrawable="@drawable/bg_apple_scrubber_track"
+            android:splitTrack="false"
+            android:thumb="@drawable/bg_apple_scrubber_thumb" />
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_volume_up"
+            app:tint="#99FFFFFF" />
+
+    </LinearLayout>
+
+    <!-- BOTTOM BAR: Lyrics | Audio Output Device | Queue -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/mp_tab_lyrics"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Lyrics"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_lyrics_quote"
+            app:tint="#AAFFFFFF"
+            tools:ignore="HardcodedText" />
+
+        <LinearLayout
+            android:id="@+id/mp_audio_device_btn"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="4dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_headphones_output"
+                app:tint="@android:color/white" />
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/mp_audio_device_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxWidth="180dp"
+                android:singleLine="true"
+                android:text="Phone Speaker"
+                android:textColor="#AAFFFFFF"
+                android:textSize="11sp"
+                tools:ignore="HardcodedText" />
+
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/mp_tab_queue"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/open_play_queue"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_list"
+            app:tint="#AAFFFFFF" />
+
+    </LinearLayout>
+
+</LinearLayout>

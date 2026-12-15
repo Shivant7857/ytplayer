@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/windowBackground"
+    android:orientation="vertical"
+    android:paddingBottom="14dp">
+
+    <!-- Drag Handle -->
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
+        android:alpha="0.35"
+        android:background="?android:attr/textColorSecondary" />
+
+    <!-- Quality -->
+    <LinearLayout
+        android:id="@+id/ps_row_quality"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:src="@drawable/ic_settings_gear"
+            app:tint="?android:attr/textColorPrimary" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:layout_weight="1"
+            android:text="Quality"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="15sp"
+            tools:ignore="HardcodedText" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/ps_quality_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="13.5sp"
+            tools:text="720p" />
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="6dp"
+            android:rotation="-90"
+            android:src="@drawable/ic_expand_more"
+            app:tint="?android:attr/textColorSecondary" />
+
+    </LinearLayout>
+
+    <!-- Playback speed -->
+    <LinearLayout
+        android:id="@+id/ps_row_speed"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:src="@drawable/ic_play_arrow"
+            app:tint="?android:attr/textColorPrimary" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:layout_weight="1"
+            android:text="Playback speed"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="15sp"
+            tools:ignore="HardcodedText" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/ps_speed_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="13.5sp"
+            tools:text="1x" />
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="6dp"
+            android:rotation="-90"
+            android:src="@drawable/ic_expand_more"
+            app:tint="?android:attr/textColorSecondary" />
+
+    </LinearLayout>
+
+    <!-- Captions -->
+    <LinearLayout
+        android:id="@+id/ps_row_captions"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:src="@drawable/ic_cc_box"
+            app:tint="?android:attr/textColorPrimary" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:layout_weight="1"
+            android:text="Captions"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="15sp"
+            tools:ignore="HardcodedText" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/ps_captions_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="13.5sp"
+            tools:text="Off" />
+
+    </LinearLayout>
+
+    <!-- Lock screen -->
+    <LinearLayout
+        android:id="@+id/ps_row_lock"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:src="@drawable/ic_lock_screen"
+            app:tint="?android:attr/textColorPrimary" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:layout_weight="1"
+            android:text="Lock screen"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="15sp"
+            tools:ignore="HardcodedText" />
+
+    </LinearLayout>
+
+    <!-- Background Audio (On-the-go equivalent) -->
+    <LinearLayout
+        android:id="@+id/ps_row_background"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:src="@drawable/ic_headset"
+            app:tint="?android:attr/textColorPrimary" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Background play"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="15sp"
+                tools:ignore="HardcodedText" />
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Audio-only mode"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="12sp"
+                tools:ignore="HardcodedText" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- More > -->
+    <LinearLayout
+        android:id="@+id/ps_row_more"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:src="@drawable/ic_settings_gear"
+            app:tint="?android:attr/textColorPrimary" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:layout_weight="1"
+            android:text="More"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="15sp"
+            tools:ignore="HardcodedText" />
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:rotation="-90"
+            android:src="@drawable/ic_expand_more"
+            app:tint="?android:attr/textColorSecondary" />
+
+    </LinearLayout>
+
+</LinearLayout>

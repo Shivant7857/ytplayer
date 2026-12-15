@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/windowBackground"
+    android:orientation="vertical"
+    android:paddingBottom="16dp">
+
+    <!-- Drag handle -->
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
+        android:alpha="0.35"
+        android:background="?android:attr/textColorSecondary" />
+
+    <org.schabi.newpipe.views.NewPipeTextView
+        android:id="@+id/action_download"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:drawablePadding="18dp"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp"
+        android:text="@string/download"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="15sp"
+        app:drawableStartCompat="@drawable/ic_file_download"
+        app:drawableTint="?android:attr/textColorPrimary" />
+
+    <org.schabi.newpipe.views.NewPipeTextView
+        android:id="@+id/action_add_to_playlist"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:drawablePadding="18dp"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp"
+        android:text="@string/controls_add_to_playlist_title"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="15sp"
+        app:drawableStartCompat="@drawable/ic_playlist_add"
+        app:drawableTint="?android:attr/textColorPrimary" />
+
+    <org.schabi.newpipe.views.NewPipeTextView
+        android:id="@+id/action_popup"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:drawablePadding="18dp"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp"
+        android:text="@string/controls_popup_title"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="15sp"
+        app:drawableStartCompat="@drawable/ic_picture_in_picture"
+        app:drawableTint="?android:attr/textColorPrimary" />
+
+    <org.schabi.newpipe.views.NewPipeTextView
+        android:id="@+id/action_open_in_browser"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:drawablePadding="18dp"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp"
+        android:text="@string/open_in_browser"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="15sp"
+        app:drawableStartCompat="@drawable/ic_language"
+        app:drawableTint="?android:attr/textColorPrimary" />
+
+    <org.schabi.newpipe.views.NewPipeTextView
+        android:id="@+id/action_play_with_kodi"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:drawablePadding="18dp"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp"
+        android:text="@string/play_with_kodi_title"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="15sp"
+        app:drawableStartCompat="@drawable/ic_cast"
+        app:drawableTint="?android:attr/textColorPrimary" />
+
+</LinearLayout>

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<org.schabi.newpipe.views.FocusAwareDrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <org.schabi.newpipe.views.FocusAwareCoordinator
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000">
+
+        <RelativeLayout
+            android:id="@+id/yt_main_content_container"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="?attr/actionBarSize">
+
+            <HorizontalScrollView
+                android:id="@+id/yt_main_chips_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:background="#000000"
+                android:clipToPadding="false"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/yt_main_chips_container"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/fragment_holder"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_alignParentBottom="true"
+                android:layout_below="@id/yt_main_chips_bar" />
+
+        </RelativeLayout>
+
+        <include
+            layout="@layout/toolbar_layout"
+            android:id="@+id/toolbar_layout"/>
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/fragment_player_holder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center_horizontal"
+            app:behavior_hideable="true"
+            app:behavior_peekHeight="0dp"
+            app:layout_behavior="org.schabi.newpipe.player.gesture.CustomBottomSheetBehavior" />
+
+        <RelativeLayout
+            android:id="@+id/yt_nav_overlay_container"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:elevation="24dp">
+
+            <!-- ROUNDED PILL MUSIC BAR (visible when Background Audio is active) -->
+            <LinearLayout
+                android:id="@+id/yt_music_pill_bar"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_above="@id/yt_bottom_nav"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/bg_music_pill"
+                android:clickable="true"
+                android:elevation="16dp"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="10dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/yt_music_pill_thumb"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/placeholder_thumbnail_video"
+                    app:shapeAppearance="@style/RoundedImageView" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/yt_music_pill_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="marquee"
+                        android:marqueeRepeatLimit="marquee_forever"
+                        android:singleLine="true"
+                        android:textColor="@color/white"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        tools:text="Barsaat Lagdi Ae" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/yt_music_pill_artist"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:textColor="#AAFFFFFF"
+                        android:textSize="12sp"
+                        tools:text="Darshan Raval" />
+
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/yt_music_pill_play_pause"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/pause"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_pause"
+                    app:tint="@color/white" />
+
+                <ImageButton
+                    android:id="@+id/yt_music_pill_next"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/next_stream"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_next"
+                    app:tint="@color/white" />
+
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/yt_bottom_nav"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentBottom="true"
+                android:background="@android:color/transparent"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/yt_nav_compose"
+                    android:layout_width="match_parent"
+                    android:layout_height="84dp" />
+            </FrameLayout>
+
+        </RelativeLayout>
+
+    </org.schabi.newpipe.views.FocusAwareCoordinator>
+
+    <include
+        layout="@layout/drawer_layout"
+        android:id="@+id/drawer_layout"
+        android:visibility="gone" />
+
+</org.schabi.newpipe.views.FocusAwareDrawerLayout>

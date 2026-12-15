@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#0F0F0F"
+    android:foreground="?attr/selectableItemBackground"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="8dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/item_thumb_container"
+        android:layout_width="152dp"
+        android:layout_height="86dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/item_icon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@drawable/placeholder_thumbnail_video"
+            app:shapeAppearance="@style/Rounded8dpImageView"
+            app:tint="@null"
+            tools:ignore="ContentDescription" />
+
+        <TextView
+            android:id="@+id/item_duration"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/yt_duration_pill_bg"
+            android:paddingHorizontal="5dp"
+            android:paddingVertical="1.5dp"
+            android:textColor="#F1F1F1"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:text="8:23"
+            tools:visibility="visible" />
+
+        <View
+            android:id="@+id/item_bkg"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            app:layout_constraintBottom_toBottomOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <org.schabi.newpipe.views.NewPipeTextView
+        android:id="@+id/item_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="4dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="#F1F1F1"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toStartOf="@id/item_more"
+        app:layout_constraintStart_toEndOf="@id/item_thumb_container"
+        app:layout_constraintTop_toTopOf="@id/item_thumb_container"
+        tools:text="CMF Phone 1 &amp; Phone 2 Pro August Update | Nothing OS 5.0 Next?" />
+
+    <LinearLayout
+        android:id="@+id/item_channel_row"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toStartOf="@id/item_more"
+        app:layout_constraintStart_toEndOf="@id/item_thumb_container"
+        app:layout_constraintTop_toBottomOf="@id/item_name">
+
+        <ImageView
+            android:id="@+id/item_downloaded_badge"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginEnd="5dp"
+            android:src="@drawable/ic_file_download"
+            app:tint="#AAAAAA"
+            tools:ignore="ContentDescription" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/item_channel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#AAAAAA"
+            android:textSize="12sp"
+            tools:text="TechiBoy" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="4dp"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toStartOf="@id/item_more"
+        app:layout_constraintStart_toEndOf="@id/item_thumb_container"
+        app:layout_constraintTop_toBottomOf="@id/item_channel_row">
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/item_size"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:textColor="#AAAAAA"
+            android:textSize="12sp"
+            tools:text="283 MB" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/item_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:singleLine="true"
+            android:textColor="#AAAAAA"
+            android:textSize="12sp"
+            tools:text="100%" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/item_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="#AAAAAA"
+            android:textSize="12sp"
+            tools:text="11 Dec 2026" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/item_more"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/more_options"
+        android:padding="6dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_yt_more_vert"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/item_thumb_container"
+        app:tint="#AAAAAA" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

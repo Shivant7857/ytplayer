@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="260dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/yt_floating_menu_bg"
+    android:elevation="12dp"
+    android:orientation="vertical"
+    android:paddingVertical="8dp">
+
+    <!-- 1. Play in background -->
+    <LinearLayout
+        android:id="@+id/menu_play_background"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="18dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_headset"
+            app:tint="@color/yt_dark_text_primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Play in background"
+            android:textColor="@color/yt_dark_text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 2. Play next in queue -->
+    <LinearLayout
+        android:id="@+id/menu_play_next"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="18dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_playlist_play"
+            app:tint="@color/yt_dark_text_primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Play next in queue"
+            android:textColor="@color/yt_dark_text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 3. Play last in queue -->
+    <LinearLayout
+        android:id="@+id/menu_play_last"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="18dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_playlist_add"
+            app:tint="@color/yt_dark_text_primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Play last in queue"
+            android:textColor="@color/yt_dark_text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 4. Save to Watch Later -->
+    <LinearLayout
+        android:id="@+id/menu_watch_later"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="18dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_history"
+            app:tint="@color/yt_dark_text_primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Save to Watch Later"
+            android:textColor="@color/yt_dark_text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 5. Save to playlist -->
+    <LinearLayout
+        android:id="@+id/menu_save_playlist"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="18dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_bookmark"
+            app:tint="@color/yt_dark_text_primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Save to playlist"
+            android:textColor="@color/yt_dark_text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 6. Download -->
+    <LinearLayout
+        android:id="@+id/menu_download"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="18dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_file_download"
+            app:tint="@color/yt_dark_text_primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Download"
+            android:textColor="@color/yt_dark_text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 7. Share -->
+    <LinearLayout
+        android:id="@+id/menu_share"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="18dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_share"
+            app:tint="@color/yt_dark_text_primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Share"
+            android:textColor="@color/yt_dark_text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 8. Subscribe / Unsubscribe -->
+    <LinearLayout
+        android:id="@+id/menu_subscribe_toggle"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="18dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_tv"
+            app:tint="@color/yt_dark_text_primary" />
+
+        <TextView
+            android:id="@+id/menu_subscribe_toggle_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Subscribe"
+            android:textColor="@color/yt_dark_text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 9. Hide / Not interested -->
+    <LinearLayout
+        android:id="@+id/menu_hide"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="18dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_close"
+            app:tint="@color/yt_dark_text_primary" />
+
+        <TextView
+            android:id="@+id/menu_hide_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Not interested"
+            android:textColor="@color/yt_dark_text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 10. Don't recommend channel (Home only) -->
+    <LinearLayout
+        android:id="@+id/menu_dont_recommend"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="18dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_yt_person"
+            app:tint="@color/yt_dark_text_primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Don't recommend channel"
+            android:textColor="@color/yt_dark_text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+</LinearLayout>

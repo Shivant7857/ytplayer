@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/yt_row_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="8dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/yt_row_thumb_container"
+        android:layout_width="152dp"
+        android:layout_height="86dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/yt_row_thumbnail"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@drawable/placeholder_thumbnail_video"
+            app:shapeAppearance="@style/Rounded8dpImageView"
+            app:tint="@null"
+            tools:ignore="ContentDescription" />
+
+        <TextView
+            android:id="@+id/yt_row_duration"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/yt_duration_pill_bg"
+            android:paddingHorizontal="5dp"
+            android:paddingVertical="1.5dp"
+            android:textColor="#F1F1F1"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:text="16:35" />
+
+        <ProgressBar
+            android:id="@+id/yt_row_progress"
+            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:max="100"
+            android:progressDrawable="?progress_horizontal_drawable"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            tools:progress="75"
+            tools:visibility="visible" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        android:id="@+id/yt_row_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="4dp"
+        android:ellipsize="end"
+        android:maxLines="3"
+        android:textColor="#F1F1F1"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toStartOf="@id/yt_row_more"
+        app:layout_constraintStart_toEndOf="@id/yt_row_thumb_container"
+        app:layout_constraintTop_toTopOf="@id/yt_row_thumb_container"
+        tools:text="18) Life Lamp Awakened | Boy Who Survived Divine Destruction | Dark Donghua" />
+
+    <TextView
+        android:id="@+id/yt_row_meta"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="4dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="#AAAAAA"
+        android:textSize="12sp"
+        app:layout_constraintEnd_toStartOf="@id/yt_row_more"
+        app:layout_constraintStart_toEndOf="@id/yt_row_thumb_container"
+        app:layout_constraintTop_toBottomOf="@id/yt_row_title"
+        tools:text="12k • 1 day ago" />
+
+    <ImageButton
+        android:id="@+id/yt_row_more"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/more_options"
+        android:padding="6dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_yt_more_vert"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/yt_row_thumb_container"
+        app:tint="#AAAAAA" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,621 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/video_item_detail"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/windowBackground"
+    android:focusableInTouchMode="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- FIXED / PINNED THUMBNAIL & PLAYER AT TOP -->
+        <FrameLayout
+            android:id="@+id/detail_thumbnail_root_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@android:color/black"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground">
+
+                    <ImageView
+                        android:id="@+id/detail_thumbnail_image_view"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?windowBackground"
+                        android:contentDescription="@string/detail_thumbnail_view_description"
+                        android:minHeight="200dp"
+                        android:scaleType="fitCenter"
+                        tools:ignore="RtlHardcoded"
+                        tools:layout_height="200dp"
+                        tools:src="@drawable/placeholder_thumbnail_video" />
+
+                    <ImageView
+                        android:id="@+id/detail_thumbnail_play_button"
+                        android:contentDescription="@string/play"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:layout_gravity="center"
+                        android:background="@android:color/transparent"
+                        android:src="@drawable/ic_play_arrow_shadow"
+                        android:visibility="invisible"
+                        tools:visibility="visible" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/touch_append_detail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:background="#64000000"
+                        android:paddingLeft="30dp"
+                        android:paddingTop="10dp"
+                        android:paddingRight="30dp"
+                        android:paddingBottom="10dp"
+                        android:text="@string/hold_to_append"
+                        android:textColor="@android:color/white"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        tools:ignore="RtlHardcoded"
+                        tools:visibility="visible" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/detail_duration_view"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|right"
+                        android:layout_marginLeft="12dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginRight="12dp"
+                        android:layout_marginBottom="8dp"
+                        android:alpha=".6"
+                        android:background="#23000000"
+                        android:gravity="center"
+                        android:paddingLeft="6dp"
+                        android:paddingTop="2dp"
+                        android:paddingRight="6dp"
+                        android:paddingBottom="2dp"
+                        android:textAllCaps="true"
+                        android:textColor="@android:color/white"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        tools:ignore="RtlHardcoded"
+                        tools:text="12:38"
+                        tools:visibility="visible" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/detail_position_view"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|left"
+                        android:layout_marginLeft="12dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginRight="12dp"
+                        android:layout_marginBottom="8dp"
+                        android:alpha=".6"
+                        android:background="?colorPrimary"
+                        android:gravity="center"
+                        android:paddingLeft="6dp"
+                        android:paddingTop="2dp"
+                        android:paddingRight="6dp"
+                        android:paddingBottom="2dp"
+                        android:textAllCaps="true"
+                        android:textColor="@android:color/white"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        tools:ignore="RtlHardcoded"
+                        tools:text="12:38"
+                        tools:visibility="visible" />
+
+                    <org.schabi.newpipe.views.AnimatedProgressBar
+                        android:id="@+id/position_view"
+                        style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="2dp"
+                        android:layout_gravity="bottom"
+                        android:progressDrawable="?attr/progress_horizontal_drawable"
+                        android:visibility="invisible"
+                        tools:max="100"
+                        tools:progress="40"
+                        tools:visibility="visible" />
+
+            <!-- Player will be inserted here in realtime -->
+            <FrameLayout
+                android:id="@+id/player_placeholder"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+        </FrameLayout>
+
+        <!-- SCROLLABLE CONTENT & RECOMMENDATIONS BELOW PLAYER -->
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/detail_main_content"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <com.google.android.material.appbar.AppBarLayout
+                android:id="@+id/app_bar_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                app:elevation="0dp"
+                app:layout_behavior="com.google.android.material.appbar.FlingBehavior">
+
+            <!-- CONTENT -->
+            <RelativeLayout
+                android:id="@+id/detail_content_root_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:layout_scrollFlags="scroll">
+
+                <!-- TITLE -->
+                <FrameLayout
+                    android:id="@+id/detail_title_root_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp">
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/detail_video_title_view"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="none"
+                        android:fadingEdgeLength="24dp"
+                        android:maxLines="1"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="4dp"
+                        android:requiresFadingEdge="horizontal"
+                        android:singleLine="true"
+                        android:textAppearance="?android:attr/textAppearanceLarge"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        tools:text="Martial Universe Season 7 Episode 5 Explained" />
+
+                </FrameLayout>
+
+                <!-- LOADING INDICATOR-->
+                <ProgressBar
+                    android:id="@+id/loading_progress_bar"
+                    style="@style/Widget.AppCompat.ProgressBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/detail_title_root_layout"
+                    android:layout_marginTop="@dimen/video_item_detail_error_panel_margin"
+                    android:indeterminate="true"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <!--ERROR PANEL-->
+                <include
+                    android:id="@+id/error_panel"
+                    layout="@layout/error_panel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/detail_title_root_layout"
+                    android:layout_marginTop="@dimen/video_item_detail_error_panel_margin"
+                    android:visibility="gone"
+                    tools:visibility="gone" />
+
+                <!--HIDING ROOT-->
+                <LinearLayout
+                    android:id="@+id/detail_content_root_hiding"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/detail_title_root_layout"
+                    android:orientation="vertical"
+                    android:paddingBottom="4dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <!-- METADATA LINE (@handle likes views time #tag ... more) -->
+                    <LinearLayout
+                        android:id="@+id/detail_metadata_line_root"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingTop="2dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="10dp">
+
+                        <org.schabi.newpipe.views.NewPipeTextView
+                            android:id="@+id/detail_metadata_summary_view"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:ellipsize="none"
+                            android:fadingEdgeLength="20dp"
+                            android:maxLines="1"
+                            android:requiresFadingEdge="horizontal"
+                            android:singleLine="true"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="12.5sp"
+                            tools:text="\@DesiMasalaAnime  519 likes  1.7k views  1 hr ago  #MartialUniverse" />
+
+                        <org.schabi.newpipe.views.NewPipeTextView
+                            android:id="@+id/detail_metadata_more_view"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="8dp"
+                            android:text="more"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="12.5sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText,RtlSymmetry" />
+
+                    </LinearLayout>
+
+                    <!-- CHANNEL & ACTION BAR -->
+                    <LinearLayout
+                        android:id="@+id/detail_channel_action_bar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingTop="2dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="10dp">
+
+                        <!-- CHANNEL AVATAR -->
+                        <FrameLayout
+                            android:id="@+id/detail_uploader_root_layout"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:id="@+id/detail_sub_channel_thumbnail_view"
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:contentDescription="@string/detail_sub_channel_thumbnail_view_description"
+                                android:src="@drawable/placeholder_person"
+                                app:shapeAppearance="@style/CircularImageView" />
+
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:id="@+id/detail_uploader_thumbnail_view"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="bottom|end"
+                                android:contentDescription="@string/detail_uploader_thumbnail_view_description"
+                                android:src="@drawable/placeholder_person"
+                                android:visibility="gone"
+                                app:shapeAppearance="@style/CircularImageView" />
+
+                        </FrameLayout>
+
+                        <!-- SUBSCRIBE / NOTIFICATION BELL PILL -->
+                        <LinearLayout
+                            android:id="@+id/detail_subscribe_pill"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:layout_marginStart="10dp"
+                            android:background="@drawable/bg_pill_surface"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp">
+
+                            <ImageView
+                                android:id="@+id/detail_subscribe_bell_icon"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:contentDescription="@string/subscribe_button_title"
+                                android:src="@drawable/ic_notifications_active"
+                                android:visibility="gone"
+                                app:tint="?android:attr/textColorPrimary"
+                                tools:visibility="visible" />
+
+                            <ImageView
+                                android:id="@+id/detail_subscribe_chevron_icon"
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_marginStart="4dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_expand_more"
+                                android:visibility="gone"
+                                app:tint="?android:attr/textColorPrimary"
+                                tools:visibility="visible" />
+
+                            <org.schabi.newpipe.views.NewPipeTextView
+                                android:id="@+id/detail_subscribe_text"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/subscribe_button_title"
+                                android:textColor="?android:attr/textColorPrimary"
+                                android:textSize="13sp"
+                                android:textStyle="bold"
+                                tools:visibility="gone" />
+
+                        </LinearLayout>
+
+                        <!-- SPACER -->
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <!-- ACTION 1: LIKE (saves to Liked playlist) -->
+                        <ImageButton
+                            android:id="@+id/detail_action_like"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/detail_likes_img_view_description"
+                            android:padding="8dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_thumb_up_outline"
+                            app:tint="?android:attr/textColorPrimary" />
+
+                        <!-- ACTION 2: SHARE -->
+                        <ImageButton
+                            android:id="@+id/detail_action_share"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="4dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/share"
+                            android:padding="8dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_share"
+                            app:tint="?android:attr/textColorPrimary" />
+
+                        <!-- ACTION 3: BACKGROUND MUSIC -->
+                        <ImageButton
+                            android:id="@+id/detail_action_background"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="4dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/play_audio"
+                            android:padding="8dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_headset"
+                            app:tint="?android:attr/textColorPrimary" />
+
+                        <!-- ACTION 4: TRIPLE DOT MORE MENU -->
+                        <ImageButton
+                            android:id="@+id/detail_action_more"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="4dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="More"
+                            android:padding="8dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_more_horiz"
+                            app:tint="?android:attr/textColorPrimary"
+                            tools:ignore="HardcodedText" />
+
+                    </LinearLayout>
+
+                    <!-- COMMENTS PREVIEW CARD -->
+                    <LinearLayout
+                        android:id="@+id/detail_comments_preview_card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginTop="2dp"
+                        android:layout_marginEnd="12dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="@drawable/bg_comments_preview_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <org.schabi.newpipe.views.NewPipeTextView
+                                android:id="@+id/detail_comments_title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/comments_tab_description"
+                                android:textColor="?android:attr/textColorPrimary"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <org.schabi.newpipe.views.NewPipeTextView
+                                android:id="@+id/detail_comments_count"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:textColor="?android:attr/textColorSecondary"
+                                android:textSize="13sp"
+                                tools:text="29" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/detail_comments_preview_body"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:id="@+id/detail_comments_preview_avatar"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/placeholder_person"
+                                app:shapeAppearance="@style/CircularImageView" />
+
+                            <org.schabi.newpipe.views.NewPipeTextView
+                                android:id="@+id/detail_comments_preview_text"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="10dp"
+                                android:ellipsize="end"
+                                android:lineSpacingExtra="2dp"
+                                android:maxLines="2"
+                                android:textColor="?android:attr/textColorPrimary"
+                                android:textSize="13sp"
+                                tools:text="7th January ka wait hai bhai 😢\nUss din btth 2 ka announcement 😊..." />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <!-- META INFO (optional, hidden unless present) -->
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/detail_meta_info_text_view"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:paddingHorizontal="14dp"
+                        android:paddingBottom="8dp"
+                        android:textSize="@dimen/video_item_detail_description_text_size"
+                        android:visibility="gone"
+                        tools:text="Stream meta info with link" />
+
+                </LinearLayout>
+            </RelativeLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <!-- NORMAL RECOMMENDATION / RELATED VIDEOS FEED -->
+        <FrameLayout
+            android:id="@+id/relatedItemsLayout"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    </LinearLayout>
+
+    <RelativeLayout
+        android:id="@+id/overlay_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.9"
+        android:background="?attr/windowBackground">
+
+        <ImageButton
+            android:id="@+id/overlay_thumbnail"
+            android:layout_width="62dp"
+            android:layout_height="60dp"
+            android:layout_alignParentStart="true"
+            android:background="@color/transparent_background_color"
+            android:gravity="center_vertical"
+            android:paddingLeft="@dimen/video_item_search_padding"
+            android:paddingRight="@dimen/video_item_search_padding"
+            android:scaleType="fitCenter"
+            tools:ignore="ContentDescription" />
+
+        <LinearLayout
+            android:id="@+id/overlay_metadata_layout"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_toStartOf="@+id/overlay_buttons_layout"
+            android:layout_toEndOf="@+id/overlay_thumbnail"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:theme="@style/ContrastTintTheme"
+            tools:ignore="RtlHardcoded">
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/overlay_title_text_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="marquee"
+                android:fadingEdge="horizontal"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:scrollHorizontally="true"
+                android:singleLine="true"
+                android:textAppearance="?android:attr/textAppearanceLarge"
+                android:textSize="@dimen/video_item_search_title_text_size"
+                tools:ignore="RtlHardcoded"
+                tools:text="The Video Title LONG very LONVideo Title LONG very LONG" />
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/overlay_channel_text_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="marquee"
+                android:fadingEdge="horizontal"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:scrollHorizontally="true"
+                android:singleLine="true"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:textSize="@dimen/video_item_search_uploader_text_size"
+                tools:text="The Video Artist  LONG very LONG very Long" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/overlay_buttons_layout"
+            android:layout_width="wrap_content"
+            android:layout_height="60dp"
+            android:layout_alignParentEnd="true"
+            android:gravity="center_vertical"
+            android:theme="@style/ContrastTintTheme"
+            tools:ignore="RtlHardcoded">
+
+            <ImageButton
+                android:id="@+id/overlay_play_queue_button"
+                android:layout_width="40dp"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground"
+                android:contentDescription="@string/title_activity_play_queue"
+                android:scaleType="center"
+                android:src="@drawable/ic_list"
+                tools:ignore="RtlHardcoded" />
+
+            <ImageButton
+                android:id="@+id/overlay_play_pause_button"
+                android:layout_width="40dp"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground"
+                android:contentDescription="@string/pause"
+                android:focusable="true"
+                android:focusedByDefault="true"
+                android:scaleType="center"
+                android:src="@drawable/ic_play_arrow" />
+
+            <ImageButton
+                android:id="@+id/overlay_close_button"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackground"
+                android:contentDescription="@string/close"
+                android:paddingRight="8dp"
+                android:scaleType="center"
+                android:src="@drawable/ic_close"
+                tools:ignore="RtlSymmetry" />
+
+        </LinearLayout>
+
+    </RelativeLayout>
+
+</FrameLayout>

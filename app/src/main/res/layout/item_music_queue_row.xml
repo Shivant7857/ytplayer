@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mp_q_row_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="8dp">
+
+    <FrameLayout
+        android:layout_width="52dp"
+        android:layout_height="38dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/mp_q_thumb"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@drawable/placeholder_thumbnail_video"
+            app:shapeAppearance="@style/Rounded8dpImageView" />
+
+        <FrameLayout
+            android:id="@+id/mp_q_playing_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#66000000"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_apple_play"
+                tools:ignore="ContentDescription" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="6dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/mp_q_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="Chaleya" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/mp_q_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#AAFFFFFF"
+            android:textSize="12sp"
+            tools:text="Arijit Singh • 3:08" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/mp_q_more_btn"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="More"
+        android:padding="6dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_more_horiz"
+        app:tint="#CCFFFFFF"
+        tools:ignore="HardcodedText" />
+
+    <ImageView
+        android:id="@+id/mp_q_drag_handle"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="2dp"
+        android:contentDescription="Reorder"
+        android:padding="6dp"
+        android:src="@drawable/ic_list"
+        app:tint="#AAFFFFFF"
+        tools:ignore="HardcodedText" />
+
+</LinearLayout>

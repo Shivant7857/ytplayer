@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F0F0F">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="32dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Description"
+            android:textColor="#F1F1F1"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            android:id="@+id/yt_more_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:autoLink="web|email"
+            android:lineSpacingExtra="3dp"
+            android:textColor="#F1F1F1"
+            android:textColorLink="#3EA6FF"
+            android:textIsSelectable="true"
+            android:textSize="14sp"
+            tools:text="Channel description goes here..." />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="More info"
+            android:textColor="#F1F1F1"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            tools:ignore="HardcodedText" />
+
+        <!-- Channel URL row -->
+        <LinearLayout
+            android:id="@+id/yt_more_url_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="6dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_language"
+                app:tint="#F1F1F1"
+                tools:ignore="ContentDescription" />
+
+            <TextView
+                android:id="@+id/yt_more_url_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#3EA6FF"
+                android:textSize="14sp"
+                tools:text="www.youtube.com/@cutelovefairyland" />
+        </LinearLayout>
+
+        <!-- Subscribers row -->
+        <LinearLayout
+            android:id="@+id/yt_more_subs_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="6dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_people"
+                app:tint="#F1F1F1"
+                tools:ignore="ContentDescription" />
+
+            <TextView
+                android:id="@+id/yt_more_subs_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:textColor="#F1F1F1"
+                android:textSize="14sp"
+                tools:text="376,000 subscribers" />
+        </LinearLayout>
+
+        <!-- Tags row (if available) -->
+        <LinearLayout
+            android:id="@+id/yt_more_tags_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="top"
+            android:orientation="horizontal"
+            android:paddingVertical="6dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_info_outline"
+                app:tint="#F1F1F1"
+                tools:ignore="ContentDescription" />
+
+            <TextView
+                android:id="@+id/yt_more_tags_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:textColor="#AAAAAA"
+                android:textSize="13sp"
+                tools:text="anime, donghua, btth" />
+        </LinearLayout>
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

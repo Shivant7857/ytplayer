@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F0F0F">
+
+    <!-- since ToolbarTheme sets the tint to icons, it would make images all white,
+    therefore app:tint="@null" is used to undo that setting -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#0F0F0F"
+        android:theme="@style/ToolbarTheme"
+        app:elevation="0dp">
+
+        <org.schabi.newpipe.views.CustomCollapsingToolbarLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#0F0F0F"
+            android:fitsSystemWindows="true"
+            app:layout_scrollFlags="scroll|exitUntilCollapsed">
+
+            <LinearLayout
+                android:id="@+id/channel_metadata"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#0F0F0F"
+                android:orientation="vertical"
+                android:paddingBottom="10dp"
+                app:layout_collapseMode="parallax">
+
+                <FrameLayout
+                    android:id="@+id/channel_banner_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="96dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="4dp">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/channel_banner_image"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/placeholder_channel_banner"
+                        app:shapeAppearanceOverlay="@style/Rounded12dpImageView"
+                        app:tint="@null"
+                        tools:ignore="ContentDescription" />
+                </FrameLayout>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:paddingHorizontal="16dp">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/channel_avatar_view"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/placeholder_person"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:shapeAppearance="@style/CircularImageView"
+                        app:strokeColor="#272727"
+                        app:strokeWidth="1dp"
+                        app:tint="@null" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/sub_channel_avatar_view"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/placeholder_person"
+                        android:visibility="gone"
+                        app:layout_constraintBottom_toBottomOf="@id/channel_avatar_view"
+                        app:layout_constraintEnd_toEndOf="@id/channel_avatar_view"
+                        app:shapeAppearance="@style/CircularImageView"
+                        app:strokeColor="#0F0F0F"
+                        app:strokeWidth="2dp"
+                        app:tint="@null"
+                        tools:visibility="visible" />
+
+                    <LinearLayout
+                        android:id="@+id/channel_title_row"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@+id/channel_avatar_view"
+                        app:layout_constraintTop_toTopOf="@id/channel_avatar_view"
+                        app:layout_constraintVertical_chainStyle="packed">
+
+                        <org.schabi.newpipe.views.NewPipeTextView
+                            android:id="@+id/channel_title_view"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:textColor="#F1F1F1"
+                            android:textSize="20sp"
+                            android:textStyle="bold"
+                            app:layout_constrainedWidth="true"
+                            tools:text="Desi Masala Anime" />
+
+                        <ImageView
+                            android:id="@+id/channel_verified_badge"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginStart="6dp"
+                            android:src="@drawable/ic_yt_verified_badge"
+                            android:visibility="gone"
+                            app:tint="@null"
+                            tools:ignore="ContentDescription"
+                            tools:visibility="visible" />
+                    </LinearLayout>
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/channel_handle_view"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#AAAAAA"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@+id/channel_avatar_view"
+                        app:layout_constraintTop_toBottomOf="@+id/channel_title_row"
+                        tools:text="@DesiMasalaAnime"
+                        tools:visibility="visible" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/sub_channel_title_view"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:ellipsize="end"
+                        android:lines="1"
+                        android:textColor="#AAAAAA"
+                        android:textSize="12sp"
+                        android:visibility="gone"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@+id/channel_avatar_view"
+                        app:layout_constraintTop_toBottomOf="@+id/channel_handle_view"
+                        tools:text="Parent Channel" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/channel_subscriber_view"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#AAAAAA"
+                        android:textSize="13sp"
+                        app:layout_constraintBottom_toBottomOf="@id/channel_avatar_view"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@+id/channel_avatar_view"
+                        app:layout_constraintTop_toBottomOf="@+id/sub_channel_title_view"
+                        tools:text="274k subscribers" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <LinearLayout
+                    android:id="@+id/channel_description_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="10dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/channel_description_preview"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#AAAAAA"
+                        android:textSize="13sp"
+                        tools:text="Here you will get novel anime video like btth etc in hindi" />
+
+                    <org.schabi.newpipe.views.NewPipeTextView
+                        android:id="@+id/channel_description_more"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom"
+                        android:layout_marginStart="4dp"
+                        android:text="...more"
+                        android:textColor="#F1F1F1"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/channel_subscribe_button"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/yt_chip_active_bg"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp">
+
+                        <ImageView
+                            android:id="@+id/channel_subscribe_bell"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="6dp"
+                            android:src="@drawable/ic_notifications"
+                            android:visibility="gone"
+                            app:tint="#F1F1F1"
+                            tools:ignore="ContentDescription"
+                            tools:visibility="visible" />
+
+                        <TextView
+                            android:id="@+id/channel_subscribe_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/subscribe_button_title"
+                            android:textColor="#0F0F0F"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:id="@+id/channel_subscribe_chevron"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginStart="4dp"
+                            android:src="@drawable/ic_arrow_drop_down"
+                            android:visibility="gone"
+                            app:tint="#F1F1F1"
+                            tools:ignore="ContentDescription"
+                            tools:visibility="visible" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/channel_share_button"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/yt_chip_inactive_bg"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:src="@drawable/ic_share"
+                            app:tint="#F1F1F1"
+                            tools:ignore="ContentDescription" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/share"
+                            android:textColor="#F1F1F1"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+            </LinearLayout>
+        </org.schabi.newpipe.views.CustomCollapsingToolbarLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/app_bar_layout"
+        android:background="#0F0F0F"
+        android:orientation="vertical"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tab_layout"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="#0F0F0F"
+            android:paddingHorizontal="8dp"
+            app:tabGravity="start"
+            app:tabIndicatorColor="#F1F1F1"
+            app:tabIndicatorFullWidth="false"
+            app:tabIndicatorHeight="2dp"
+            app:tabMode="scrollable"
+            app:tabPaddingEnd="14dp"
+            app:tabPaddingStart="14dp"
+            app:tabRippleColor="#272727"
+            app:tabSelectedTextColor="#F1F1F1"
+            app:tabTextAppearance="@style/YouTubeChannelTabText"
+            app:tabTextColor="#AAAAAA" />
+
+        <View
+            android:id="@+id/tab_divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/tab_layout"
+            android:background="#272727" />
+
+        <androidx.viewpager.widget.ViewPager
+            android:id="@+id/view_pager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@id/tab_divider"
+            android:background="#0F0F0F" />
+
+        <ProgressBar
+            android:id="@+id/loading_progress_bar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:indeterminate="true"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <LinearLayout
+            android:id="@+id/empty_state_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:orientation="vertical"
+            android:paddingTop="90dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/channel_kaomoji"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginBottom="10dp"
+                android:fontFamily="monospace"
+                android:text="(︶︹︺)"
+                android:textSize="35sp"
+                tools:ignore="HardcodedText" />
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/error_content_not_supported"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/content_not_supported"
+                android:textSize="15sp"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <!--ERROR PANEL-->
+        <include
+            android:id="@+id/error_panel"
+            layout="@layout/error_panel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:layout_marginTop="50dp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+    </RelativeLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

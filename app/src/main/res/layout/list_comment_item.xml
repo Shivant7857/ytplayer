@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/itemRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:paddingStart="14dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="10dp"
+    android:paddingBottom="10dp">
+
+    <!-- PARENT COMMENT ROW -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <!-- LEFT COLUMN: Author Avatar + Vertical Stem -->
+        <LinearLayout
+            android:layout_width="28dp"
+            android:layout_height="match_parent"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/itemThumbnailView"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:focusable="false"
+                android:src="@drawable/placeholder_person"
+                app:shapeAppearance="@style/CircularImageView" />
+
+            <View
+                android:id="@+id/comment_thread_line"
+                android:layout_width="1.25dp"
+                android:layout_height="0dp"
+                android:layout_marginTop="4dp"
+                android:layout_weight="1"
+                android:alpha="0.33"
+                android:background="?android:attr/textColorSecondary"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+        </LinearLayout>
+
+        <!-- RIGHT COLUMN: Header, Content, Actions -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <!-- HEADER ROW: Pinned + @Author • time + ... -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/detail_pinned_view"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginEnd="4dp"
+                    android:contentDescription="@string/detail_pinned_comment_view_description"
+                    android:src="@drawable/ic_pin"
+                    android:visibility="gone"
+                    app:tint="?android:attr/textColorSecondary"
+                    tools:visibility="visible" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/itemTitleView"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:lines="1"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textSize="12sp"
+                    tools:text="\@UchihaKisaki • 2 hr ago" />
+
+                <ImageButton
+                    android:id="@+id/comment_more_button"
+                    android:layout_width="28dp"
+                    android:layout_height="24dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/share"
+                    android:padding="4dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_more_horiz"
+                    app:tint="?android:attr/textColorSecondary" />
+
+            </LinearLayout>
+
+            <!-- COMMENT BODY -->
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/itemCommentContentView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="2dp"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="14sp"
+                tools:text="7th January ka wait hai bhai 😢\nUss din btth 2 ka announcement 😊" />
+
+            <!-- ACTION ROW: Like + count | Dislike | Reply Bubble | Creator Heart -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:paddingBottom="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/detail_thumbs_up_img_view"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@string/detail_likes_img_view_description"
+                    android:src="@drawable/ic_thumb_up_outline"
+                    app:tint="?android:attr/textColorPrimary" />
+
+                <org.schabi.newpipe.views.NewPipeTextView
+                    android:id="@+id/detail_thumbs_up_count_view"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:lines="1"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textSize="12sp"
+                    tools:text="3" />
+
+                <ImageView
+                    android:id="@+id/detail_thumbs_down_img_view"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginStart="18dp"
+                    android:contentDescription="@string/detail_dislikes_img_view_description"
+                    android:src="@drawable/ic_thumb_down_outline"
+                    app:tint="?android:attr/textColorPrimary" />
+
+                <ImageView
+                    android:id="@+id/comment_reply_icon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginStart="20dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Replies"
+                    android:src="@drawable/ic_comment_bubble_outline"
+                    app:tint="?android:attr/textColorPrimary"
+                    tools:ignore="HardcodedText" />
+
+                <FrameLayout
+                    android:id="@+id/detail_heart_container"
+                    android:layout_width="22dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="18dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/detail_heart_avatar_view"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="start|center_vertical"
+                        android:src="@drawable/placeholder_person"
+                        app:shapeAppearance="@style/CircularImageView" />
+
+                    <ImageView
+                        android:id="@+id/detail_heart_image_view"
+                        android:layout_width="11dp"
+                        android:layout_height="11dp"
+                        android:layout_gravity="bottom|end"
+                        android:contentDescription="@string/detail_heart_img_view_description"
+                        android:src="@drawable/ic_heart"
+                        app:tint="#FF0033" />
+
+                </FrameLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- INLINE REPLIES CONTAINER (shown when expanded) -->
+    <LinearLayout
+        android:id="@+id/inline_replies_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <!-- COLLAPSED / EXPANDED REPLIES TOGGLE ROW (with curved tree branch) -->
+    <LinearLayout
+        android:id="@+id/replies_button"
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <org.schabi.newpipe.views.CommentTreeConnectorView
+            android:id="@+id/replies_toggle_connector"
+            android:layout_width="28dp"
+            android:layout_height="match_parent" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/replies_count_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="• 4 replies" />
+
+        <ImageView
+            android:id="@+id/replies_chevron_icon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginStart="3dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_expand_more"
+            app:tint="?android:attr/textColorPrimary" />
+
+    </LinearLayout>
+
+</LinearLayout>
