@@ -33,7 +33,20 @@ class PreferenceSearchAdapter
     public void onBindViewHolder(@NonNull final PreferenceViewHolder holder, final int position) {
         final PreferenceSearchItem item = getItem(position);
 
+        final boolean isLight = org.schabi.newpipe.util.ThemeHelper.getSettingsThemeStyle(
+                holder.itemView.getContext()) == org.schabi.newpipe.R.style.LightSettingsTheme;
+        final android.graphics.drawable.GradientDrawable cardBg =
+                new android.graphics.drawable.GradientDrawable();
+        cardBg.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        cardBg.setCornerRadius(16f * holder.itemView.getResources().getDisplayMetrics().density);
+        cardBg.setColor(isLight ? 0xFFFFFFFF : 0xFF1C1C1E);
+        if (isLight) {
+            cardBg.setStroke(1, 0x14000000);
+        }
+        holder.binding.getRoot().setBackground(cardBg);
+
         holder.binding.title.setText(item.getTitle());
+        holder.binding.title.setTextColor(isLight ? 0xFF0F0F0F : android.graphics.Color.WHITE);
 
         if (item.getSummary().isEmpty()) {
             holder.binding.summary.setVisibility(View.GONE);

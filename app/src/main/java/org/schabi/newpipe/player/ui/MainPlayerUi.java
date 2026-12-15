@@ -1070,9 +1070,15 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private void openSleepTimerDialog(@NonNull final android.app.Activity act) {
         final String[] labels = {"Off", "15 minutes", "30 minutes", "45 minutes", "60 minutes"};
         final int[] minutes = {0, 15, 30, 45, 60};
-        new androidx.appcompat.app.AlertDialog.Builder(act)
-                .setTitle("Sleep timer")
-                .setItems(labels, (dialog, which) -> {
+        org.schabi.newpipe.settings.IosPreferenceDialogHelper.showSingleChoiceBottomSheet(
+                act,
+                "Sleep timer",
+                "Pause playback automatically after",
+                labels,
+                null,
+                0,
+                "Set",
+                which -> {
                     final int mins = minutes[which];
                     if (mins == 0) {
                         android.widget.Toast.makeText(act, "Sleep timer off",
@@ -1087,8 +1093,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                                 "Sleep timer set for " + mins + " min",
                                 android.widget.Toast.LENGTH_SHORT).show();
                     }
-                })
-                .show();
+                    return kotlin.Unit.INSTANCE;
+                });
     }
 
     @Override

@@ -166,7 +166,11 @@ public abstract class BaseLocalListFragment<I, N> extends BaseStateFragment<I>
             return;
         }
 
-        supportActionBar.setDisplayShowTitleEnabled(true);
+        final boolean isMainActivity = activity instanceof org.schabi.newpipe.MainActivity;
+        supportActionBar.setDisplayShowTitleEnabled(!isMainActivity);
+        if (isMainActivity) {
+            supportActionBar.setTitle("");
+        }
     }
 
     /*//////////////////////////////////////////////////////////////////////////

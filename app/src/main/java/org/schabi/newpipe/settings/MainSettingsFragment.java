@@ -64,18 +64,22 @@ public class MainSettingsFragment extends BasePreferenceFragment {
                         checkedIdx = i;
                     }
                 }
-                new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                        .setTitle("Platform / Service")
-                        .setSingleChoiceItems(names, checkedIdx, (dialog, which) -> {
+                IosPreferenceDialogHelper.showSingleChoiceBottomSheet(
+                        requireContext(),
+                        "Platform / Service",
+                        "Choose default streaming source",
+                        names,
+                        null,
+                        checkedIdx,
+                        "Done",
+                        which -> {
                             final org.schabi.newpipe.extractor.StreamingService chosen =
                                     services.get(which);
                             org.schabi.newpipe.util.ServiceHelper.setSelectedServiceId(
                                     requireContext(), chosen.getServiceId());
                             servicePref.setSummary(chosen.getServiceInfo().getName());
-                            dialog.dismiss();
-                        })
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show();
+                            return kotlin.Unit.INSTANCE;
+                        });
                 return true;
             });
         }
@@ -112,6 +116,7 @@ public class MainSettingsFragment extends BasePreferenceFragment {
         final MenuItem menuSearchItem = menu.getItem(0);
 
         settingsActivity.setMenuSearchItem(menuSearchItem);
+        menuSearchItem.setVisible(false);
 
         menuSearchItem.setOnMenuItemClickListener(ev -> {
             settingsActivity.setSearchActive(true);

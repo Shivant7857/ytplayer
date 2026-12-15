@@ -38,12 +38,19 @@ public abstract class BasePreferenceFragment extends PreferenceFragmentCompat {
                               @Nullable final Bundle savedInstanceState) {
         super.onViewCreated(rootView, savedInstanceState);
         setDivider(null);
-        rootView.setBackgroundColor(android.graphics.Color.BLACK);
+        final int bgColor = SettingsActivity.resolveSettingsScreenBg(requireContext());
+        rootView.setBackgroundColor(bgColor);
         if (getListView() != null) {
-            getListView().setBackgroundColor(android.graphics.Color.BLACK);
+            getListView().setBackgroundColor(bgColor);
             getListView().setClipToPadding(false);
+            getListView().setPadding(0, 0, 0,
+                    org.schabi.newpipe.util.DeviceUtils.dpToPx(24, requireContext()));
         }
-        ThemeHelper.setTitleToAppCompatActivity(getActivity(), getPreferenceScreen().getTitle());
+        final CharSequence screenTitle = getPreferenceScreen().getTitle();
+        ThemeHelper.setTitleToAppCompatActivity(getActivity(), screenTitle);
+        if (getActivity() != null && screenTitle != null) {
+            getActivity().setTitle(screenTitle);
+        }
     }
 
     @NonNull
@@ -65,7 +72,11 @@ public abstract class BasePreferenceFragment extends PreferenceFragmentCompat {
     @Override
     public void onResume() {
         super.onResume();
-        ThemeHelper.setTitleToAppCompatActivity(getActivity(), getPreferenceScreen().getTitle());
+        final CharSequence screenTitle = getPreferenceScreen().getTitle();
+        ThemeHelper.setTitleToAppCompatActivity(getActivity(), screenTitle);
+        if (getActivity() != null && screenTitle != null) {
+            getActivity().setTitle(screenTitle);
+        }
     }
 
     @NonNull

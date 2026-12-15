@@ -102,11 +102,32 @@ public class SettingsActivity extends AppCompatActivity implements
         settingsToolbar = settingsLayoutBinding.settingsToolbarLayout.toolbar;
         settingsLayoutBinding.settingsToolbarLayout.ytToolbarBrand.setVisibility(View.GONE);
         settingsLayoutBinding.settingsToolbarLayout.ytToolbarNotifications.setVisibility(View.GONE);
-        settingsToolbar.setBackgroundColor(android.graphics.Color.BLACK);
-        settingsToolbar.setTitleTextColor(android.graphics.Color.WHITE);
+
+        final int bgColor = resolveSettingsScreenBg(this);
+        final int textColor = ThemeHelper.resolveColorFromAttr(this, R.attr.yt_text_primary);
+        settingsLayoutBinding.settingsRootContainer.setBackgroundColor(bgColor);
+        settingsLargeTitle.setBackgroundColor(bgColor);
+        settingsLargeTitle.setTextColor(textColor);
+        settingsToolbar.setBackgroundColor(bgColor);
+        settingsToolbar.setTitleTextColor(textColor);
+
+        final View searchPill = settingsLayoutBinding.settingsSearchPill;
+        if (searchPill != null) {
+            final android.graphics.drawable.GradientDrawable pillBg =
+                    new android.graphics.drawable.GradientDrawable();
+            final boolean isLight = isLightTheme(this);
+            pillBg.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+            pillBg.setCornerRadius(DeviceUtils.dpToPx(22, this));
+            pillBg.setColor(isLight ? 0xFFFFFFFF : 0xFF1C1C1E);
+            pillBg.setStroke(DeviceUtils.dpToPx(1, this), isLight ? 0x1A000000 : 0x1FFFFFFF);
+            searchPill.setBackground(pillBg);
+            searchPill.setOnClickListener(v -> setSearchActive(true));
+        }
+
         initSearch(settingsLayoutBinding, restored);
 
         setSupportActionBar(settingsToolbar);
+        styleCircularBackButton();
 
         if (restored) {
             // Restore state
@@ -149,10 +170,61 @@ public class SettingsActivity extends AppCompatActivity implements
             actionBar.setDisplayShowTitleEnabled(false);
         }
         if (settingsToolbar != null) {
-            settingsToolbar.setNavigationIcon(R.drawable.ic_ios_back_circle);
+            styleCircularBackButton();
         }
 
         return super.onCreateOptionsMenu(menu);
+    }
+
+    private static boolean isLightTheme(@NonNull final Context ctx) {
+        return ThemeHelper.getSettingsThemeStyle(ctx) == R.style.LightSettingsTheme;
+    }
+
+    static int resolveSettingsScreenBg(@NonNull final Context ctx) {
+        final int style = ThemeHelper.getSettingsThemeStyle(ctx);
+        if (style == R.style.LightSettingsTheme) {
+            return 0xFFF2F2F7;
+        } else if (style == R.style.BlackSettingsTheme) {
+            return 0xFF000000;
+        }
+        return 0xFF0F0F0F;
+    }
+
+    private void styleCircularBackButton() {
+        if (settingsToolbar == null) {
+            return;
+        }
+        settingsToolbar.setNavigationIcon(R.drawable.ic_arrow_back);
+        final boolean isLight = isLightTheme(this);
+        final int circleColor = isLight ? 0xFFFFFFFF : 0xFF1C1C1E;
+        final int strokeColor = isLight ? 0x1A000000 : 0x26FFFFFF;
+        final int arrowColor = isLight ? 0xFF0F0F0F : 0xFFFFFFFF;
+        final android.graphics.drawable.GradientDrawable circle =
+                new android.graphics.drawable.GradientDrawable();
+        circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        circle.setColor(circleColor);
+        circle.setStroke(DeviceUtils.dpToPx(1, this), strokeColor);
+
+        for (int i = 0; i < settingsToolbar.getChildCount(); i++) {
+            final View child = settingsToolbar.getChildAt(i);
+            if (child instanceof android.widget.ImageButton && child.getId() == View.NO_ID) {
+                final android.widget.ImageButton btn = (android.widget.ImageButton) child;
+                btn.setBackground(circle);
+                final int pad = DeviceUtils.dpToPx(7, this);
+                btn.setPadding(pad, pad, pad, pad);
+                androidx.core.widget.ImageViewCompat.setImageTintList(
+                        btn, android.content.res.ColorStateList.valueOf(arrowColor));
+                final android.view.ViewGroup.LayoutParams lp = btn.getLayoutParams();
+                if (lp instanceof android.view.ViewGroup.MarginLayoutParams) {
+                    final android.view.ViewGroup.MarginLayoutParams mlp =
+                            (android.view.ViewGroup.MarginLayoutParams) lp;
+                    mlp.width = DeviceUtils.dpToPx(36, this);
+                    mlp.height = DeviceUtils.dpToPx(36, this);
+                    mlp.setMarginStart(DeviceUtils.dpToPx(12, this));
+                    btn.setLayoutParams(mlp);
+                }
+            }
+        }
     }
 
     @Override
@@ -322,9 +394,17 @@ public class SettingsActivity extends AppCompatActivity implements
         if (settingsLargeTitle != null) {
             settingsLargeTitle.setVisibility(active ? View.GONE : View.VISIBLE);
         }
-        if (menuSearchItem != null) {
-            menuSearchItem.setVisible(!active);
+        final View searchPill = findViewById(R.id.settings_search_pill);
+        if (searchPill != null) {
+            searchPill.setVisibility(active ? View.GONE : View.VISIBLE);
         }
+        if (menuSearchItem != null) {
+            menuSearchItem.setVisible(false);
+        }
+        if (active) {
+            searchEditText.requestFocus();
+        }
+        styleCircularBackButton();
 
         final var keyboardController = new SoftwareKeyboardControllerCompat(searchEditText);
         if (active) {

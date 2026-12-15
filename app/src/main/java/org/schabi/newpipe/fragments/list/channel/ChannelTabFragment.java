@@ -307,13 +307,18 @@ public class ChannelTabFragment extends BaseListInfoFragment<InfoItem, ChannelTa
             return;
         }
         final String[] options = {"Date added (default)", "Most videos", "Name (A-Z)"};
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Sort playlists by")
-                .setSingleChoiceItems(options, currentSortMode, (dialog, which) -> {
+        org.schabi.newpipe.settings.IosPreferenceDialogHelper.showSingleChoiceBottomSheet(
+                requireContext(),
+                "Sort playlists by",
+                "Choose playlist order",
+                options,
+                null,
+                currentSortMode,
+                "Done",
+                which -> {
                     applyPlaylistSortMode(which);
-                    dialog.dismiss();
-                })
-                .show();
+                    return kotlin.Unit.INSTANCE;
+                });
     }
 
     private void applyPlaylistSortMode(final int mode) {

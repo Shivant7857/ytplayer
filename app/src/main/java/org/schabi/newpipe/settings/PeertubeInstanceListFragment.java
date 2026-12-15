@@ -100,8 +100,11 @@ public class PeertubeInstanceListFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        ThemeHelper.setTitleToAppCompatActivity(getActivity(),
-                getString(R.string.peertube_instance_url_title));
+        final String title = getString(R.string.peertube_instance_url_title);
+        ThemeHelper.setTitleToAppCompatActivity(getActivity(), title);
+        if (getActivity() != null) {
+            getActivity().setTitle(title);
+        }
     }
 
     @Override

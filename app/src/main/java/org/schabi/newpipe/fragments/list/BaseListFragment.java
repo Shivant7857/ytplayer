@@ -420,7 +420,11 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
         super.onCreateOptionsMenu(menu, inflater);
         final ActionBar supportActionBar = activity.getSupportActionBar();
         if (supportActionBar != null) {
-            supportActionBar.setDisplayShowTitleEnabled(true);
+            final boolean isMainActivity = activity instanceof org.schabi.newpipe.MainActivity;
+            supportActionBar.setDisplayShowTitleEnabled(!isMainActivity);
+            if (isMainActivity) {
+                supportActionBar.setTitle("");
+            }
             supportActionBar.setDisplayHomeAsUpEnabled(!useAsFrontPage);
         }
     }

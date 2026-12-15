@@ -2,34 +2,105 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/ios_dialog_card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginBottom="10dp"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_vertical"
-    android:minHeight="48dp"
+    android:minHeight="58dp"
     android:orientation="horizontal"
-    android:paddingHorizontal="12dp"
-    android:paddingVertical="10dp">
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="12dp">
 
-    <TextView
-        android:id="@+id/ios_dialog_item_text"
+    <FrameLayout
+        android:id="@+id/ios_dialog_item_icon_wrap"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="12dp"
+        android:visibility="visible">
+
+        <ImageView
+            android:id="@+id/ios_dialog_item_icon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            tools:ignore="ContentDescription" />
+    </FrameLayout>
+
+    <View
+        android:id="@+id/ios_dialog_item_swatch"
+        android:layout_width="28dp"
+        android:layout_height="22dp"
+        android:layout_marginEnd="12dp"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:textColor="@android:color/white"
-        android:textSize="16sp"
-        tools:text="Automatic (device theme)" />
+        android:orientation="vertical">
 
-    <ImageView
-        android:id="@+id/ios_dialog_item_check"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_marginStart="12dp"
-        android:src="@drawable/ic_yt_verified_badge"
-        android:visibility="invisible"
-        app:tint="#0A84FF"
-        tools:ignore="ContentDescription"
-        tools:visibility="visible" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/ios_dialog_item_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@android:color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="Dark" />
+
+            <TextView
+                android:id="@+id/ios_dialog_item_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:text="Selected"
+                android:textColor="#FF6B5B"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/ios_dialog_item_subtext"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="#AE9E9B"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="Follow system" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/ios_dialog_item_radio"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginStart="12dp">
+
+        <ImageView
+            android:id="@+id/ios_dialog_item_check"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_check"
+            android:visibility="gone"
+            app:tint="@android:color/white"
+            tools:ignore="ContentDescription"
+            tools:visibility="visible" />
+    </FrameLayout>
 </LinearLayout>

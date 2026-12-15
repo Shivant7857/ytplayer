@@ -221,9 +221,15 @@ class FeedFragment : BaseStateFragment<FeedState>() {
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         super.onCreateOptionsMenu(menu, inflater)
 
-        activity.supportActionBar?.setDisplayShowTitleEnabled(true)
-        activity.supportActionBar?.setTitle(R.string.fragment_feed_title)
-        activity.supportActionBar?.subtitle = groupName
+        val isMainActivity = activity is org.schabi.newpipe.MainActivity
+        activity.supportActionBar?.setDisplayShowTitleEnabled(!isMainActivity)
+        if (isMainActivity) {
+            activity.supportActionBar?.title = ""
+            activity.supportActionBar?.subtitle = null
+        } else {
+            activity.supportActionBar?.setTitle(R.string.fragment_feed_title)
+            activity.supportActionBar?.subtitle = groupName
+        }
 
         inflater.inflate(R.menu.menu_feed_fragment, menu)
     }

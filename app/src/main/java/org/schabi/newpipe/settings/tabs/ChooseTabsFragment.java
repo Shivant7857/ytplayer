@@ -88,8 +88,11 @@ public class ChooseTabsFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        ThemeHelper.setTitleToAppCompatActivity(getActivity(),
-                getString(R.string.main_page_content));
+        final String title = getString(R.string.main_page_content);
+        ThemeHelper.setTitleToAppCompatActivity(getActivity(), title);
+        if (getActivity() != null) {
+            getActivity().setTitle(title);
+        }
     }
 
     @Override
@@ -127,16 +130,17 @@ public class ChooseTabsFragment extends Fragment {
     }
 
     private void restoreDefaults() {
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.restore_defaults)
-                .setMessage(R.string.restore_defaults_confirmation)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.ok, (dialog, which) -> {
+        org.schabi.newpipe.settings.IosPreferenceDialogHelper.showConfirmationBottomSheet(
+                requireContext(),
+                getString(R.string.restore_defaults),
+                getString(R.string.restore_defaults_confirmation),
+                getString(R.string.ok),
+                () -> {
                     tabsManager.resetTabs();
                     updateTabList();
                     selectedTabsAdapter.notifyDataSetChanged();
-                })
-                .show();
+                    return kotlin.Unit.INSTANCE;
+                });
     }
 
     private void initButton(final View rootView) {

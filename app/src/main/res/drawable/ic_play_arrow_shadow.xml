@@ -2,24 +2,21 @@
     android:width="24dp"
     android:height="24dp"
     android:autoMirrored="true"
-    android:viewportWidth="80"
-    android:viewportHeight="80">
+    android:viewportWidth="24"
+    android:viewportHeight="24">
     <path
         android:fillColor="#00000000"
-        android:fillType="evenOdd"
-        android:pathData="M12.0447,6.5087 L12.0447,72.7367 69.3276,38.8486Z"
-        android:strokeWidth="7"
-        android:strokeAlpha="0.25"
         android:strokeColor="#000000"
-        android:strokeLineCap="butt"
-        android:strokeLineJoin="miter" />
+        android:strokeAlpha="0.28"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8 17.175V6.825q0-.425.3-.713t.7-.287q.125 0 .263.037t.262.113l8.15 5.175q.225.15.338.375t.112.475t-.112.475t-.338.375l-8.15 5.175q-.125.075-.262.113T9 18.175q-.4 0-.7-.288t-.3-.712" />
     <path
-        android:fillColor="#00000000"
-        android:fillType="evenOdd"
-        android:pathData="M12.0447,6.5087 L12.0447,72.7367 69.3276,38.8486Z"
-        android:strokeWidth="5"
-        android:strokeAlpha="0.73333333"
-        android:strokeColor="#ffffff"
-        android:strokeLineCap="butt"
-        android:strokeLineJoin="miter" />
+        android:fillColor="#BFFFFFFF"
+        android:strokeColor="#D9FFFFFF"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8 17.175V6.825q0-.425.3-.713t.7-.287q.125 0 .263.037t.262.113l8.15 5.175q.225.15.338.375t.112.475t-.112.475t-.338.375l-8.15 5.175q-.125.075-.262.113T9 18.175q-.4 0-.7-.288t-.3-.712" />
 </vector>

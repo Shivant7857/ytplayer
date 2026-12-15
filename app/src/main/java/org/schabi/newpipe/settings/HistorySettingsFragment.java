@@ -124,36 +124,44 @@ public class HistorySettingsFragment extends BasePreferenceFragment {
     public static void openDeleteWatchHistoryDialog(@NonNull final Context context,
                                                     final HistoryRecordManager recordManager,
                                                     final CompositeDisposable disposables) {
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.delete_view_history_alert)
-                .setNegativeButton(R.string.cancel, ((dialog, which) -> dialog.dismiss()))
-                .setPositiveButton(R.string.delete, ((dialog, which) -> {
+        IosPreferenceDialogHelper.showConfirmationBottomSheet(
+                context,
+                context.getString(R.string.delete_view_history_alert),
+                null,
+                context.getString(R.string.delete),
+                () -> {
                     disposables.add(getDeletePlaybackStatesDisposable(context, recordManager));
                     disposables.add(getWholeStreamHistoryDisposable(context, recordManager));
                     disposables.add(getRemoveOrphanedRecordsDisposable(context, recordManager));
-                }))
-                .show();
+                    return kotlin.Unit.INSTANCE;
+                });
     }
 
     public static void openDeletePlaybackStatesDialog(@NonNull final Context context,
                                                       final HistoryRecordManager recordManager,
                                                       final CompositeDisposable disposables) {
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.delete_playback_states_alert)
-                .setNegativeButton(R.string.cancel, ((dialog, which) -> dialog.dismiss()))
-                .setPositiveButton(R.string.delete, ((dialog, which) ->
-                        disposables.add(getDeletePlaybackStatesDisposable(context, recordManager))))
-                .show();
+        IosPreferenceDialogHelper.showConfirmationBottomSheet(
+                context,
+                context.getString(R.string.delete_playback_states_alert),
+                null,
+                context.getString(R.string.delete),
+                () -> {
+                    disposables.add(getDeletePlaybackStatesDisposable(context, recordManager));
+                    return kotlin.Unit.INSTANCE;
+                });
     }
 
     public static void openDeleteSearchHistoryDialog(@NonNull final Context context,
                                                      final HistoryRecordManager recordManager,
                                                      final CompositeDisposable disposables) {
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.delete_search_history_alert)
-                .setNegativeButton(R.string.cancel, ((dialog, which) -> dialog.dismiss()))
-                .setPositiveButton(R.string.delete, ((dialog, which) ->
-                        disposables.add(getDeleteSearchHistoryDisposable(context, recordManager))))
-                .show();
+        IosPreferenceDialogHelper.showConfirmationBottomSheet(
+                context,
+                context.getString(R.string.delete_search_history_alert),
+                null,
+                context.getString(R.string.delete),
+                () -> {
+                    disposables.add(getDeleteSearchHistoryDisposable(context, recordManager));
+                    return kotlin.Unit.INSTANCE;
+                });
     }
 }

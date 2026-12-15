@@ -2030,14 +2030,23 @@ public final class VideoDetailFragment
                 || binding.detailSubscribeText == null) {
             return;
         }
-        if (subscribed) {
-            binding.detailSubscribeBellIcon.setVisibility(View.VISIBLE);
-            binding.detailSubscribeChevronIcon.setVisibility(View.VISIBLE);
-            binding.detailSubscribeText.setVisibility(View.GONE);
-        } else {
-            binding.detailSubscribeBellIcon.setVisibility(View.GONE);
-            binding.detailSubscribeChevronIcon.setVisibility(View.GONE);
-            binding.detailSubscribeText.setVisibility(View.VISIBLE);
+        binding.detailSubscribeBellIcon.setVisibility(View.GONE);
+        binding.detailSubscribeChevronIcon.setVisibility(View.GONE);
+        binding.detailSubscribeText.setVisibility(View.VISIBLE);
+        if (binding.detailSubscribePill != null && getContext() != null) {
+            if (subscribed) {
+                binding.detailSubscribePill.setBackgroundResource(R.drawable.yt_chip_inactive_bg);
+                binding.detailSubscribeText.setText(R.string.subscribed_button_title);
+                binding.detailSubscribeText.setTextColor(
+                        org.schabi.newpipe.util.ThemeHelper.resolveColorFromAttr(
+                                requireContext(), R.attr.yt_text_primary));
+            } else {
+                binding.detailSubscribePill.setBackgroundResource(R.drawable.yt_chip_active_bg);
+                binding.detailSubscribeText.setText(R.string.subscribe_button_title);
+                binding.detailSubscribeText.setTextColor(
+                        org.schabi.newpipe.util.ThemeHelper.resolveColorFromAttr(
+                                requireContext(), R.attr.yt_chip_active_text));
+            }
         }
     }
 

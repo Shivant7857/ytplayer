@@ -73,27 +73,7 @@ public class RelatedItemsFragment extends BaseListInfoFragment<InfoItem, Related
 
     @Override
     protected Supplier<View> getListHeaderSupplier() {
-        if (relatedItemsInfo == null || relatedItemsInfo.getRelatedItems() == null) {
-            return null;
-        }
-
-        headerBinding = RelatedItemsHeaderBinding
-                .inflate(activity.getLayoutInflater(), itemsList, false);
-
-        final SharedPreferences pref = PreferenceManager
-                .getDefaultSharedPreferences(requireContext());
-        final boolean autoplay = pref.getBoolean(getString(R.string.auto_queue_key), false);
-        headerBinding.autoplaySwitch.setChecked(autoplay);
-        headerBinding.autoplaySwitch.setOnCheckedChangeListener((compoundButton, b) -> {
-            PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
-                    .putBoolean(getString(R.string.auto_queue_key), b).apply();
-            if (b) {
-                PlayerHolder.getInstance().getPlayer()
-                        .ifPresent(Player::maybeAutoQueueCurrentStream);
-            }
-        });
-
-        return headerBinding::getRoot;
+        return null;
     }
 
     @Override
