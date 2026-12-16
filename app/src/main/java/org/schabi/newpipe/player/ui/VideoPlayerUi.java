@@ -1652,7 +1652,10 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         if (videoSize.width == 0 || videoSize.height == 0) {
             return;
         }
-        binding.surfaceView.setAspectRatio(((float) videoSize.width) / videoSize.height);
+        final float pixelRatio = videoSize.pixelWidthHeightRatio > 0f
+                ? videoSize.pixelWidthHeightRatio : 1f;
+        binding.surfaceView.setAspectRatio(
+                (videoSize.width * pixelRatio) / videoSize.height);
     }
     //endregion
 

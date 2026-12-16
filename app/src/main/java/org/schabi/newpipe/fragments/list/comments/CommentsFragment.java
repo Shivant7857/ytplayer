@@ -155,7 +155,9 @@ public class CommentsFragment extends BaseListInfoFragment<CommentsInfoItem, Com
                         ? R.string.comments_are_disabled
                         : R.string.no_comments);
 
-        ViewUtils.slideUp(requireView(), 120, 150, 0.06f);
+        if (itemsList != null) {
+            ViewUtils.slideUp(itemsList, 120, 0, 0.04f);
+        }
         disposables.clear();
     }
 

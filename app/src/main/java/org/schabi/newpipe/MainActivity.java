@@ -1345,9 +1345,11 @@ public class MainActivity extends AppCompatActivity {
         if (!isSearch) {
             toolbarLayoutBinding.toolbarSearchContainer.getRoot().setVisibility(View.GONE);
             toolbarLayoutBinding.ytToolbarBrand.setVisibility(View.VISIBLE);
+            toolbarLayoutBinding.ytToolbarPageTitle.setVisibility(View.GONE);
             toolbarLayoutBinding.ytToolbarNotifications.setVisibility(View.VISIBLE);
         } else {
             toolbarLayoutBinding.ytToolbarBrand.setVisibility(View.GONE);
+            toolbarLayoutBinding.ytToolbarPageTitle.setVisibility(View.GONE);
             toolbarLayoutBinding.ytToolbarNotifications.setVisibility(View.GONE);
         }
 

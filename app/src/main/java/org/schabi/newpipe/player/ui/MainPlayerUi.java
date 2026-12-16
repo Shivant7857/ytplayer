@@ -94,6 +94,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private boolean fragmentIsVisible = false;
     private boolean isInAppMiniMode = false;
     private float inAppMiniCornerRadiusPx = 0f;
+    private float currentVideoAspectRatio = 16.0f / 9.0f;
     private android.widget.ImageButton inAppMiniPlayPauseBtn;
     private android.widget.ImageButton inAppMiniCloseBtn;
     private android.widget.ProgressBar inAppMiniProgressBar;
@@ -497,10 +498,26 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     }
 
     @Override
+    public void onBuffering() {
+        super.onBuffering();
+        if (isInAppMiniMode && binding != null) {
+            hideControls(0, 0);
+            binding.playbackControlRoot.animate().setListener(null).cancel();
+            binding.playbackControlRoot.setVisibility(View.GONE);
+            binding.playbackControlsShadow.setVisibility(View.GONE);
+            showInAppMiniControls();
+        }
+    }
+
+    @Override
     public void onPlaying() {
         super.onPlaying();
         checkLandscape();
         if (isInAppMiniMode) {
+            hideControls(0, 0);
+            binding.playbackControlRoot.animate().setListener(null).cancel();
+            binding.playbackControlRoot.setVisibility(View.GONE);
+            binding.playbackControlsShadow.setVisibility(View.GONE);
             updateInAppMiniPlayPauseIcon();
             showInAppMiniControls();
         }
@@ -511,6 +528,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         super.onPaused();
         if (isInAppMiniMode) {
             hideControls(0, 0);
+            binding.playbackControlRoot.animate().setListener(null).cancel();
+            binding.playbackControlRoot.setVisibility(View.GONE);
+            binding.playbackControlsShadow.setVisibility(View.GONE);
             updateInAppMiniPlayPauseIcon();
             showInAppMiniControls();
         }
@@ -711,6 +731,11 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     }
 
     private void showInAppMiniControls() {
+        if (binding != null) {
+            binding.playbackControlRoot.animate().setListener(null).cancel();
+            binding.playbackControlRoot.setVisibility(View.GONE);
+            binding.playbackControlsShadow.setVisibility(View.GONE);
+        }
         for (final View btn : new View[]{inAppMiniPlayPauseBtn, inAppMiniCloseBtn}) {
             if (btn == null) continue;
             btn.animate().cancel();
@@ -1340,9 +1365,20 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 });
     }
 
+    public float getCurrentVideoAspectRatio() {
+        return currentVideoAspectRatio;
+    }
+
     @Override
     public void onVideoSizeChanged(@NonNull final VideoSize videoSize) {
         super.onVideoSizeChanged(videoSize);
+        if (videoSize.width > 0 && videoSize.height > 0) {
+            final float pixelRatio = videoSize.pixelWidthHeightRatio > 0f
+                    ? videoSize.pixelWidthHeightRatio : 1f;
+            currentVideoAspectRatio = (videoSize.width * pixelRatio) / videoSize.height;
+            player.getFragmentListener().ifPresent(
+                    l -> l.onVideoAspectRatioChanged(currentVideoAspectRatio));
+        }
         isVerticalVideo = videoSize.width < videoSize.height;
 
         if (globalScreenOrientationLocked(context)

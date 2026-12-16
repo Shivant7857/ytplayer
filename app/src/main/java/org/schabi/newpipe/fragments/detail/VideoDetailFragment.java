@@ -216,6 +216,7 @@ public final class VideoDetailFragment
     private boolean forceFullscreen = false;
     private boolean backgroundModeArmed = false;
     private boolean switchingToMainPlayer = false;
+    private float currentVideoAspectRatio = 16.0f / 9.0f;
 
     public boolean isPlayerExpanded() {
         return bottomSheetBehavior != null
@@ -633,7 +634,12 @@ public final class VideoDetailFragment
     }
 
     private void openDescriptionSheet(@NonNull final StreamInfo info) {
-        if (!isAdded()) {
+        if (!isAdded() || binding == null) {
+            return;
+        }
+        if (binding.detailDockedSheetContainer != null
+                && binding.detailDockedSheetFragmentHost != null) {
+            showDockedSheet(null, new DescriptionFragment(info));
             return;
         }
         VideoDetailSheetFragment.newDescriptionInstance(info.getName(), info)
@@ -641,7 +647,14 @@ public final class VideoDetailFragment
     }
 
     private void openCommentsSheet(@NonNull final StreamInfo info) {
-        if (!isAdded()) {
+        if (!isAdded() || binding == null) {
+            return;
+        }
+        if (binding.detailDockedSheetContainer != null
+                && binding.detailDockedSheetFragmentHost != null) {
+            showDockedSheet(getString(R.string.comments_tab_description),
+                    org.schabi.newpipe.fragments.list.comments.CommentsFragment.getInstance(
+                            info.getServiceId(), info.getUrl(), info.getName()));
             return;
         }
         VideoDetailSheetFragment.newCommentsInstance(
@@ -650,6 +663,98 @@ public final class VideoDetailFragment
                 info.getUrl(),
                 info.getName())
                 .show(getChildFragmentManager(), "comments_sheet");
+    }
+
+    private void showDockedSheet(@Nullable final String headerTitle,
+                                 @NonNull final Fragment contentFragment) {
+        if (binding == null || binding.detailDockedSheetContainer == null
+                || binding.detailDockedSheetFragmentHost == null) {
+            return;
+        }
+        if (binding.detailDockedSheetCloseBtn != null) {
+            binding.detailDockedSheetCloseBtn.setOnClickListener(v -> closeDockedSheet(true));
+        }
+        final boolean showHeader = !isEmpty(headerTitle);
+        if (binding.detailDockedSheetHeader != null) {
+            binding.detailDockedSheetHeader.setVisibility(showHeader ? View.VISIBLE : View.GONE);
+        }
+        if (binding.detailDockedSheetDivider != null) {
+            binding.detailDockedSheetDivider.setVisibility(showHeader ? View.VISIBLE : View.GONE);
+        }
+        if (showHeader && binding.detailDockedSheetTitle != null) {
+            binding.detailDockedSheetTitle.setText(headerTitle);
+        }
+
+        getChildFragmentManager()
+                .beginTransaction()
+                .replace(R.id.detail_docked_sheet_fragment_host, contentFragment,
+                        "docked_detail_sheet")
+                .commitNowAllowingStateLoss();
+
+        final View container = binding.detailDockedSheetContainer;
+        container.animate().cancel();
+        container.setVisibility(View.VISIBLE);
+        container.setAlpha(0f);
+        container.post(() -> {
+            if (binding == null || binding.detailDockedSheetContainer == null) {
+                return;
+            }
+            final float startY = Math.min(container.getHeight() * 0.18f,
+                    DeviceUtils.dpToPx(64, requireContext()));
+            container.setTranslationY(startY);
+            container.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(220L)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f))
+                    .start();
+        });
+    }
+
+    private boolean isDockedSheetOpen() {
+        return binding != null
+                && binding.detailDockedSheetContainer != null
+                && binding.detailDockedSheetContainer.getVisibility() == View.VISIBLE;
+    }
+
+    private boolean closeDockedSheet(final boolean animate) {
+        if (!isDockedSheetOpen()) {
+            return false;
+        }
+        final View container = binding.detailDockedSheetContainer;
+        container.animate().cancel();
+        final Runnable detachChild = () -> {
+            if (!isAdded()) {
+                return;
+            }
+            final Fragment child = getChildFragmentManager()
+                    .findFragmentByTag("docked_detail_sheet");
+            if (child != null) {
+                getChildFragmentManager().beginTransaction().remove(child)
+                        .commitAllowingStateLoss();
+            }
+        };
+        if (animate) {
+            container.animate()
+                    .alpha(0f)
+                    .translationY(DeviceUtils.dpToPx(48, requireContext()))
+                    .setDuration(180L)
+                    .withEndAction(() -> {
+                        if (binding != null && binding.detailDockedSheetContainer != null) {
+                            binding.detailDockedSheetContainer.setVisibility(View.GONE);
+                            binding.detailDockedSheetContainer.setTranslationY(0f);
+                            binding.detailDockedSheetContainer.setAlpha(1f);
+                        }
+                        detachChild.run();
+                    })
+                    .start();
+        } else {
+            container.setVisibility(View.GONE);
+            container.setTranslationY(0f);
+            container.setAlpha(1f);
+            detachChild.run();
+        }
+        return true;
     }
 
     private void openMoreActionsSheet(@NonNull final StreamInfo info) {
@@ -895,6 +1000,10 @@ public final class VideoDetailFragment
     public boolean onBackPressed() {
         if (DEBUG) {
             Log.d(TAG, "onBackPressed() called");
+        }
+
+        if (closeDockedSheet(true)) {
+            return true;
         }
 
         // If we are in fullscreen mode just exit from it via first back press
@@ -1554,6 +1663,18 @@ public final class VideoDetailFragment
             player.UIs().get(MainPlayerUi.class).ifPresent(playerUi -> {
                 // sometimes binding would be null here, even though getView() != null above u.u
                 if (binding != null) {
+                    if (!isInAppMiniPlayerMode && !isMorphAnimating
+                            && playerUi.isInAppMiniMode()) {
+                        playerUi.setInAppMiniMode(false, null);
+                    }
+                    final float playerAr = playerUi.getCurrentVideoAspectRatio();
+                    if (Float.isFinite(playerAr) && playerAr > 0f
+                            && Math.abs(currentVideoAspectRatio - playerAr) >= 0.01f) {
+                        currentVideoAspectRatio = playerAr;
+                        if (!isInAppMiniPlayerMode && !isMorphAnimating) {
+                            setHeightThumbnail();
+                        }
+                    }
                     // Only reparent the view if it's not already in the playerPlaceholder.
                     // Removing and re-adding a SurfaceView destroys its native surface,
                     // causing a black screen until the video decoder hits the next
@@ -1610,6 +1731,96 @@ public final class VideoDetailFragment
      * and about videos with aspectRatio ZOOM (the height for them will be a bit higher,
      * {@link #MAX_PLAYER_HEIGHT})
      */
+    private float getClampedVideoAspectRatio() {
+        if (!Float.isFinite(currentVideoAspectRatio) || currentVideoAspectRatio <= 0f) {
+            return 16.0f / 9.0f;
+        }
+        return Math.max(0.50f, Math.min(2.39f, currentVideoAspectRatio));
+    }
+
+    private int computePortraitPlayerHeight(final int widthPx, final DisplayMetrics metrics) {
+        final float ar = getClampedVideoAspectRatio();
+        final int desired = Math.round(widthPx / ar);
+        final int minH = Math.round(widthPx / 2.39f);
+        final int maxH = Math.round(metrics.heightPixels * 0.58f);
+        return Math.max(minH, Math.min(desired, maxH));
+    }
+
+    private int[] computeMiniPlayerSize(final int rootW, final int rootH) {
+        final int minDim = Math.min(rootW, rootH);
+        final float refW = minDim * 0.56f;
+        final float refH = refW * (9.0f / 16.0f);
+        final float targetArea = refW * refH;
+        final float ar = getClampedVideoAspectRatio();
+        int miniW = Math.round((float) Math.sqrt(targetArea * ar));
+        int miniH = Math.round(miniW / ar);
+        final float maxMiniW = rootW * 0.62f;
+        final float maxMiniH = rootH * 0.34f;
+        if (miniW > maxMiniW) {
+            miniW = Math.round(maxMiniW);
+            miniH = Math.round(miniW / ar);
+        }
+        if (miniH > maxMiniH) {
+            miniH = Math.round(maxMiniH);
+            miniW = Math.round(miniH * ar);
+        }
+        return new int[]{Math.max(1, miniW), Math.max(1, miniH)};
+    }
+
+    @Override
+    public void onVideoAspectRatioChanged(final float aspectRatio) {
+        if (!Float.isFinite(aspectRatio) || aspectRatio <= 0f) {
+            return;
+        }
+        final float clamped = Math.max(0.50f, Math.min(2.39f, aspectRatio));
+        if (Math.abs(currentVideoAspectRatio - clamped) < 0.01f) {
+            return;
+        }
+        currentVideoAspectRatio = clamped;
+        if (binding == null || getContext() == null || isFullscreen() || isMorphAnimating) {
+            return;
+        }
+        if (isInAppMiniPlayerMode) {
+            final View rootView = binding.getRoot();
+            final int rootW = rootView.getWidth() > 0
+                    ? rootView.getWidth() : getResources().getDisplayMetrics().widthPixels;
+            final int rootH = rootView.getHeight() > 0
+                    ? rootView.getHeight() : getResources().getDisplayMetrics().heightPixels;
+            final int[] miniSize = computeMiniPlayerSize(rootW, rootH);
+            final int miniW = miniSize[0];
+            final int miniH = miniSize[1];
+            final int marginPx = DeviceUtils.dpToPx(12, requireContext());
+            final int navH = ThemeHelper.getAndroidDimenPx(
+                    requireContext(), "navigation_bar_height");
+            final int bottomOffset = DeviceUtils.dpToPx(84, requireContext()) + navH;
+
+            final android.view.ViewGroup.LayoutParams rlp =
+                    binding.detailThumbnailRootLayout.getLayoutParams();
+            rlp.width = miniW;
+            rlp.height = miniH;
+            binding.detailThumbnailRootLayout.setLayoutParams(rlp);
+            final android.view.ViewGroup.LayoutParams plp =
+                    binding.playerPlaceholder.getLayoutParams();
+            plp.width = miniW;
+            plp.height = miniH;
+            binding.playerPlaceholder.setLayoutParams(plp);
+
+            final float maxX = Math.max(0f, rootW - miniW - marginPx);
+            final float maxY = Math.max(0f, rootH - miniH - bottomOffset);
+            binding.detailThumbnailRootLayout.setTranslationX(
+                    Math.min(binding.detailThumbnailRootLayout.getTranslationX(), maxX));
+            binding.detailThumbnailRootLayout.setTranslationY(
+                    Math.min(binding.detailThumbnailRootLayout.getTranslationY(), maxY));
+
+            if (isPlayerAvailable()) {
+                player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
+                        ui.getBinding().surfaceView.setHeights(miniH, miniH));
+            }
+        } else {
+            setHeightThumbnail();
+        }
+    }
+
     private void setHeightThumbnail() {
         if (isInAppMiniPlayerMode || isMorphAnimating || binding == null) {
             return;
@@ -1629,9 +1840,9 @@ public final class VideoDetailFragment
                 requireView().getViewTreeObserver().addOnPreDrawListener(preDrawListener);
             }
         } else {
-            final int height = (int) (isPortrait
-                    ? metrics.widthPixels / (16.0f / 9.0f)
-                    : metrics.heightPixels / 2.0f);
+            final int height = isPortrait
+                    ? computePortraitPlayerHeight(metrics.widthPixels, metrics)
+                    : (int) (metrics.heightPixels / 2.0f);
             setHeightThumbnail(height, metrics);
         }
     }
@@ -1669,6 +1880,13 @@ public final class VideoDetailFragment
                                   @Nullable final String newUrl,
                                   @NonNull final String newTitle,
                                   @Nullable final PlayQueue newPlayQueue) {
+        if (newUrl == null || !newUrl.equals(this.url)) {
+            closeDockedSheet(false);
+            currentVideoAspectRatio = 16.0f / 9.0f;
+            if (!isInAppMiniPlayerMode && !isMorphAnimating && binding != null && getView() != null) {
+                setHeightThumbnail();
+            }
+        }
         this.serviceId = newServiceId;
         this.url = newUrl;
         this.title = newTitle;
@@ -2560,6 +2778,9 @@ public final class VideoDetailFragment
         }
 
         if (binding.detailMainContent.findViewById(R.id.detail_thumbnail_root_layout) == null) {
+            if (binding.detailBelowPlayerArea != null) {
+                binding.detailBelowPlayerArea.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
+            }
             binding.detailMainContent.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
         }
         if (binding.relatedItemsLayout != null) {
@@ -3159,6 +3380,7 @@ public final class VideoDetailFragment
         if (isFullscreen()) {
             toggleFullscreenIfInFullscreenMode();
         }
+        closeDockedSheet(false);
         if (miniMorphAnimator != null) {
             miniMorphAnimator.cancel();
         }
@@ -3177,8 +3399,9 @@ public final class VideoDetailFragment
                 ? binding.detailThumbnailRootLayout.getHeight()
                 : (int) (startW * 9f / 16f);
 
-        final int miniW = Math.round(Math.min(rootW, rootH) * 0.45f);
-        final int miniH = Math.round(miniW * 9f / 16f);
+        final int[] miniSize = computeMiniPlayerSize(rootW, rootH);
+        final int miniW = miniSize[0];
+        final int miniH = miniSize[1];
         final float targetScaleX = startW > 0 ? (miniW / (float) startW) : 0.45f;
         final float targetScaleY = startH > 0 ? (miniH / (float) startH) : 0.45f;
         final int marginPx = DeviceUtils.dpToPx(12, requireContext());
@@ -3345,8 +3568,9 @@ public final class VideoDetailFragment
         final DisplayMetrics metrics = getResources().getDisplayMetrics();
         final int targetW = binding.getRoot().getWidth() > 0
                 ? binding.getRoot().getWidth() : metrics.widthPixels;
-        final int targetH = (int) (metrics.heightPixels > metrics.widthPixels
-                ? targetW / (16.0f / 9.0f) : metrics.heightPixels / 2.0f);
+        final int targetH = metrics.heightPixels > metrics.widthPixels
+                ? computePortraitPlayerHeight(targetW, metrics)
+                : (int) (metrics.heightPixels / 2.0f);
         final int maxH = (int) (metrics.heightPixels * MAX_PLAYER_HEIGHT);
         final int startW = Math.max(1, Math.round(
                 binding.detailThumbnailRootLayout.getWidth()
@@ -3385,6 +3609,8 @@ public final class VideoDetailFragment
         initPlp.height = targetH;
         binding.playerPlaceholder.setLayoutParams(initPlp);
         if (isPlayerAvailable()) {
+            player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
+                    ui.setInAppMiniMode(false, null));
             player.UIs().get(VideoPlayerUi.class).ifPresent(ui ->
                     ui.getBinding().surfaceView.setHeights(targetH,
                             ui.isFullscreen() ? targetH : maxH));

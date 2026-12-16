@@ -116,8 +116,11 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         super.onCreateOptionsMenu(menu, inflater)
 
-        activity.supportActionBar?.setDisplayShowTitleEnabled(true)
-        activity.supportActionBar?.setTitle(R.string.tab_subscriptions)
+        val isMainActivity = activity is org.schabi.newpipe.MainActivity
+        activity.supportActionBar?.setDisplayShowTitleEnabled(!isMainActivity)
+        if (!isMainActivity) {
+            activity.supportActionBar?.setTitle(R.string.tab_subscriptions)
+        }
 
         buildImportExportMenu(menu)
     }

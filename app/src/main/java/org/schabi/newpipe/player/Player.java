@@ -55,6 +55,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.media.AudioManager;
+import android.os.SystemClock;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -121,6 +122,7 @@ import org.schabi.newpipe.player.ui.PopupPlayerUi;
 import org.schabi.newpipe.player.ui.VideoPlayerUi;
 import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.ExtractorHelper;
+import org.schabi.newpipe.util.InfoCache;
 import org.schabi.newpipe.util.ListHelper;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.SerializedCache;
@@ -238,6 +240,11 @@ public final class Player implements PlaybackListener, Listener {
      */
     private boolean isAudioOnly = false;
     private boolean isPrepared = false;
+    private int http403RecoveryAttempts = 0;
+    @Nullable
+    private String last403RecoveryUrl = null;
+    private long last403RecoveryTimeMs = 0L;
+    private long lastSeekTargetMs = C.TIME_UNSET;
 
     /*//////////////////////////////////////////////////////////////////////////
     // UIs, listeners and disposables
@@ -1500,6 +1507,11 @@ public final class Player implements PlaybackListener, Listener {
 
     @Override
     public void onRenderedFirstFrame() {
+        if (last403RecoveryTimeMs > 0L
+                && SystemClock.elapsedRealtime() - last403RecoveryTimeMs > 15_000L) {
+            http403RecoveryAttempts = 0;
+        }
+        lastSeekTargetMs = C.TIME_UNSET;
         UIs.call(PlayerUi::onRenderedFirstFrame);
     }
 
@@ -1578,8 +1590,16 @@ public final class Player implements PlaybackListener, Listener {
                 // switching to the buffering state
                 onBuffering();
                 break;
-            case ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE:
             case ERROR_CODE_IO_BAD_HTTP_STATUS:
+                if (isHttpForbiddenOrGone(error) && tryRecoverFromHttp403()) {
+                    isCatchableException = true;
+                    break;
+                }
+                if (!exoPlayerIsNull() && playQueue != null) {
+                    playQueue.error();
+                }
+                break;
+            case ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE:
             case ERROR_CODE_IO_FILE_NOT_FOUND:
             case ERROR_CODE_IO_NO_PERMISSION:
             case ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED:
@@ -1615,6 +1635,52 @@ public final class Player implements PlaybackListener, Listener {
         if (fragmentListener != null) {
             fragmentListener.onPlayerError(error, isCatchableException);
         }
+    }
+
+    private boolean isHttpForbiddenOrGone(@NonNull final PlaybackException error) {
+        Throwable cause = error.getCause();
+        while (cause != null) {
+            if (cause instanceof com.google.android.exoplayer2.upstream.HttpDataSource
+                    .InvalidResponseCodeException httpEx) {
+                return httpEx.responseCode == 403 || httpEx.responseCode == 410;
+            }
+            cause = cause.getCause();
+        }
+        return false;
+    }
+
+    private boolean tryRecoverFromHttp403() {
+        if (exoPlayerIsNull() || playQueue == null || currentMetadata == null) {
+            return false;
+        }
+        final String streamUrl = currentMetadata.getStreamUrl();
+        if (streamUrl == null || streamUrl.isEmpty()
+                || streamUrl.startsWith("file://") || streamUrl.startsWith("content://")) {
+            return false;
+        }
+        if (!streamUrl.equals(last403RecoveryUrl)) {
+            http403RecoveryAttempts = 0;
+            last403RecoveryUrl = streamUrl;
+        }
+        if (http403RecoveryAttempts >= 2) {
+            return false;
+        }
+        http403RecoveryAttempts++;
+        last403RecoveryTimeMs = SystemClock.elapsedRealtime();
+
+        final long resumePos = lastSeekTargetMs != C.TIME_UNSET
+                ? lastSeekTargetMs
+                : Math.max(0L, simpleExoPlayer.getCurrentPosition());
+        if (DEBUG) {
+            Log.w(TAG, "Attempting HTTP 403 stream refresh recovery #" + http403RecoveryAttempts
+                    + " at pos=" + resumePos + "ms for " + streamUrl);
+        }
+        playQueue.setRecovery(playQueue.getIndex(), resumePos);
+        InfoCache.getInstance().removeInfo(
+                currentMetadata.getServiceId(), streamUrl, InfoCache.Type.STREAM);
+        onBuffering();
+        reloadPlayQueueManager();
+        return true;
     }
 
     private void createErrorNotification(@NonNull final PlaybackException error) {
@@ -1735,9 +1801,11 @@ public final class Player implements PlaybackListener, Listener {
             Log.d(TAG, "seekBy() called with: position = [" + positionMillis + "]");
         }
         if (!exoPlayerIsNull()) {
+            final long clampedPos = MathUtils.clamp(positionMillis, 0,
+                    Math.max(0L, simpleExoPlayer.getDuration()));
+            lastSeekTargetMs = clampedPos;
             // prevent invalid positions when fast-forwarding/-rewinding
-            simpleExoPlayer.seekTo(MathUtils.clamp(positionMillis, 0,
-                    simpleExoPlayer.getDuration()));
+            simpleExoPlayer.seekTo(clampedPos);
         }
     }
 
@@ -1934,6 +2002,12 @@ public final class Player implements PlaybackListener, Listener {
         }
         if (exoPlayerIsNull()) {
             return;
+        }
+        if (last403RecoveryUrl != null && !last403RecoveryUrl.equals(info.getUrl())) {
+            http403RecoveryAttempts = 0;
+            last403RecoveryUrl = null;
+            last403RecoveryTimeMs = 0L;
+            lastSeekTargetMs = C.TIME_UNSET;
         }
 
         maybeAutoQueueNextStream(info);

@@ -308,6 +308,13 @@ public final class PlayerHolder {
                 }
 
                 @Override
+                public void onVideoAspectRatioChanged(final float aspectRatio) {
+                    if (listener != null) {
+                        listener.onVideoAspectRatioChanged(aspectRatio);
+                    }
+                }
+
+                @Override
                 public void onQueueUpdate(final PlayQueue queue) {
                     if (listener != null) {
                         listener.onQueueUpdate(queue);

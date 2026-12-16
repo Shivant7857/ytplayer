@@ -16,11 +16,11 @@ import org.schabi.newpipe.extractor.stream.StreamInfoItem
  */
 object StreamPrefetchManager {
 
-    private const val LOOKBEHIND_COUNT = 8
-    private const val LOOKAHEAD_COUNT = 10
+    private const val LOOKBEHIND_COUNT = 3
+    private const val LOOKAHEAD_COUNT = 6
     private const val ERROR_COOLDOWN_MS = 30_000L
 
-    private val executor = Executors.newFixedThreadPool(2) { runnable ->
+    private val executor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "StreamPrefetchWorker").apply {
             isDaemon = true
             priority = Thread.MIN_PRIORITY

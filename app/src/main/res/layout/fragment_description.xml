@@ -30,9 +30,11 @@
                 android:id="@+id/yt_desc_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingEnd="44dp"
                 android:textColor="?attr/yt_text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
+                tools:ignore="RtlSymmetry"
                 tools:text="Barsaat - Banjaare (Official Video)" />
 
             <LinearLayout

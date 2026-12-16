@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.IntentCompat
@@ -76,8 +77,15 @@ class ErrorActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbarLayout.toolbar)
         supportActionBar?.apply {
             setDisplayHomeAsUpEnabled(true)
-            setTitle(R.string.error_report_title)
-            setDisplayShowTitleEnabled(true)
+            setDisplayShowTitleEnabled(false)
+            title = ""
+        }
+        binding.toolbarLayout.toolbar.title = ""
+        binding.toolbarLayout.ytToolbarBrand.visibility = View.VISIBLE
+        binding.toolbarLayout.ytToolbarNotifications.visibility = View.GONE
+        binding.toolbarLayout.ytToolbarPageTitle.apply {
+            text = "• ${getString(R.string.error_report_title)}"
+            visibility = View.VISIBLE
         }
 
         errorInfo = IntentCompat.getParcelableExtra(intent, ERROR_INFO, ErrorInfo::class.java)!!

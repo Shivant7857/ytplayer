@@ -134,12 +134,17 @@
 
         </FrameLayout>
 
-        <!-- SCROLLABLE CONTENT & RECOMMENDATIONS BELOW PLAYER -->
-        <androidx.coordinatorlayout.widget.CoordinatorLayout
-            android:id="@+id/detail_main_content"
+        <!-- SCROLLABLE CONTENT & RECOMMENDATIONS + DOCKED SHEETS BELOW PLAYER -->
+        <FrameLayout
+            android:id="@+id/detail_below_player_area"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1">
+
+            <androidx.coordinatorlayout.widget.CoordinatorLayout
+                android:id="@+id/detail_main_content"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
             <com.google.android.material.appbar.AppBarLayout
                 android:id="@+id/app_bar_layout"
@@ -508,7 +513,76 @@
             android:layout_height="match_parent"
             app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
-        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+            </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+            <!-- DOCKED NON-DIMMING COMMENTS / DESCRIPTION PANEL (STRICTLY BELOW SEEKBAR/TIMESTAMP LINE) -->
+            <FrameLayout
+                android:id="@+id/detail_docked_sheet_container"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?attr/yt_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/detail_docked_sheet_header"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="56dp"
+                        android:visibility="gone">
+
+                        <org.schabi.newpipe.views.NewPipeTextView
+                            android:id="@+id/detail_docked_sheet_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:singleLine="true"
+                            android:textColor="?attr/yt_text_primary"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/detail_docked_sheet_divider"
+                        android:layout_width="match_parent"
+                        android:layout_height="1px"
+                        android:background="?attr/separator_color"
+                        android:visibility="gone" />
+
+                    <FrameLayout
+                        android:id="@+id/detail_docked_sheet_fragment_host"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/detail_docked_sheet_close_btn"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_yt_floating_close_pill"
+                    android:contentDescription="@string/close"
+                    android:elevation="6dp"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_close"
+                    app:tint="?attr/yt_text_primary" />
+
+            </FrameLayout>
+
+        </FrameLayout>
 
     </LinearLayout>
 

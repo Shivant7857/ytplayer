@@ -67,6 +67,9 @@ public class LoadingDialog extends DialogFragment {
     public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         dialogLoadingBinding = DownloadLoadingDialogBinding.bind(view);
+        dialogLoadingBinding.toolbarLayout.ytToolbarBrand.setVisibility(View.GONE);
+        dialogLoadingBinding.toolbarLayout.ytToolbarNotifications.setVisibility(View.GONE);
+        dialogLoadingBinding.toolbarLayout.ytToolbarPageTitle.setVisibility(View.GONE);
         initToolbar(dialogLoadingBinding.toolbarLayout.toolbar);
     }
 

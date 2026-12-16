@@ -14,4 +14,7 @@ public interface PlayerServiceEventListener extends PlayerEventListener {
     void onPlayerError(PlaybackException error, boolean isCatchableException);
 
     void hideSystemUiIfNeeded();
+
+    default void onVideoAspectRatioChanged(final float aspectRatio) {
+    }
 }

@@ -375,12 +375,21 @@ public final class YoutubeHttpDataSource extends BaseDataSource implements HttpD
         bytesToRead = 0;
         transferInitializing(dataSpecParameter);
 
-        final HttpURLConnection httpURLConnection;
+        HttpURLConnection httpURLConnection;
         final String responseMessage;
         try {
-            this.connection = makeConnection(dataSpec);
+            this.connection = makeConnection(dataSpec, false);
             httpURLConnection = this.connection;
             responseCode = httpURLConnection.getResponseCode();
+            if (responseCode == 403
+                    && (rangeParameterEnabled || rnParameterEnabled)
+                    && dataSpec.uri.getPath() != null
+                    && dataSpec.uri.getPath().startsWith("/videoplayback")) {
+                closeConnectionQuietly();
+                this.connection = makeConnection(dataSpec, true);
+                httpURLConnection = this.connection;
+                responseCode = httpURLConnection.getResponseCode();
+            }
             responseMessage = httpURLConnection.getResponseMessage();
         } catch (final IOException e) {
             closeConnectionQuietly();
@@ -531,7 +540,8 @@ public final class YoutubeHttpDataSource extends BaseDataSource implements HttpD
     }
 
     @NonNull
-    private HttpURLConnection makeConnection(@NonNull final DataSpec dataSpecToUse)
+    private HttpURLConnection makeConnection(@NonNull final DataSpec dataSpecToUse,
+                                             final boolean bypassYoutubeParams)
             throws IOException {
         URL url = new URL(dataSpecToUse.uri.toString());
         @HttpMethod int httpMethod = dataSpecToUse.httpMethod;
@@ -544,7 +554,7 @@ public final class YoutubeHttpDataSource extends BaseDataSource implements HttpD
             // HttpURLConnection disallows cross-protocol redirects, but otherwise performs
             // redirection automatically. This is the behavior we want, so use it.
             return makeConnection(url, httpMethod, httpBody, position, length, allowGzip, true,
-                    dataSpecToUse.httpRequestHeaders);
+                    dataSpecToUse.httpRequestHeaders, bypassYoutubeParams);
         }
 
         // We need to handle redirects ourselves to allow cross-protocol redirects or to keep the
@@ -552,7 +562,8 @@ public final class YoutubeHttpDataSource extends BaseDataSource implements HttpD
         int redirectCount = 0;
         while (redirectCount++ <= MAX_REDIRECTS) {
             final HttpURLConnection httpURLConnection = makeConnection(url, httpMethod, httpBody,
-                    position, length, allowGzip, false, dataSpecToUse.httpRequestHeaders);
+                    position, length, allowGzip, false, dataSpecToUse.httpRequestHeaders,
+                    bypassYoutubeParams);
             final int httpURLConnectionResponseCode = httpURLConnection.getResponseCode();
             final String location = httpURLConnection.getHeaderField("Location");
             if ((httpMethod == DataSpec.HTTP_METHOD_GET || httpMethod == DataSpec.HTTP_METHOD_HEAD)
@@ -614,7 +625,8 @@ public final class YoutubeHttpDataSource extends BaseDataSource implements HttpD
             final long length,
             final boolean allowGzip,
             final boolean followRedirects,
-            final Map<String, String> requestParameters) throws IOException {
+            final Map<String, String> requestParameters,
+            final boolean bypassYoutubeParams) throws IOException {
         // This is the method that contains breaking changes with respect to DefaultHttpDataSource!
 
         String requestUrl = url.toString();
@@ -622,12 +634,14 @@ public final class YoutubeHttpDataSource extends BaseDataSource implements HttpD
         // Don't add the request number parameter if it has been already added (for instance in
         // DASH manifests) or if that's not a videoplayback URL
         final boolean isVideoPlaybackUrl = url.getPath().startsWith("/videoplayback");
-        if (isVideoPlaybackUrl && rnParameterEnabled && !requestUrl.contains(RN_PARAMETER)) {
+        final boolean useRangeParam = rangeParameterEnabled && !bypassYoutubeParams;
+        final boolean useRnParam = rnParameterEnabled && !bypassYoutubeParams;
+        if (isVideoPlaybackUrl && useRnParam && !requestUrl.contains(RN_PARAMETER)) {
             requestUrl += RN_PARAMETER + requestNumber;
             ++requestNumber;
         }
 
-        if (rangeParameterEnabled && isVideoPlaybackUrl) {
+        if (useRangeParam && isVideoPlaybackUrl && !requestUrl.contains("range=")) {
             final String rangeParameterBuilt = buildRangeParameter(position, length);
             if (rangeParameterBuilt != null) {
                 requestUrl += rangeParameterBuilt;
@@ -649,7 +663,7 @@ public final class YoutubeHttpDataSource extends BaseDataSource implements HttpD
             httpURLConnection.setRequestProperty(property.getKey(), property.getValue());
         }
 
-        if (!rangeParameterEnabled) {
+        if (!useRangeParam) {
             final String rangeHeader = buildRangeRequestHeader(position, length);
             if (rangeHeader != null) {
                 httpURLConnection.setRequestProperty(HttpHeaders.RANGE, rangeHeader);
