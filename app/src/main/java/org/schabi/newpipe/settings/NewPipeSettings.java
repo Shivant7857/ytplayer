@@ -102,6 +102,14 @@ public final class NewPipeSettings {
             ed.apply();
         }
 
+        // Unlock 2K/4K (1440p/2160p) resolutions by default for upgraded installs too.
+        if (!prefs.getBoolean("yt_4k_unlocked_v1", false)) {
+            prefs.edit()
+                    .putBoolean("yt_4k_unlocked_v1", true)
+                    .putBoolean(context.getString(R.string.show_higher_resolutions_key), true)
+                    .apply();
+        }
+
         disableMediaTunnelingIfNecessary(context);
     }
 

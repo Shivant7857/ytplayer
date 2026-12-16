@@ -90,6 +90,14 @@ public class InAppMiniPlayerRootLayout extends FrameLayout {
                 return true;
             }
         }
+        final View audioBtn = miniTarget.findViewWithTag("yt_inapp_mini_audio_btn");
+        if (audioBtn != null && audioBtn.getVisibility() == View.VISIBLE) {
+            audioBtn.getLocationOnScreen(loc);
+            if (rawX >= loc[0] && rawX <= loc[0] + audioBtn.getWidth()
+                    && rawY >= loc[1] && rawY <= loc[1] + audioBtn.getHeight()) {
+                return true;
+            }
+        }
         final View closeBtn = miniTarget.findViewWithTag("yt_inapp_mini_close_btn");
         if (closeBtn != null && closeBtn.getVisibility() == View.VISIBLE) {
             closeBtn.getLocationOnScreen(loc);

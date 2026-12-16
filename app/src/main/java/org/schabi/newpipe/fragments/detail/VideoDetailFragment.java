@@ -3409,7 +3409,7 @@ public final class VideoDetailFragment
         final int bottomOffset = DeviceUtils.dpToPx(84, requireContext()) + navH;
         final float targetX = Math.max(0f, rootW - miniW - marginPx);
         final float targetY = Math.max(0f, rootH - miniH - bottomOffset);
-        final float targetRadius = DeviceUtils.dpToPx(18, requireContext());
+        final float targetRadius = DeviceUtils.dpToPx(10, requireContext());
         final float detailSlidePx = DeviceUtils.dpToPx(40, requireContext());
 
         isInAppMiniPlayerMode = true;
@@ -3454,7 +3454,8 @@ public final class VideoDetailFragment
 
         if (isPlayerAvailable()) {
             player.UIs().get(MainPlayerUi.class).ifPresent(ui -> {
-                ui.setInAppMiniMode(true, this::dismissInAppMiniPlayer);
+                ui.setInAppMiniMode(true, this::dismissInAppMiniPlayer,
+                        this::switchMiniPlayerToBackgroundAudio);
                 ui.setInAppMiniOverlayAlpha(0f);
             });
         }
@@ -3580,7 +3581,7 @@ public final class VideoDetailFragment
                         * binding.detailThumbnailRootLayout.getScaleY()));
         final float startX = binding.detailThumbnailRootLayout.getTranslationX();
         final float startY = binding.detailThumbnailRootLayout.getTranslationY();
-        final float startRadius = DeviceUtils.dpToPx(18, requireContext());
+        final float startRadius = DeviceUtils.dpToPx(10, requireContext());
         final float startScaleX = targetW > 0 ? (startW / (float) targetW) : 0.45f;
         final float startScaleY = targetH > 0 ? (startH / (float) targetH) : 0.45f;
         final float detailSlidePx = DeviceUtils.dpToPx(40, requireContext());
@@ -3696,7 +3697,7 @@ public final class VideoDetailFragment
         miniMorphAnimator.start();
     }
 
-    public void dismissInAppMiniPlayer() {
+    private void resetMiniPlayerUiState(final boolean pausePlayback) {
         if (miniMorphAnimator != null) {
             miniMorphAnimator.cancel();
         }
@@ -3707,7 +3708,9 @@ public final class VideoDetailFragment
                     .setAllowTouchPassThrough(false);
         }
         if (isPlayerAvailable()) {
-            player.pause();
+            if (pausePlayback) {
+                player.pause();
+            }
             player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
                     ui.setInAppMiniMode(false, null));
         }
@@ -3745,6 +3748,28 @@ public final class VideoDetailFragment
             bottomSheetBehavior.setHideable(true);
             bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
         }
+    }
+
+    public void switchMiniPlayerToBackgroundAudio() {
+        if (activity == null) {
+            return;
+        }
+        PlayQueue audioQueue = null;
+        if (isPlayerAvailable()) {
+            player.setRecovery();
+            audioQueue = player.getPlayQueue();
+        }
+        if (audioQueue == null) {
+            audioQueue = setupPlayQueueForIntent(false);
+        }
+        final PlayQueue targetQueue = audioQueue;
+        isTransitioningToExternalPlayer = true;
+        resetMiniPlayerUiState(false);
+        NavigationHelper.playOnBackgroundPlayer(activity, targetQueue, true);
+    }
+
+    public void dismissInAppMiniPlayer() {
+        resetMiniPlayerUiState(true);
         playerHolder.stopService();
     }
 

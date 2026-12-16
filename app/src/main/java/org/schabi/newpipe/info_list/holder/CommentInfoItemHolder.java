@@ -6,9 +6,9 @@ import static org.schabi.newpipe.util.text.TouchUtils.getOffsetForHorizontalLine
 import android.graphics.Color;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.TextPaint;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
-import android.text.style.ForegroundColorSpan;
 import android.text.style.URLSpan;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -40,7 +40,12 @@ import org.schabi.newpipe.util.text.TextEllipsizer;
 import org.schabi.newpipe.views.CommentTreeConnectorView;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -106,6 +111,19 @@ public class CommentInfoItemHolder extends InfoItemHolder {
             } else {
                 determineMovementMethod();
             }
+        });
+        itemContentView.setOnTouchListener((v, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_UP
+                    && itemContentView.getText() instanceof final Spanned spanned) {
+                final int offset = getOffsetForHorizontalLine(itemContentView, event);
+                final ClickableSpan[] links =
+                        spanned.getSpans(offset, offset, ClickableSpan.class);
+                if (links.length > 0) {
+                    links[0].onClick(itemContentView);
+                    return true;
+                }
+            }
+            return false;
         });
     }
 
@@ -293,20 +311,130 @@ public class CommentInfoItemHolder extends InfoItemHolder {
                 }, throwable -> updateRepliesToggleLabel(parentItem));
     }
 
+    private static final Pattern MENTION_PATTERN =
+            Pattern.compile("(?<!\\w)@([A-Za-z0-9_.-]{2,30})");
+    private static final Pattern LEADING_MENTION_PATTERN =
+            Pattern.compile("^\\s*@([A-Za-z0-9_.-]{2,30})\\b");
+    private static final int MENTION_BLUE_COLOR = 0xFF3EA6FF;
+
+    private static final class ReplyNode {
+        final CommentsInfoItem item;
+        final int depth;
+        final List<ReplyNode> children = new ArrayList<>();
+
+        ReplyNode(final CommentsInfoItem item, final int depth) {
+            this.item = item;
+            this.depth = depth;
+        }
+    }
+
+    private String normalizeAuthorKey(@Nullable final String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String s = raw.trim().toLowerCase(Locale.ROOT);
+        if (s.startsWith("@")) {
+            s = s.substring(1);
+        }
+        return s.replaceAll("\\s+", "");
+    }
+
+    private String extractPlainText(@Nullable final CommentsInfoItem item) {
+        if (item == null || item.getCommentText() == null) {
+            return "";
+        }
+        final String rawHtml = item.getCommentText().content();
+        if (rawHtml == null) {
+            return "";
+        }
+        return HtmlCompat.fromHtml(rawHtml, HtmlCompat.FROM_HTML_MODE_COMPACT)
+                .toString().trim();
+    }
+
+    private List<ReplyNode> buildReplyTree(@NonNull final CommentsInfoItem parentItem,
+                                           @NonNull final List<CommentsInfoItem> replies) {
+        final ReplyNode root = new ReplyNode(parentItem, 0);
+        final Map<String, ReplyNode> authorToNode = new HashMap<>();
+        final String parentKey = normalizeAuthorKey(parentItem.getUploaderName());
+        if (!parentKey.isEmpty()) {
+            authorToNode.put(parentKey, root);
+        }
+
+        for (final CommentsInfoItem reply : replies) {
+            ReplyNode parentNode = root;
+            final String plain = extractPlainText(reply);
+            final Matcher leading = LEADING_MENTION_PATTERN.matcher(plain);
+            if (leading.find()) {
+                final String targetKey = normalizeAuthorKey(leading.group(1));
+                final ReplyNode matched = authorToNode.get(targetKey);
+                if (matched != null) {
+                    parentNode = matched;
+                }
+            }
+
+            final int depth = Math.min(parentNode.depth + 1, 3);
+            final ReplyNode node = new ReplyNode(reply, depth);
+            parentNode.children.add(node);
+
+            final String selfKey = normalizeAuthorKey(reply.getUploaderName());
+            if (!selfKey.isEmpty()) {
+                authorToNode.put(selfKey, node);
+            }
+        }
+
+        final List<ReplyNode> flattened = new ArrayList<>(replies.size());
+        for (final ReplyNode child : root.children) {
+            flattenReplyTree(child, flattened);
+        }
+        return flattened;
+    }
+
+    private void flattenReplyTree(@NonNull final ReplyNode node,
+                                  @NonNull final List<ReplyNode> out) {
+        out.add(node);
+        for (final ReplyNode child : node.children) {
+            flattenReplyTree(child, out);
+        }
+    }
+
     private void renderInlineReplies(@NonNull final CommentsInfoItem parentItem) {
         inlineRepliesContainer.removeAllViews();
         final LayoutInflater inflater = LayoutInflater.from(itemBuilder.getContext());
-        for (int i = 0; i < loadedReplies.size(); i++) {
-            final CommentsInfoItem reply = loadedReplies.get(i);
+        final List<ReplyNode> ordered = buildReplyTree(parentItem, loadedReplies);
+        final boolean hasToggleBelow = repliesButton.getVisibility() == View.VISIBLE;
+
+        for (int i = 0; i < ordered.size(); i++) {
+            final ReplyNode node = ordered.get(i);
+            final CommentsInfoItem reply = node.item;
             final View replyView = inflater.inflate(
                     R.layout.item_comment_reply_inline, inlineRepliesContainer, false);
 
             final CommentTreeConnectorView connector =
                     replyView.findViewById(R.id.reply_tree_connector);
-            // Toggle row ("more replies" / "Hide replies") is always below the last reply,
-            // so all replies use MODE_BRANCH_MIDDLE to continue the vertical stem down to it.
-            connector.setMode(CommentTreeConnectorView.MODE_BRANCH_MIDDLE);
+            final View childThreadLine =
+                    replyView.findViewById(R.id.reply_child_thread_line);
+            final boolean[] activeBelow = new boolean[node.depth];
+            for (int col = 0; col < node.depth; col++) {
+                for (int j = i + 1; j < ordered.size(); j++) {
+                    final int nextDepth = ordered.get(j).depth;
+                    if (nextDepth <= col) {
+                        break;
+                    }
+                    if (nextDepth == col + 1) {
+                        activeBelow[col] = true;
+                        break;
+                    }
+                }
+                if (col == 0 && !activeBelow[0] && hasToggleBelow) {
+                    activeBelow[0] = true;
+                }
+            }
+            connector.setTreeConfig(node.depth, activeBelow);
             connector.setBranchYDp(19f);
+            if (childThreadLine != null) {
+                childThreadLine.setVisibility(
+                        node.children.isEmpty() ? View.GONE : View.VISIBLE);
+            }
 
             final ImageView avatar = replyView.findViewById(R.id.reply_avatar_view);
             CoilHelper.INSTANCE.loadAvatar(avatar, reply.getUploaderAvatars());
@@ -321,14 +449,13 @@ public class CommentInfoItemHolder extends InfoItemHolder {
                             itemBuilder.getContext(),
                             reply.getUploadDate(),
                             reply.getTextualUploadDate())));
+            authorTime.setOnClickListener(v -> openCommentAuthor(reply));
 
             final TextView content = replyView.findViewById(R.id.reply_content_view);
-            final String rawHtml = reply.getCommentText() != null
-                    ? reply.getCommentText().content() : "";
-            final String plain = HtmlCompat.fromHtml(
-                    rawHtml != null ? rawHtml : "", HtmlCompat.FROM_HTML_MODE_COMPACT)
-                    .toString().trim();
-            content.setText(highlightMention(plain));
+            final String plain = extractPlainText(reply);
+            content.setText(linkifyMentions(plain, parentItem, loadedReplies));
+            content.setMovementMethod(LinkMovementMethod.getInstance());
+            content.setHighlightColor(Color.TRANSPARENT);
 
             final View moreBtn = replyView.findViewById(R.id.reply_more_button);
             moreBtn.setOnClickListener(v ->
@@ -357,16 +484,70 @@ public class CommentInfoItemHolder extends InfoItemHolder {
         inlineRepliesContainer.setVisibility(View.VISIBLE);
     }
 
-    private CharSequence highlightMention(@NonNull final String text) {
-        if (!text.startsWith("@")) {
-            return text;
-        }
-        final int spaceIdx = text.indexOf(' ');
-        final int end = spaceIdx > 1 ? spaceIdx : text.length();
+    private CharSequence linkifyMentions(@NonNull final String text,
+                                         @NonNull final CommentsInfoItem parentItem,
+                                         @NonNull final List<CommentsInfoItem> replies) {
         final SpannableStringBuilder ssb = new SpannableStringBuilder(text);
-        ssb.setSpan(new ForegroundColorSpan(Color.parseColor("#3EA6FF")),
-                0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        final Matcher matcher = MENTION_PATTERN.matcher(text);
+        while (matcher.find()) {
+            final int start = matcher.start();
+            final int end = matcher.end();
+            final String handle = matcher.group(1);
+            if (handle == null || handle.isEmpty()) {
+                continue;
+            }
+            ssb.setSpan(new ClickableSpan() {
+                @Override
+                public void onClick(@NonNull final View widget) {
+                    openMentionChannel(handle, parentItem, replies);
+                }
+
+                @Override
+                public void updateDrawState(@NonNull final TextPaint ds) {
+                    ds.setColor(MENTION_BLUE_COLOR);
+                    ds.setUnderlineText(false);
+                }
+            }, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
         return ssb;
+    }
+
+    private void openMentionChannel(@NonNull final String handle,
+                                    @NonNull final CommentsInfoItem parentItem,
+                                    @NonNull final List<CommentsInfoItem> replies) {
+        final String targetKey = normalizeAuthorKey(handle);
+        CommentsInfoItem matchedItem = null;
+        if (normalizeAuthorKey(parentItem.getUploaderName()).equals(targetKey)) {
+            matchedItem = parentItem;
+        } else {
+            for (final CommentsInfoItem reply : replies) {
+                if (normalizeAuthorKey(reply.getUploaderName()).equals(targetKey)) {
+                    matchedItem = reply;
+                    break;
+                }
+            }
+        }
+
+        final String fallbackUrl = "https://www.youtube.com/@" + handle;
+        final String channelUrl = (matchedItem != null && matchedItem.getUploaderUrl() != null
+                && !matchedItem.getUploaderUrl().isEmpty())
+                ? matchedItem.getUploaderUrl()
+                : fallbackUrl;
+        final String channelName = (matchedItem != null && matchedItem.getUploaderName() != null
+                && !matchedItem.getUploaderName().isEmpty())
+                ? matchedItem.getUploaderName()
+                : "@" + handle;
+        final int serviceId = matchedItem != null
+                ? matchedItem.getServiceId()
+                : parentItem.getServiceId();
+
+        if (itemBuilder.getContext() instanceof FragmentActivity) {
+            NavigationHelper.openChannelFragment(
+                    ((FragmentActivity) itemBuilder.getContext()).getSupportFragmentManager(),
+                    serviceId, channelUrl, channelName);
+        } else {
+            ShareUtils.openUrlInApp(itemBuilder.getContext(), channelUrl);
+        }
     }
 
     private void openCommentAuthor(@NonNull final CommentsInfoItem item) {

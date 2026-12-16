@@ -96,6 +96,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private float inAppMiniCornerRadiusPx = 0f;
     private float currentVideoAspectRatio = 16.0f / 9.0f;
     private android.widget.ImageButton inAppMiniPlayPauseBtn;
+    private android.widget.ImageButton inAppMiniBackgroundAudioBtn;
     private android.widget.ImageButton inAppMiniCloseBtn;
     private android.widget.ProgressBar inAppMiniProgressBar;
     private android.view.View inAppMiniOverlayView;
@@ -598,6 +599,12 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
     public void setInAppMiniMode(final boolean enabled,
                                  @androidx.annotation.Nullable final Runnable onCloseMini) {
+        setInAppMiniMode(enabled, onCloseMini, null);
+    }
+
+    public void setInAppMiniMode(final boolean enabled,
+                                 @androidx.annotation.Nullable final Runnable onCloseMini,
+                                 @androidx.annotation.Nullable final Runnable onBackgroundAudio) {
         if (binding == null) {
             return;
         }
@@ -614,7 +621,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             binding.surfaceForeground.setVisibility(View.GONE);
             binding.surfaceView.setVisibility(View.VISIBLE);
 
-            inAppMiniCornerRadiusPx = DeviceUtils.dpToPx(18, context);
+            inAppMiniCornerRadiusPx = DeviceUtils.dpToPx(10, context);
 
             if (inAppMiniOverlayView == null) {
                 final android.widget.RelativeLayout overlay =
@@ -651,6 +658,28 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                     showInAppMiniControls();
                 });
                 overlay.addView(inAppMiniPlayPauseBtn);
+
+                inAppMiniBackgroundAudioBtn = new android.widget.ImageButton(context);
+                inAppMiniBackgroundAudioBtn.setTag("yt_inapp_mini_audio_btn");
+                final android.widget.RelativeLayout.LayoutParams audioLp =
+                        new android.widget.RelativeLayout.LayoutParams(btnSize, btnSize);
+                audioLp.addRule(android.widget.RelativeLayout.CENTER_HORIZONTAL);
+                audioLp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_TOP);
+                audioLp.setMargins(0, margin, 0, 0);
+                inAppMiniBackgroundAudioBtn.setLayoutParams(audioLp);
+                inAppMiniBackgroundAudioBtn.setPadding(pad, pad, pad, pad);
+                inAppMiniBackgroundAudioBtn.setScaleType(
+                        android.widget.ImageView.ScaleType.FIT_CENTER);
+                inAppMiniBackgroundAudioBtn.setBackground(
+                        pillBg.getConstantState().newDrawable().mutate());
+                inAppMiniBackgroundAudioBtn.setColorFilter(android.graphics.Color.WHITE);
+                inAppMiniBackgroundAudioBtn.setImageResource(R.drawable.ic_headset);
+                inAppMiniBackgroundAudioBtn.setOnClickListener(v -> {
+                    if (onBackgroundAudio != null) {
+                        onBackgroundAudio.run();
+                    }
+                });
+                overlay.addView(inAppMiniBackgroundAudioBtn);
 
                 inAppMiniCloseBtn = new android.widget.ImageButton(context);
                 inAppMiniCloseBtn.setTag("yt_inapp_mini_close_btn");
@@ -701,6 +730,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 inAppMiniOverlayView = null;
             }
             inAppMiniPlayPauseBtn = null;
+            inAppMiniBackgroundAudioBtn = null;
             inAppMiniCloseBtn = null;
             inAppMiniProgressBar = null;
             updateInAppMiniCornerRadius(0f);
@@ -718,6 +748,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             inAppMiniOverlayView = null;
         }
         inAppMiniPlayPauseBtn = null;
+        inAppMiniBackgroundAudioBtn = null;
         inAppMiniCloseBtn = null;
         inAppMiniProgressBar = null;
         isInAppMiniMode = false;
@@ -736,7 +767,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             binding.playbackControlRoot.setVisibility(View.GONE);
             binding.playbackControlsShadow.setVisibility(View.GONE);
         }
-        for (final View btn : new View[]{inAppMiniPlayPauseBtn, inAppMiniCloseBtn}) {
+        for (final View btn : new View[]{
+                inAppMiniPlayPauseBtn, inAppMiniBackgroundAudioBtn, inAppMiniCloseBtn}) {
             if (btn == null) continue;
             btn.animate().cancel();
             btn.setVisibility(View.VISIBLE);
@@ -1421,8 +1453,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.ytFullscreenActionRow.setVisibility(isFullscreen ? View.VISIBLE : View.GONE);
         if (binding.playbackSeekBar.getLayoutParams()
                 instanceof android.view.ViewGroup.MarginLayoutParams seekLp) {
-            seekLp.bottomMargin = isFullscreen ? 0 : -Math.round(4.5f
-                    * context.getResources().getDisplayMetrics().density);
+            seekLp.bottomMargin = 0;
             binding.playbackSeekBar.setLayoutParams(seekLp);
         }
         binding.playerCloseButton.setVisibility(View.GONE);

@@ -66,8 +66,8 @@ public final class ListHelper {
                     18, 34, 35, 59, 78, 22, 37, 38, // video MPEG4
                     43, 44, 45, 46, // video webm
                     171, 172, 139, 140, 141, 249, 250, 251, // audio
-                    160, 133, 134, 135, 212, 136, 298, 137, 299, 266, // video only
-                    278, 242, 243, 244, 245, 246, 247, 248, 271, 272, 302, 303, 308, 313, 315
+                    160, 133, 134, 135, 212, 136, 298, 137, 299, 266, // video only (capped at 4K)
+                    278, 242, 243, 244, 245, 246, 247, 248, 271, 302, 303, 308, 313, 315
             );
 
     private ListHelper() { }
@@ -239,7 +239,7 @@ public final class ListHelper {
                 PreferenceManager.getDefaultSharedPreferences(context);
 
         final boolean showHigherResolutions = preferences.getBoolean(
-                context.getString(R.string.show_higher_resolutions_key), false);
+                context.getString(R.string.show_higher_resolutions_key), true);
         final MediaFormat defaultFormat = getDefaultFormat(context,
                 R.string.default_video_format_key, R.string.default_video_format_value);
 

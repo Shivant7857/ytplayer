@@ -72,41 +72,7 @@ public final class ChaptersSeekBar extends FocusAwareSeekBar {
 
     @Override
     protected void onDraw(@NonNull final Canvas canvas) {
-        if (chapters.isEmpty() || durationSeconds <= 0) {
-            super.onDraw(canvas);
-            return;
-        }
-
-        // Draw the seekbar into an offscreen layer so CLEAR mode can punch transparent gaps
-        final int sc = canvas.saveLayer(null, null);
+        // Draw a continuous solid bar without transparent chapter cutout gaps.
         super.onDraw(canvas);
-
-        final float density = getResources().getDisplayMetrics().density;
-        final float gapHalfWidth = (GAP_WIDTH_DP * density) / 2f;
-        final int paddingLeft = getPaddingLeft();
-        final float trackWidth = getWidth() - paddingLeft - getPaddingRight();
-
-        if (trackWidth > 0) {
-            for (final StreamSegment seg : chapters) {
-                final int startSec = seg.getStartTimeSeconds();
-                // Skip the very first position and anything at or past the end
-                if (startSec <= 0 || startSec >= durationSeconds) {
-                    continue;
-                }
-                final float x = paddingLeft + (startSec / (float) durationSeconds) * trackWidth;
-                canvas.drawRect(x - gapHalfWidth, 0, x + gapHalfWidth, getHeight(), gapPaint);
-            }
-        }
-
-        canvas.restoreToCount(sc);
-
-        // Redraw the thumb on top so it visually overlaps the gaps
-        final Drawable thumb = getThumb();
-        if (thumb != null) {
-            final int thumbSave = canvas.save();
-            canvas.translate(getPaddingLeft() - getThumbOffset(), getPaddingTop());
-            thumb.draw(canvas);
-            canvas.restoreToCount(thumbSave);
-        }
     }
 }

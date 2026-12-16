@@ -2,6 +2,7 @@ package org.schabi.newpipe.util.text;
 
 import android.content.Context;
 import android.text.SpannableStringBuilder;
+import android.text.TextPaint;
 import android.text.style.URLSpan;
 import android.text.util.Linkify;
 import android.util.Log;
@@ -16,6 +17,8 @@ import org.schabi.newpipe.extractor.StreamingService;
 import org.schabi.newpipe.extractor.stream.Description;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
+
+import androidx.fragment.app.FragmentActivity;
 
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
@@ -33,6 +36,9 @@ public final class TextLinkifier {
 
     // Looks for hashtags with characters from any language (\p{L}), numbers, or underscores
     private static final Pattern HASHTAGS_PATTERN = Pattern.compile("(#[\\p{L}0-9_]+)");
+    private static final Pattern MENTIONS_PATTERN =
+            Pattern.compile("(?<!\\w)@([A-Za-z0-9_.-]{2,30})");
+    private static final int MENTION_BLUE_COLOR = 0xFF3EA6FF;
 
     public static final Consumer<TextView> SET_LINK_MOVEMENT_METHOD =
             v -> v.setMovementMethod(LongPressLinkMovementMethod.getInstance());
@@ -258,6 +264,7 @@ public final class TextLinkifier {
                                     relatedInfoService, relatedStreamUrl, disposables);
                         }
                         addClickListenersOnHashtags(context, textBlockLinked, relatedInfoService);
+                        addClickListenersOnMentions(context, textBlockLinked, relatedInfoService);
                     }
 
                     return textBlockLinked;
@@ -309,6 +316,60 @@ public final class TextLinkifier {
                 spannableDescription.setSpan(
                         new HashtagLongPressClickableSpan(context, parsedHashtag, serviceId),
                         hashtagStart, hashtagEnd, 0);
+            }
+        }
+    }
+
+    private static void addClickListenersOnMentions(
+            @NonNull final Context context,
+            @NonNull final SpannableStringBuilder spannableDescription,
+            @NonNull final StreamingService relatedInfoService) {
+        if (relatedInfoService.getServiceId() != 0) {
+            return;
+        }
+        final String text = spannableDescription.toString();
+        final Matcher matcher = MENTIONS_PATTERN.matcher(text);
+        final int serviceId = relatedInfoService.getServiceId();
+
+        while (matcher.find()) {
+            final int start = matcher.start();
+            final int end = matcher.end();
+            final String handle = matcher.group(1);
+            if (handle == null || handle.isEmpty()) {
+                continue;
+            }
+            if (spannableDescription.getSpans(start, end,
+                    LongPressClickableSpan.class).length == 0) {
+                final String channelUrl = "https://www.youtube.com/@" + handle;
+                spannableDescription.setSpan(new LongPressClickableSpan() {
+                    @Override
+                    public void onClick(@NonNull final View view) {
+                        if (context instanceof FragmentActivity) {
+                            NavigationHelper.openChannelFragment(
+                                    ((FragmentActivity) context).getSupportFragmentManager(),
+                                    serviceId, channelUrl, "@" + handle);
+                        } else if (context instanceof android.content.ContextWrapper
+                                && ((android.content.ContextWrapper) context).getBaseContext()
+                                        instanceof final FragmentActivity baseAct) {
+                            NavigationHelper.openChannelFragment(
+                                    baseAct.getSupportFragmentManager(),
+                                    serviceId, channelUrl, "@" + handle);
+                        } else {
+                            ShareUtils.openUrlInApp(context, channelUrl);
+                        }
+                    }
+
+                    @Override
+                    public void onLongClick(@NonNull final View view) {
+                        ShareUtils.copyToClipboard(context, "@" + handle);
+                    }
+
+                    @Override
+                    public void updateDrawState(@NonNull final TextPaint ds) {
+                        ds.setColor(MENTION_BLUE_COLOR);
+                        ds.setUnderlineText(false);
+                    }
+                }, start, end, 0);
             }
         }
     }

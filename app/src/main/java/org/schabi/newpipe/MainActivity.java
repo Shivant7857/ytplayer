@@ -81,6 +81,7 @@ import org.schabi.newpipe.fragments.BackPressable;
 import org.schabi.newpipe.fragments.HomeFeedFragment;
 import org.schabi.newpipe.fragments.MainFragment;
 import org.schabi.newpipe.fragments.ProfileFragment;
+import org.schabi.newpipe.fragments.ShortsFragment;
 import org.schabi.newpipe.fragments.YouTubeSubscriptionsFragment;
 import org.schabi.newpipe.fragments.detail.VideoDetailFragment;
 import org.schabi.newpipe.fragments.list.comments.CommentRepliesFragment;
@@ -507,7 +508,7 @@ public class MainActivity extends AppCompatActivity {
                                 && Math.abs(dx) > Math.abs(dy) * 1.4f
                                 && Math.abs(velocityX) > 250f) {
                             swipeHandledThisGesture = true;
-                            if (dx < 0 && currentBottomNavIndex < 3) {
+                            if (dx < 0 && currentBottomNavIndex < 4) {
                                 switchToBottomTab(currentBottomNavIndex + 1);
                                 return true;
                             } else if (dx > 0 && currentBottomNavIndex > 0) {
@@ -533,6 +534,7 @@ public class MainActivity extends AppCompatActivity {
             final Fragment current = getSupportFragmentManager()
                     .findFragmentById(R.id.fragment_holder);
             final boolean isRootSwipeable = current instanceof HomeFeedFragment
+                    || current instanceof ShortsFragment
                     || current instanceof MainFragment
                     || current instanceof KioskFragment
                     || current instanceof YouTubeSubscriptionsFragment
@@ -550,7 +552,7 @@ public class MainActivity extends AppCompatActivity {
                     final float minDist = 72f * getResources().getDisplayMetrics().density;
                     if (Math.abs(dx) > minDist && Math.abs(dx) > Math.abs(dy) * 1.35f) {
                         swipeHandledThisGesture = true;
-                        if (dx < 0 && currentBottomNavIndex < 3) {
+                        if (dx < 0 && currentBottomNavIndex < 4) {
                             switchToBottomTab(currentBottomNavIndex + 1);
                         } else if (dx > 0 && currentBottomNavIndex > 0) {
                             switchToBottomTab(currentBottomNavIndex - 1);
@@ -592,15 +594,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void switchToBottomTab(final int index) {
-        final int clamped = Math.max(0, Math.min(3, index));
+        final int clamped = Math.max(0, Math.min(4, index));
         final Fragment current = getSupportFragmentManager()
                 .findFragmentById(R.id.fragment_holder);
         if (clamped == currentBottomNavIndex) {
             final boolean alreadyOnTarget = (clamped == 0 && current instanceof HomeFeedFragment)
-                    || (clamped == 1 && current instanceof YouTubeSubscriptionsFragment)
-                    || (clamped == 2
+                    || (clamped == 1 && current instanceof ShortsFragment)
+                    || (clamped == 2 && current instanceof YouTubeSubscriptionsFragment)
+                    || (clamped == 3
                     && current instanceof us.shandian.giga.ui.fragment.MissionsFragment)
-                    || (clamped == 3 && current instanceof ProfileFragment);
+                    || (clamped == 4 && current instanceof ProfileFragment);
             if (alreadyOnTarget) {
                 return;
             }
@@ -622,12 +625,15 @@ public class MainActivity extends AppCompatActivity {
                 target = new HomeFeedFragment();
                 break;
             case 1:
-                target = new YouTubeSubscriptionsFragment();
+                target = new ShortsFragment();
                 break;
             case 2:
-                target = new us.shandian.giga.ui.fragment.MissionsFragment();
+                target = new YouTubeSubscriptionsFragment();
                 break;
             case 3:
+                target = new us.shandian.giga.ui.fragment.MissionsFragment();
+                break;
+            case 4:
             default:
                 target = new ProfileFragment();
                 break;
@@ -1417,6 +1423,7 @@ public class MainActivity extends AppCompatActivity {
         final Fragment fragment = getSupportFragmentManager()
                 .findFragmentById(R.id.fragment_holder);
         final boolean isRootTab = fragment instanceof HomeFeedFragment
+                || fragment instanceof ShortsFragment
                 || fragment instanceof MainFragment
                 || fragment instanceof KioskFragment
                 || fragment instanceof FeedFragment
@@ -1427,11 +1434,12 @@ public class MainActivity extends AppCompatActivity {
                 || fragment instanceof us.shandian.giga.ui.fragment.MissionsFragment
                 || fragment instanceof ProfileFragment;
 
-        final boolean isProfile = fragment instanceof ProfileFragment;
-        toolbarLayoutBinding.getRoot().setVisibility(isProfile ? View.GONE : View.VISIBLE);
+        final boolean isFullBleedTab =
+                fragment instanceof ProfileFragment || fragment instanceof ShortsFragment;
+        toolbarLayoutBinding.getRoot().setVisibility(isFullBleedTab ? View.GONE : View.VISIBLE);
         final ViewGroup.MarginLayoutParams contentLp =
                 (ViewGroup.MarginLayoutParams) mainBinding.ytMainContentContainer.getLayoutParams();
-        if (isProfile) {
+        if (isFullBleedTab) {
             contentLp.topMargin = 0;
         } else {
             final var tv = new android.util.TypedValue();

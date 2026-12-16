@@ -113,7 +113,7 @@ object ConvxLiquidNavBridge {
 
     @JvmStatic
     fun setSelectedIndex(index: Int) {
-        activeIndexState.intValue = index.coerceIn(0, 3)
+        activeIndexState.intValue = index.coerceIn(0, 4)
     }
 
     @JvmStatic
@@ -173,6 +173,7 @@ private fun ConvxLiquidGlassNavBar(
     val tabs = remember {
         listOf(
             NavTabSpec("Home", R.drawable.ic_yt_home),
+            NavTabSpec("Shorts", R.drawable.ic_yt_shorts),
             NavTabSpec("Subscriptions", R.drawable.ic_tv),
             NavTabSpec("Downloads", R.drawable.ic_file_download),
             NavTabSpec("Profile", R.drawable.ic_yt_person)

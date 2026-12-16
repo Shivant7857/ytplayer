@@ -515,9 +515,6 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
                     continue;
                 }
                 final String tab = linkHandler.getContentFilters().get(0);
-                if (ChannelTabs.SHORTS.equals(tab)) {
-                    continue;
-                }
                 if (ChannelTabHelper.showChannelTab(context, preferences, tab)) {
                     final ChannelTabFragment channelTabFragment =
                             ChannelTabFragment.getInstance(serviceId, linkHandler, name);
