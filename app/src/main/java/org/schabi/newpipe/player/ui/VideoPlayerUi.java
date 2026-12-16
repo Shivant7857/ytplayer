@@ -76,7 +76,6 @@ import org.schabi.newpipe.player.gesture.BasePlayerGestureListener;
 import org.schabi.newpipe.player.gesture.DisplayPortion;
 import org.schabi.newpipe.player.helper.PlayerHelper;
 import org.schabi.newpipe.player.mediaitem.MediaItemTag;
-import org.schabi.newpipe.player.playback.SurfaceHolderCallback;
 import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.player.playqueue.PlayQueueItem;
 import org.schabi.newpipe.player.seekbarpreview.SeekbarPreviewThumbnailHelper;
@@ -117,8 +116,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
     protected PlayerBinding binding;
     private final Handler controlsVisibilityHandler = new Handler(Looper.getMainLooper());
-    @Nullable
-    private SurfaceHolderCallback surfaceHolderCallback;
     boolean surfaceIsSetup = false;
 
 
@@ -901,6 +898,9 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
                 .setColorFilter(new PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN));
 
         binding.loadingPanel.setVisibility(View.GONE);
+        if (binding.surfaceForeground.getVisibility() == View.VISIBLE) {
+            animate(binding.surfaceForeground, false, 120);
+        }
 
         animate(binding.currentDisplaySeek, false, 200, AnimationType.SCALE_AND_ALPHA);
 
@@ -1674,31 +1674,24 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     public void setupVideoSurfaceIfNeeded() {
         if (!surfaceIsSetup && player.getExoPlayer() != null
                 && binding.getRoot().getParent() != null) {
-            // make sure there is nothing left over from previous calls
             clearVideoSurface();
 
-            surfaceHolderCallback = new SurfaceHolderCallback(context, player.getExoPlayer());
-            binding.surfaceView.getHolder().addCallback(surfaceHolderCallback);
-
-            // ensure player is using an unreleased surface, which the surfaceView might not be
-            // when starting playback on background or during player switching
-            if (binding.surfaceView.getHolder().getSurface().isValid()) {
-                // initially set the surface manually otherwise
-                // onRenderedFirstFrame() will not be called
-                player.getExoPlayer().setVideoSurfaceHolder(binding.surfaceView.getHolder());
+            player.getExoPlayer().setVideoTextureView(binding.surfaceView);
+            if (binding.surfaceView.isAvailable()) {
+                binding.surfaceForeground.setVisibility(View.GONE);
             }
-
             surfaceIsSetup = true;
         }
     }
 
     private void clearVideoSurface() {
-        if (surfaceHolderCallback != null) {
-            binding.surfaceView.getHolder().removeCallback(surfaceHolderCallback);
-            surfaceHolderCallback.release();
-            surfaceHolderCallback = null;
-        }
-        Optional.ofNullable(player.getExoPlayer()).ifPresent(ExoPlayer::clearVideoSurface);
+        Optional.ofNullable(player.getExoPlayer()).ifPresent(exoPlayer -> {
+            if (binding != null) {
+                exoPlayer.clearVideoTextureView(binding.surfaceView);
+            } else {
+                exoPlayer.clearVideoSurface();
+            }
+        });
         surfaceIsSetup = false;
     }
     //endregion

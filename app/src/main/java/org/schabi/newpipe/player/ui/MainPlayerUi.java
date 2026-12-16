@@ -93,14 +93,11 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private boolean isVerticalVideo = false;
     private boolean fragmentIsVisible = false;
     private boolean isInAppMiniMode = false;
-    private android.view.TextureView inAppMiniTextureView;
-    private android.widget.ImageView inAppMiniSnapshotView;
     private float inAppMiniCornerRadiusPx = 0f;
     private android.widget.ImageButton inAppMiniPlayPauseBtn;
     private android.widget.ImageButton inAppMiniCloseBtn;
     private android.widget.ProgressBar inAppMiniProgressBar;
-    private final Handler inAppMiniHandler = new Handler(Looper.getMainLooper());
-    private final Runnable inAppMiniHideRunnable = this::hideInAppMiniControls;
+    private android.view.View inAppMiniOverlayView;
 
     private ContentObserver settingsContentObserver;
 
@@ -268,7 +265,6 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     @Override
     protected void deinitListeners() {
         super.deinitListeners();
-        inAppMiniHandler.removeCallbacksAndMessages(null);
 
         binding.queueButton.setOnClickListener(null);
         binding.segmentsButton.setOnClickListener(null);
@@ -506,7 +502,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         checkLandscape();
         if (isInAppMiniMode) {
             updateInAppMiniPlayPauseIcon();
-            scheduleInAppMiniHide();
+            showInAppMiniControls();
         }
     }
 
@@ -516,7 +512,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         if (isInAppMiniMode) {
             hideControls(0, 0);
             updateInAppMiniPlayPauseIcon();
-            showInAppMiniControls(false);
+            showInAppMiniControls();
         }
     }
 
@@ -565,134 +561,19 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         }
         final View root = binding.getRoot();
         applyMiniOutline(root, radiusPx);
-        if (inAppMiniTextureView != null) {
-            applyMiniOutline(inAppMiniTextureView, radiusPx);
-        }
-        if (inAppMiniSnapshotView != null) {
-            applyMiniOutline(inAppMiniSnapshotView, radiusPx);
-        }
+        applyMiniOutline(binding.surfaceView, radiusPx);
         applyMiniOutline(binding.surfaceForeground, radiusPx);
         applyMiniOutline(binding.loadingPanel, radiusPx);
         applyMiniOutline(binding.endScreen, radiusPx);
-        if (root instanceof android.view.ViewGroup) {
-            final View overlay = ((android.view.ViewGroup) root)
-                    .findViewWithTag("yt_inapp_mini_overlay");
-            if (overlay != null) {
-                applyMiniOutline(overlay, radiusPx);
-            }
+        if (inAppMiniOverlayView != null) {
+            applyMiniOutline(inAppMiniOverlayView, radiusPx);
         }
     }
 
-    private void ensureInAppMiniTextureView(@NonNull final android.view.ViewGroup rootGroup) {
-        if (inAppMiniTextureView == null) {
-            inAppMiniTextureView = new android.view.TextureView(context);
-            final android.widget.RelativeLayout.LayoutParams texLp =
-                    new android.widget.RelativeLayout.LayoutParams(
-                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                            android.view.ViewGroup.LayoutParams.MATCH_PARENT);
-            texLp.addRule(android.widget.RelativeLayout.CENTER_IN_PARENT);
-            inAppMiniTextureView.setLayoutParams(texLp);
-            final int surfIdx = rootGroup.indexOfChild(binding.surfaceView);
-            rootGroup.addView(inAppMiniTextureView, Math.max(0, surfIdx + 1));
+    public void setInAppMiniOverlayAlpha(final float alpha) {
+        if (inAppMiniOverlayView != null) {
+            inAppMiniOverlayView.setAlpha(Math.max(0f, Math.min(1f, alpha)));
         }
-        applyMiniOutline(inAppMiniTextureView, inAppMiniCornerRadiusPx);
-    }
-
-    private void attachMiniTextureSmoothly(@NonNull final android.view.ViewGroup rootGroup) {
-        ensureInAppMiniTextureView(rootGroup);
-
-        final Runnable performSurfaceSwap = () -> {
-            if (binding == null || inAppMiniTextureView == null) {
-                return;
-            }
-            binding.surfaceView.setVisibility(View.INVISIBLE);
-            if (player.getExoPlayer() != null) {
-                player.getExoPlayer().clearVideoSurface();
-                player.getExoPlayer().setVideoTextureView(inAppMiniTextureView);
-            }
-        };
-
-        // Grab last rendered frame via PixelCopy so switching SurfaceView -> TextureView
-        // never flashes black while the first TextureView frame decodes.
-        final android.view.Surface srcSurface = binding.surfaceView.getHolder().getSurface();
-        final int w = binding.surfaceView.getWidth();
-        final int h = binding.surfaceView.getHeight();
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N
-                && srcSurface != null && srcSurface.isValid() && w > 0 && h > 0) {
-            try {
-                final Bitmap snap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                if (inAppMiniSnapshotView == null) {
-                    inAppMiniSnapshotView = new android.widget.ImageView(context);
-                    inAppMiniSnapshotView.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-                    final android.widget.RelativeLayout.LayoutParams snapLp =
-                            new android.widget.RelativeLayout.LayoutParams(
-                                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                                    android.view.ViewGroup.LayoutParams.MATCH_PARENT);
-                    snapLp.addRule(android.widget.RelativeLayout.CENTER_IN_PARENT);
-                    inAppMiniSnapshotView.setLayoutParams(snapLp);
-                    final int texIdx = rootGroup.indexOfChild(inAppMiniTextureView);
-                    rootGroup.addView(inAppMiniSnapshotView, Math.max(0, texIdx + 1));
-                }
-                applyMiniOutline(inAppMiniSnapshotView, inAppMiniCornerRadiusPx);
-
-                final android.view.TextureView.SurfaceTextureListener clearSnapListener =
-                        new android.view.TextureView.SurfaceTextureListener() {
-                            @Override
-                            public void onSurfaceTextureAvailable(
-                                    @NonNull final android.graphics.SurfaceTexture surface,
-                                    final int width, final int height) { }
-
-                            @Override
-                            public void onSurfaceTextureSizeChanged(
-                                    @NonNull final android.graphics.SurfaceTexture surface,
-                                    final int width, final int height) { }
-
-                            @Override
-                            public boolean onSurfaceTextureDestroyed(
-                                    @NonNull final android.graphics.SurfaceTexture surface) {
-                                return true;
-                            }
-
-                            @Override
-                            public void onSurfaceTextureUpdated(
-                                    @NonNull final android.graphics.SurfaceTexture surface) {
-                                if (inAppMiniSnapshotView != null) {
-                                    inAppMiniSnapshotView.setVisibility(View.GONE);
-                                }
-                                if (inAppMiniTextureView != null) {
-                                    inAppMiniTextureView.setSurfaceTextureListener(null);
-                                }
-                            }
-                        };
-                inAppMiniTextureView.setSurfaceTextureListener(clearSnapListener);
-
-                android.view.PixelCopy.request(srcSurface, snap, copyResult -> {
-                    if (binding == null) {
-                        snap.recycle();
-                        return;
-                    }
-                    if (copyResult == android.view.PixelCopy.SUCCESS
-                            && inAppMiniSnapshotView != null) {
-                        inAppMiniSnapshotView.setImageBitmap(snap);
-                        inAppMiniSnapshotView.setVisibility(View.VISIBLE);
-                    } else {
-                        snap.recycle();
-                    }
-                    performSurfaceSwap.run();
-                }, inAppMiniHandler);
-
-                // Safety fallback: never leave snapshot stuck if video is paused
-                inAppMiniHandler.postDelayed(() -> {
-                    if (inAppMiniSnapshotView != null) {
-                        inAppMiniSnapshotView.setVisibility(View.GONE);
-                    }
-                }, 180L);
-                return;
-            } catch (final Exception ignored) {
-                // Fall through to direct swap
-            }
-        }
-        performSurfaceSwap.run();
     }
 
     public void setInAppMiniMode(final boolean enabled,
@@ -710,11 +591,12 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             closeItemsList();
             hideControls(0, 0);
             binding.ytPlayingThinProgress.setVisibility(View.GONE);
+            binding.surfaceForeground.setVisibility(View.GONE);
+            binding.surfaceView.setVisibility(View.VISIBLE);
 
             inAppMiniCornerRadiusPx = DeviceUtils.dpToPx(18, context);
-            attachMiniTextureSmoothly(rootGroup);
 
-            if (rootGroup.findViewWithTag("yt_inapp_mini_overlay") == null) {
+            if (inAppMiniOverlayView == null) {
                 final android.widget.RelativeLayout overlay =
                         new android.widget.RelativeLayout(context);
                 overlay.setTag("yt_inapp_mini_overlay");
@@ -728,7 +610,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 final android.graphics.drawable.GradientDrawable pillBg =
                         new android.graphics.drawable.GradientDrawable();
                 pillBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                pillBg.setColor(0x66000000);
+                pillBg.setColor(0x88000000);
+                pillBg.setStroke(DeviceUtils.dpToPx(1, context), 0x33FFFFFF);
 
                 inAppMiniPlayPauseBtn = new android.widget.ImageButton(context);
                 inAppMiniPlayPauseBtn.setTag("yt_inapp_mini_play_btn");
@@ -745,7 +628,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 inAppMiniPlayPauseBtn.setOnClickListener(v -> {
                     player.playPause();
                     updateInAppMiniPlayPauseIcon();
-                    showInAppMiniControls(player.isPlaying());
+                    showInAppMiniControls();
                 });
                 overlay.addView(inAppMiniPlayPauseBtn);
 
@@ -784,104 +667,25 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 inAppMiniProgressBar.setProgress(binding.playbackSeekBar.getProgress());
                 overlay.addView(inAppMiniProgressBar);
 
+                inAppMiniOverlayView = overlay;
                 rootGroup.addView(overlay);
             }
             updateInAppMiniCornerRadius(inAppMiniCornerRadiusPx);
             updateInAppMiniPlayPauseIcon();
-            showInAppMiniControls(player.isPlaying());
+            showInAppMiniControls();
         } else {
             isInAppMiniMode = false;
             inAppMiniCornerRadiusPx = 0f;
-            inAppMiniHandler.removeCallbacksAndMessages(null);
-            final View overlay = rootGroup.findViewWithTag("yt_inapp_mini_overlay");
-            if (overlay != null) {
-                rootGroup.removeView(overlay);
+            if (inAppMiniOverlayView != null) {
+                rootGroup.removeView(inAppMiniOverlayView);
+                inAppMiniOverlayView = null;
             }
             inAppMiniPlayPauseBtn = null;
             inAppMiniCloseBtn = null;
             inAppMiniProgressBar = null;
-
-            Bitmap expandSnap = null;
-            if (inAppMiniTextureView != null && inAppMiniTextureView.isAvailable()) {
-                try {
-                    expandSnap = inAppMiniTextureView.getBitmap();
-                } catch (final Exception ignored) { }
-            }
-
-            if (expandSnap != null) {
-                if (inAppMiniSnapshotView == null) {
-                    inAppMiniSnapshotView = new android.widget.ImageView(context);
-                    inAppMiniSnapshotView.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-                    final android.widget.RelativeLayout.LayoutParams snapLp =
-                            new android.widget.RelativeLayout.LayoutParams(
-                                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                                    android.view.ViewGroup.LayoutParams.MATCH_PARENT);
-                    snapLp.addRule(android.widget.RelativeLayout.CENTER_IN_PARENT);
-                    inAppMiniSnapshotView.setLayoutParams(snapLp);
-                    final int surfIdx = rootGroup.indexOfChild(binding.surfaceView);
-                    rootGroup.addView(inAppMiniSnapshotView, Math.max(0, surfIdx + 1));
-                }
-                inAppMiniSnapshotView.setImageBitmap(expandSnap);
-                inAppMiniSnapshotView.setVisibility(View.VISIBLE);
-                inAppMiniHandler.postDelayed(() -> {
-                    if (inAppMiniSnapshotView != null && !isInAppMiniMode) {
-                        inAppMiniSnapshotView.setVisibility(View.GONE);
-                    }
-                }, 1200L);
-            } else if (inAppMiniSnapshotView != null) {
-                rootGroup.removeView(inAppMiniSnapshotView);
-                inAppMiniSnapshotView = null;
-            }
             updateInAppMiniCornerRadius(0f);
-
             binding.surfaceView.setVisibility(View.VISIBLE);
-            if (inAppMiniTextureView != null) {
-                inAppMiniTextureView.setSurfaceTextureListener(null);
-                if (player.getExoPlayer() != null) {
-                    player.getExoPlayer().clearVideoTextureView(inAppMiniTextureView);
-                    if (binding.surfaceView.getHolder().getSurface().isValid()) {
-                        player.getExoPlayer().setVideoSurfaceHolder(
-                                binding.surfaceView.getHolder());
-                    }
-                }
-                rootGroup.removeView(inAppMiniTextureView);
-                inAppMiniTextureView = null;
-            }
             updatePlayingThinProgressVisibility();
-        }
-    }
-
-    @Override
-    public void onRenderedFirstFrame() {
-        super.onRenderedFirstFrame();
-        if (!isInAppMiniMode && inAppMiniSnapshotView != null
-                && inAppMiniSnapshotView.getVisibility() == View.VISIBLE) {
-            inAppMiniSnapshotView.setVisibility(View.GONE);
-        }
-    }
-
-    public void setInAppMiniTextureOnly(final boolean useTexture) {
-        if (binding == null || !(binding.getRoot() instanceof android.view.ViewGroup)) {
-            return;
-        }
-        final android.view.ViewGroup rootGroup = (android.view.ViewGroup) binding.getRoot();
-        if (useTexture) {
-            if (inAppMiniTextureView == null) {
-                inAppMiniTextureView = new android.view.TextureView(context);
-                final android.widget.RelativeLayout.LayoutParams texLp =
-                        new android.widget.RelativeLayout.LayoutParams(
-                                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                                android.view.ViewGroup.LayoutParams.MATCH_PARENT);
-                texLp.addRule(android.widget.RelativeLayout.CENTER_IN_PARENT);
-                inAppMiniTextureView.setLayoutParams(texLp);
-                final int surfIdx = rootGroup.indexOfChild(binding.surfaceView);
-                rootGroup.addView(inAppMiniTextureView, Math.max(0, surfIdx + 1));
-            }
-            binding.surfaceView.setVisibility(View.INVISIBLE);
-            if (player.getExoPlayer() != null) {
-                player.getExoPlayer().clearVideoSurface();
-                player.getExoPlayer().setVideoTextureView(inAppMiniTextureView);
-            }
         }
     }
 
@@ -889,11 +693,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         if (binding == null || !(binding.getRoot() instanceof android.view.ViewGroup)) {
             return;
         }
-        inAppMiniHandler.removeCallbacksAndMessages(null);
-        final View overlay = ((android.view.ViewGroup) binding.getRoot())
-                .findViewWithTag("yt_inapp_mini_overlay");
-        if (overlay != null) {
-            ((android.view.ViewGroup) binding.getRoot()).removeView(overlay);
+        if (inAppMiniOverlayView != null) {
+            ((android.view.ViewGroup) binding.getRoot()).removeView(inAppMiniOverlayView);
+            inAppMiniOverlayView = null;
         }
         inAppMiniPlayPauseBtn = null;
         inAppMiniCloseBtn = null;
@@ -908,42 +710,14 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         }
     }
 
-    private void scheduleInAppMiniHide() {
-        inAppMiniHandler.removeCallbacks(inAppMiniHideRunnable);
-        if (player.isPlaying()) {
-            inAppMiniHandler.postDelayed(inAppMiniHideRunnable, 2500L);
-        }
-    }
-
-    private void showInAppMiniControls(final boolean autoHide) {
+    private void showInAppMiniControls() {
         for (final View btn : new View[]{inAppMiniPlayPauseBtn, inAppMiniCloseBtn}) {
             if (btn == null) continue;
             btn.animate().cancel();
             btn.setVisibility(View.VISIBLE);
-            btn.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180L).start();
-        }
-        if (autoHide) {
-            scheduleInAppMiniHide();
-        } else {
-            inAppMiniHandler.removeCallbacks(inAppMiniHideRunnable);
-        }
-    }
-
-    private void hideInAppMiniControls() {
-        for (final View btn : new View[]{inAppMiniPlayPauseBtn, inAppMiniCloseBtn}) {
-            if (btn == null) continue;
-            btn.animate().cancel();
-            btn.animate()
-                    .alpha(0f)
-                    .scaleX(0.85f)
-                    .scaleY(0.85f)
-                    .setDuration(180L)
-                    .withEndAction(() -> {
-                        if (btn.getAlpha() == 0f) {
-                            btn.setVisibility(View.INVISIBLE);
-                        }
-                    })
-                    .start();
+            btn.setAlpha(1f);
+            btn.setScaleX(1f);
+            btn.setScaleY(1f);
         }
     }
 

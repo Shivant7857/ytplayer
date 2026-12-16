@@ -3230,22 +3230,38 @@ public final class VideoDetailFragment
         }
 
         if (isPlayerAvailable()) {
-            player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
-                    ui.setInAppMiniMode(true, this::dismissInAppMiniPlayer));
+            player.UIs().get(MainPlayerUi.class).ifPresent(ui -> {
+                ui.setInAppMiniMode(true, this::dismissInAppMiniPlayer);
+                ui.setInAppMiniOverlayAlpha(0f);
+            });
         }
 
         binding.detailMainContent.animate().cancel();
         final float startX = binding.detailThumbnailRootLayout.getTranslationX();
         final float startY = binding.detailThumbnailRootLayout.getTranslationY();
+        final android.view.animation.Interpolator easeOut =
+                new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f);
         miniMorphAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        miniMorphAnimator.setDuration(300L);
-        miniMorphAnimator.setInterpolator(
-                new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f));
+        miniMorphAnimator.setDuration(420L);
+        miniMorphAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
         miniMorphAnimator.addUpdateListener(anim -> {
             if (binding == null) {
                 return;
             }
-            final float f = (float) anim.getAnimatedValue();
+            final float t = (float) anim.getAnimatedValue();
+
+            // 1) Slowly fade out Title & everything below the player (t: 0.0 -> 0.65)
+            final float contentRaw = Math.max(0f, Math.min(1f, t / 0.65f));
+            final float contentEase = 1f - (1f - contentRaw) * (1f - contentRaw);
+            binding.detailMainContent.setAlpha(Math.max(0f, 1f - contentEase));
+            binding.detailMainContent.setTranslationY(detailSlidePx * contentEase);
+
+            final float bgRaw = Math.max(0f, Math.min(1f, (t - 0.10f) / 0.70f));
+            rootBgDrawable.setAlpha(Math.max(0, Math.round(255f * (1f - bgRaw))));
+
+            // 2) Smoothly shrink & glide live continuous video into bottom-right Mini Player
+            final float morphRaw = Math.max(0f, Math.min(1f, (t - 0.05f) / 0.95f));
+            final float f = easeOut.getInterpolation(morphRaw);
             final float sx = 1f + (targetScaleX - 1f) * f;
             final float sy = 1f + (targetScaleY - 1f) * f;
             binding.detailThumbnailRootLayout.setScaleX(sx);
@@ -3258,13 +3274,12 @@ public final class VideoDetailFragment
             binding.playerPlaceholder.invalidateOutline();
             binding.detailThumbnailImageView.invalidateOutline();
             if (isPlayerAvailable()) {
-                player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
-                        ui.updateInAppMiniCornerRadius(currentMiniCornerRadiusPx));
+                final float ctrlAlpha = Math.max(0f, Math.min(1f, (t - 0.60f) / 0.40f));
+                player.UIs().get(MainPlayerUi.class).ifPresent(ui -> {
+                    ui.updateInAppMiniCornerRadius(currentMiniCornerRadiusPx);
+                    ui.setInAppMiniOverlayAlpha(ctrlAlpha);
+                });
             }
-
-            binding.detailMainContent.setAlpha(Math.max(0f, 1f - f));
-            binding.detailMainContent.setTranslationY(detailSlidePx * f);
-            rootBgDrawable.setAlpha(Math.max(0, Math.round(255f * (1f - f))));
         });
         miniMorphAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
@@ -3298,8 +3313,11 @@ public final class VideoDetailFragment
                 binding.playerPlaceholder.invalidateOutline();
                 binding.detailThumbnailImageView.invalidateOutline();
                 if (isPlayerAvailable()) {
-                    player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
-                            ui.updateInAppMiniCornerRadius(targetRadius));
+                    player.UIs().get(MainPlayerUi.class).ifPresent(ui -> {
+                        ui.getBinding().surfaceView.setHeights(miniH, miniH);
+                        ui.updateInAppMiniCornerRadius(targetRadius);
+                        ui.setInAppMiniOverlayAlpha(1f);
+                    });
                 }
             }
         });
@@ -3324,15 +3342,12 @@ public final class VideoDetailFragment
                     .setAllowTouchPassThrough(false);
         }
 
-        if (isPlayerAvailable()) {
-            player.UIs().get(MainPlayerUi.class).ifPresent(MainPlayerUi::hideInAppMiniOverlayOnly);
-        }
-
         final DisplayMetrics metrics = getResources().getDisplayMetrics();
         final int targetW = binding.getRoot().getWidth() > 0
                 ? binding.getRoot().getWidth() : metrics.widthPixels;
         final int targetH = (int) (metrics.heightPixels > metrics.widthPixels
                 ? targetW / (16.0f / 9.0f) : metrics.heightPixels / 2.0f);
+        final int maxH = (int) (metrics.heightPixels * MAX_PLAYER_HEIGHT);
         final int startW = Math.max(1, Math.round(
                 binding.detailThumbnailRootLayout.getWidth()
                         * binding.detailThumbnailRootLayout.getScaleX()));
@@ -3369,20 +3384,30 @@ public final class VideoDetailFragment
         initPlp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
         initPlp.height = targetH;
         binding.playerPlaceholder.setLayoutParams(initPlp);
+        if (isPlayerAvailable()) {
+            player.UIs().get(VideoPlayerUi.class).ifPresent(ui ->
+                    ui.getBinding().surfaceView.setHeights(targetH,
+                            ui.isFullscreen() ? targetH : maxH));
+        }
         binding.detailThumbnailRootLayout.setScaleX(startScaleX);
         binding.detailThumbnailRootLayout.setScaleY(startScaleY);
         binding.detailThumbnailRootLayout.setTranslationX(startX);
         binding.detailThumbnailRootLayout.setTranslationY(startY);
 
+        final android.view.animation.Interpolator easeOut =
+                new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f);
         miniMorphAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        miniMorphAnimator.setDuration(300L);
-        miniMorphAnimator.setInterpolator(
-                new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f));
+        miniMorphAnimator.setDuration(400L);
+        miniMorphAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
         miniMorphAnimator.addUpdateListener(anim -> {
             if (binding == null) {
                 return;
             }
-            final float f = (float) anim.getAnimatedValue();
+            final float t = (float) anim.getAnimatedValue();
+
+            // Expand video smoothly across t: 0.0 -> 0.90
+            final float morphRaw = Math.max(0f, Math.min(1f, t / 0.90f));
+            final float f = easeOut.getInterpolation(morphRaw);
             final float sx = startScaleX + (1f - startScaleX) * f;
             final float sy = startScaleY + (1f - startScaleY) * f;
             binding.detailThumbnailRootLayout.setScaleX(sx);
@@ -3395,13 +3420,21 @@ public final class VideoDetailFragment
             binding.playerPlaceholder.invalidateOutline();
             binding.detailThumbnailImageView.invalidateOutline();
             if (isPlayerAvailable()) {
-                player.UIs().get(MainPlayerUi.class).ifPresent(ui ->
-                        ui.updateInAppMiniCornerRadius(currentMiniCornerRadiusPx));
+                final float ctrlAlpha = Math.max(0f, 1f - (t / 0.25f));
+                player.UIs().get(MainPlayerUi.class).ifPresent(ui -> {
+                    ui.updateInAppMiniCornerRadius(currentMiniCornerRadiusPx);
+                    ui.setInAppMiniOverlayAlpha(ctrlAlpha);
+                });
             }
 
-            binding.detailMainContent.setAlpha(f);
-            binding.detailMainContent.setTranslationY(detailSlidePx * (1f - f));
-            rootBgDrawable.setAlpha(Math.min(255, Math.round(255f * f)));
+            // Fade in background + smoothly slide/fade Title & below components up (t: 0.30 -> 1.0)
+            final float bgRaw = Math.max(0f, Math.min(1f, (t - 0.08f) / 0.68f));
+            rootBgDrawable.setAlpha(Math.min(255, Math.round(255f * bgRaw)));
+
+            final float contentRaw = Math.max(0f, Math.min(1f, (t - 0.30f) / 0.70f));
+            final float contentEase = easeOut.getInterpolation(contentRaw);
+            binding.detailMainContent.setAlpha(contentEase);
+            binding.detailMainContent.setTranslationY(detailSlidePx * (1f - contentEase));
         });
         miniMorphAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override

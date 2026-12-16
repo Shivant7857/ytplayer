@@ -2,14 +2,19 @@ package org.schabi.newpipe.views;
 
 import android.content.Context;
 import android.util.AttributeSet;
-import android.view.SurfaceView;
+import android.view.TextureView;
 
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout;
 
 import static com.google.android.exoplayer2.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT;
 import static com.google.android.exoplayer2.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM;
 
-public class ExpandableSurfaceView extends SurfaceView {
+/**
+ * Hardware-composited {@link TextureView} backing all in-app and mini video playback
+ * so Player ↔ Mini Player transitions scale and clip smoothly without surface swaps
+ * or black keyframe stalls.
+ */
+public class ExpandableSurfaceView extends TextureView {
     private int resizeMode = RESIZE_MODE_FIT;
     private int baseHeight = 0;
     private int maxHeight = 0;
@@ -34,6 +39,12 @@ public class ExpandableSurfaceView extends SurfaceView {
         int height = maxHeight != 0
                 && resizeMode != RESIZE_MODE_FIT
                 && verticalVideo ? maxHeight : baseHeight;
+        final int measuredSpecH = MeasureSpec.getSize(heightMeasureSpec);
+        if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY
+                && measuredSpecH > 0
+                && (height == 0 || measuredSpecH < height)) {
+            height = measuredSpecH;
+        }
 
         if (width == 0 || height == 0) {
             return;
@@ -68,6 +79,7 @@ public class ExpandableSurfaceView extends SurfaceView {
     @Override
     protected void onLayout(final boolean changed,
                             final int left, final int top, final int right, final int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
         setScaleX(scaleX);
         setScaleY(scaleY);
     }

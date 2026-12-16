@@ -78,7 +78,6 @@ public final class PopupPlayerUi extends VideoPlayerUi {
     private android.widget.ImageButton ytMiniPlayPauseBtn;
     private android.widget.ImageButton ytMiniCloseBtn;
     private android.widget.ProgressBar ytMiniProgressBar;
-    private android.view.TextureView ytMiniTextureView;
     private View.OnLayoutChangeListener ytMiniCornerLayoutListener;
     private float ytMiniRadiusPx;
     private final Handler ytMiniControlsHandler = new Handler(Looper.getMainLooper());
@@ -151,33 +150,15 @@ public final class PopupPlayerUi extends VideoPlayerUi {
 
     @Override
     public void setupVideoSurfaceIfNeeded() {
-        if (player.getExoPlayer() == null || binding.getRoot().getParent() == null) {
+        super.setupVideoSurfaceIfNeeded();
+        if (binding == null) {
             return;
         }
-        final View root = binding.getRoot();
-        if (!(root instanceof android.view.ViewGroup)) {
-            super.setupVideoSurfaceIfNeeded();
-            return;
-        }
-        final android.view.ViewGroup rootGroup = (android.view.ViewGroup) root;
         if (ytMiniRadiusPx <= 0f) {
             ytMiniRadiusPx = DeviceUtils.dpToPx(18, context);
         }
-        if (ytMiniTextureView == null) {
-            ytMiniTextureView = new android.view.TextureView(context);
-            final android.widget.RelativeLayout.LayoutParams texLp =
-                    new android.widget.RelativeLayout.LayoutParams(
-                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                            android.view.ViewGroup.LayoutParams.MATCH_PARENT);
-            texLp.addRule(android.widget.RelativeLayout.CENTER_IN_PARENT);
-            ytMiniTextureView.setLayoutParams(texLp);
-            final int surfIdx = rootGroup.indexOfChild(binding.surfaceView);
-            rootGroup.addView(ytMiniTextureView, Math.max(0, surfIdx + 1));
-        }
-        binding.surfaceView.setVisibility(View.GONE);
-        applyPopupRoundedOutline(ytMiniTextureView, ytMiniRadiusPx);
-        player.getExoPlayer().clearVideoSurface();
-        player.getExoPlayer().setVideoTextureView(ytMiniTextureView);
+        binding.surfaceView.setVisibility(View.VISIBLE);
+        applyPopupRoundedOutline(binding.surfaceView, ytMiniRadiusPx);
     }
 
     private void applyPopupRoundedOutline(@NonNull final View target, final float radiusPx) {
@@ -198,9 +179,6 @@ public final class PopupPlayerUi extends VideoPlayerUi {
             return;
         }
         binding.getRoot().invalidateOutline();
-        if (ytMiniTextureView != null) {
-            ytMiniTextureView.invalidateOutline();
-        }
         binding.surfaceView.invalidateOutline();
         binding.surfaceForeground.invalidateOutline();
         binding.loadingPanel.invalidateOutline();
@@ -236,9 +214,7 @@ public final class PopupPlayerUi extends VideoPlayerUi {
             ytMiniCornerLayoutListener = (v, l, t, r, b, ol, ot, or, ob) ->
                     applySurfaceCornerRadius(ytMiniRadiusPx);
             root.addOnLayoutChangeListener(ytMiniCornerLayoutListener);
-            if (ytMiniTextureView != null) {
-                ytMiniTextureView.addOnLayoutChangeListener(ytMiniCornerLayoutListener);
-            }
+            binding.surfaceView.addOnLayoutChangeListener(ytMiniCornerLayoutListener);
         }
 
         if (!(root instanceof android.view.ViewGroup)) {
@@ -339,9 +315,6 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         ytMiniControlsHandler.removeCallbacks(ytMiniHideRunnable);
         animateMiniButton(ytMiniPlayPauseBtn, true);
         animateMiniButton(ytMiniCloseBtn, true);
-        if (autoHide) {
-            ytMiniControlsHandler.postDelayed(ytMiniHideRunnable, YT_MINI_CONTROLS_HIDE_DELAY_MS);
-        }
     }
 
     private void hideYtMiniOverlayControls() {
@@ -394,19 +367,8 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         final View root = binding.getRoot();
         if (ytMiniCornerLayoutListener != null) {
             root.removeOnLayoutChangeListener(ytMiniCornerLayoutListener);
-            if (ytMiniTextureView != null) {
-                ytMiniTextureView.removeOnLayoutChangeListener(ytMiniCornerLayoutListener);
-            }
+            binding.surfaceView.removeOnLayoutChangeListener(ytMiniCornerLayoutListener);
             ytMiniCornerLayoutListener = null;
-        }
-        if (ytMiniTextureView != null) {
-            if (player.getExoPlayer() != null) {
-                player.getExoPlayer().clearVideoTextureView(ytMiniTextureView);
-            }
-            if (root instanceof android.view.ViewGroup) {
-                ((android.view.ViewGroup) root).removeView(ytMiniTextureView);
-            }
-            ytMiniTextureView = null;
         }
         binding.surfaceView.setVisibility(View.VISIBLE);
         applySurfaceCornerRadius(0f);
