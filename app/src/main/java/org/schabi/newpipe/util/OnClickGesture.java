@@ -9,6 +9,10 @@ public interface OnClickGesture<T> {
         // Optional gesture
     }
 
+    default void moreClicked(final T selectedItem) {
+        held(selectedItem);
+    }
+
     default void drag(final T selectedItem, final RecyclerView.ViewHolder viewHolder) {
         // Optional gesture
     }

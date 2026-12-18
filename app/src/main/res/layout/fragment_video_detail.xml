@@ -11,6 +11,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical">
 
         <!-- FIXED / PINNED THUMBNAIL & PLAYER AT TOP -->
@@ -20,8 +22,12 @@
             android:layout_height="wrap_content"
             android:background="@android:color/black"
             android:clickable="true"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:focusable="true"
-            android:foreground="?attr/selectableItemBackground">
+            android:foreground="?attr/selectableItemBackground"
+            android:outlineProvider="none"
+            android:translationZ="4dp">
 
                     <ImageView
                         android:id="@+id/detail_thumbnail_image_view"
@@ -130,7 +136,9 @@
             <FrameLayout
                 android:id="@+id/player_placeholder"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="match_parent"
+                android:clipChildren="false"
+                android:clipToPadding="false" />
 
         </FrameLayout>
 

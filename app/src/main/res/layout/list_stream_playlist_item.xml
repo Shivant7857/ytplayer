@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/itemRoot"
     android:layout_width="match_parent"
@@ -21,6 +22,24 @@
         android:src="@drawable/placeholder_thumbnail_video"
         tools:ignore="RtlHardcoded" />
 
+    <ImageButton
+        android:id="@+id/itemBgMusicBtn"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_alignStart="@id/itemThumbnailView"
+        android:layout_alignLeft="@id/itemThumbnailView"
+        android:layout_alignBottom="@id/itemThumbnailView"
+        android:layout_marginStart="4dp"
+        android:layout_marginLeft="4dp"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/bg_player_circle_scrim"
+        android:contentDescription="@string/start_here_on_background"
+        android:padding="4dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_headset"
+        app:tint="@color/white"
+        tools:ignore="RtlHardcoded" />
+
     <org.schabi.newpipe.views.NewPipeTextView
         android:id="@+id/itemDurationView"
         android:layout_width="wrap_content"
@@ -40,11 +59,26 @@
         tools:ignore="RtlHardcoded"
         tools:text="1:09:10" />
 
+    <ImageButton
+        android:id="@+id/yt_more_vert_icon"
+        android:layout_width="32dp"
+        android:layout_height="55dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentRight="true"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/more_options"
+        android:padding="4dp"
+        android:scaleType="center"
+        android:src="@drawable/ic_yt_more_vert"
+        app:tint="?attr/yt_text_secondary"
+        tools:ignore="RtlHardcoded" />
+
     <ImageView
         android:id="@+id/itemHandle"
         android:layout_width="wrap_content"
         android:layout_height="55dp"
-        android:layout_alignParentRight="true"
+        android:layout_toStartOf="@id/yt_more_vert_icon"
+        android:layout_toLeftOf="@id/yt_more_vert_icon"
         android:layout_gravity="center_vertical"
         android:contentDescription="@string/detail_drag_description"
         android:paddingLeft="@dimen/video_item_search_image_right_margin"

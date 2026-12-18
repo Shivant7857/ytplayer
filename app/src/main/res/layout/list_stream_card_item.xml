@@ -58,6 +58,21 @@
         app:layout_constraintEnd_toEndOf="@id/itemThumbnailView"
         app:layout_constraintStart_toStartOf="@id/itemThumbnailView" />
 
+    <ImageButton
+        android:id="@+id/itemBgMusicBtn"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_player_circle_scrim"
+        android:contentDescription="@string/start_here_on_background"
+        android:padding="6dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_headset"
+        app:layout_constraintBottom_toBottomOf="@id/itemThumbnailView"
+        app:layout_constraintStart_toStartOf="@id/itemThumbnailView"
+        app:tint="@color/white" />
+
     <org.schabi.newpipe.views.NewPipeTextView
         android:id="@+id/itemDurationView"
         android:layout_width="wrap_content"

@@ -28,6 +28,17 @@ public final class SinglePlayQueue extends PlayQueue {
         super(index, playQueueItemsOf(items));
     }
 
+    @NonNull
+    public static SinglePlayQueue fromStreamInfos(@NonNull final List<StreamInfo> infos) {
+        return new SinglePlayQueue(0,
+                infos.stream().map(PlayQueueItem::new).collect(Collectors.toList()), true);
+    }
+
+    private SinglePlayQueue(final int index, final List<PlayQueueItem> queueItems,
+                            final boolean unused) {
+        super(index, queueItems);
+    }
+
     private static List<PlayQueueItem> playQueueItemsOf(@NonNull final List<StreamInfoItem> items) {
         return items.stream().map(PlayQueueItem::new).collect(Collectors.toList());
     }

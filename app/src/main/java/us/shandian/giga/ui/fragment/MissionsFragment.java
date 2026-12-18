@@ -64,6 +64,14 @@ public class MissionsFragment extends Fragment {
     private LinearLayoutManager mLinearManager;
     private Context mContext;
 
+    private View mBreadcrumbBar;
+    private android.widget.TextView mBreadcrumbText;
+    private android.widget.TextView mTabAll;
+    private android.widget.TextView mTabVideo;
+    private android.widget.TextView mTabAudio;
+    private android.widget.TextView mTabMusic;
+    private org.schabi.newpipe.util.MultiSelectActionBar mMultiSelectBar;
+
     private DownloadManagerBinder mBinder;
     private boolean mForceUpdate;
 
@@ -84,6 +92,10 @@ public class MissionsFragment extends Fragment {
 
             mAdapter.setRecover(MissionsFragment.this::recoverMission);
             mAdapter.setExportCustom(MissionsFragment.this::launchCustomExportPicker);
+            mAdapter.setFolderChangeListener((tab, breadcrumb) ->
+                    updateFolderTabsUi(tab, breadcrumb));
+            mAdapter.setMultiSelectListener((active, visible, selected) ->
+                    bindDownloadsMultiSelectBar(active, visible, selected));
 
             setAdapterButtons();
 
@@ -121,8 +133,9 @@ public class MissionsFragment extends Fragment {
             @Override
             public int getSpanSize(int position) {
                 switch (mAdapter.getItemViewType(position)) {
-                    case DownloadManager.SPECIAL_PENDING:
-                    case DownloadManager.SPECIAL_FINISHED:
+                    case org.schabi.newpipe.util.DownloadFolderProjection.VIEW_TYPE_PENDING_HEADER:
+                    case org.schabi.newpipe.util.DownloadFolderProjection.VIEW_TYPE_FINISHED_HEADER:
+                    case org.schabi.newpipe.util.DownloadFolderProjection.VIEW_TYPE_FOLDER:
                         return SPAN_SIZE;
                     default:
                         return 1;
@@ -131,11 +144,202 @@ public class MissionsFragment extends Fragment {
         });
         mLinearManager = new LinearLayoutManager(getActivity());
 
+        final View barView = v.findViewById(R.id.multi_select_bar_root);
+        if (barView != null) {
+            mMultiSelectBar = new org.schabi.newpipe.util.MultiSelectActionBar(barView);
+        }
+        mList.addItemDecoration(new org.schabi.newpipe.util.MultiSelectHighlightDecoration(vh ->
+                mAdapter != null && mAdapter.isViewHolderSelected(vh)));
+
+        setupFolderTabs(v);
         setupRecommendedDownloads(v);
 
         setHasOptionsMenu(true);
 
         return v;
+    }
+
+    private void setupFolderTabs(@NonNull final View root) {
+        mTabAll = root.findViewById(R.id.tab_dl_all);
+        mTabVideo = root.findViewById(R.id.tab_dl_video);
+        mTabAudio = root.findViewById(R.id.tab_dl_audio);
+        mTabMusic = root.findViewById(R.id.tab_dl_music);
+        mBreadcrumbBar = root.findViewById(R.id.downloads_folder_breadcrumb);
+        mBreadcrumbText = root.findViewById(R.id.downloads_breadcrumb_text);
+
+        if (mTabAll != null) {
+            mTabAll.setOnClickListener(v -> selectFilterTab(
+                    org.schabi.newpipe.util.DownloadFolderProjection.FilterTab.ALL));
+        }
+        if (mTabVideo != null) {
+            mTabVideo.setOnClickListener(v -> selectFilterTab(
+                    org.schabi.newpipe.util.DownloadFolderProjection.FilterTab.VIDEO));
+        }
+        if (mTabAudio != null) {
+            mTabAudio.setOnClickListener(v -> selectFilterTab(
+                    org.schabi.newpipe.util.DownloadFolderProjection.FilterTab.AUDIO));
+        }
+        if (mTabMusic != null) {
+            mTabMusic.setOnClickListener(v -> selectFilterTab(
+                    org.schabi.newpipe.util.DownloadFolderProjection.FilterTab.MUSIC));
+        }
+        if (mBreadcrumbBar != null) {
+            mBreadcrumbBar.setOnClickListener(v -> {
+                if (mAdapter != null) mAdapter.navigateFolderUp();
+            });
+        }
+        updateFolderTabsUi(
+                org.schabi.newpipe.util.DownloadFolderProjection.FilterTab.ALL, null);
+    }
+
+    private void selectFilterTab(
+            @NonNull final org.schabi.newpipe.util.DownloadFolderProjection.FilterTab tab) {
+        if (mAdapter != null) {
+            mAdapter.setFilterTab(tab);
+        } else {
+            updateFolderTabsUi(tab, null);
+        }
+    }
+
+    private void updateFolderTabsUi(
+            @NonNull final org.schabi.newpipe.util.DownloadFolderProjection.FilterTab activeTab,
+            final String breadcrumb) {
+        styleChip(mTabAll, activeTab == org.schabi.newpipe.util.DownloadFolderProjection.FilterTab.ALL);
+        styleChip(mTabVideo, activeTab == org.schabi.newpipe.util.DownloadFolderProjection.FilterTab.VIDEO);
+        styleChip(mTabAudio, activeTab == org.schabi.newpipe.util.DownloadFolderProjection.FilterTab.AUDIO);
+        styleChip(mTabMusic, activeTab == org.schabi.newpipe.util.DownloadFolderProjection.FilterTab.MUSIC);
+
+        if (mBreadcrumbBar != null && mBreadcrumbText != null) {
+            if (breadcrumb != null && !breadcrumb.isEmpty()) {
+                mBreadcrumbBar.setVisibility(View.VISIBLE);
+                mBreadcrumbText.setText("Downloads / " + breadcrumb);
+            } else {
+                mBreadcrumbBar.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    private void styleChip(final android.widget.TextView chip, final boolean selected) {
+        if (chip == null || mContext == null) return;
+        chip.setBackgroundResource(selected
+                ? R.drawable.yt_chip_active_bg
+                : R.drawable.yt_chip_inactive_bg);
+        final int colorAttr = selected ? R.attr.yt_chip_active_text : R.attr.yt_text_primary;
+        chip.setTextColor(org.schabi.newpipe.util.ThemeHelper.resolveColorFromAttr(mContext, colorAttr));
+    }
+
+    private void bindDownloadsMultiSelectBar(
+            final boolean active,
+            @NonNull final java.util.List<us.shandian.giga.get.Mission> visible,
+            @NonNull final java.util.List<us.shandian.giga.get.Mission> selected) {
+        if (mList != null) mList.invalidateItemDecorations();
+        if (mMultiSelectBar == null) return;
+
+        final java.util.List<us.shandian.giga.get.Mission> finishedSelected =
+                new java.util.ArrayList<>();
+        for (final us.shandian.giga.get.Mission m : selected) {
+            if (m instanceof us.shandian.giga.get.FinishedMission) {
+                finishedSelected.add(m);
+            }
+        }
+
+        final java.util.List<org.schabi.newpipe.util.MultiSelectActionBar.DrawerAction> actions =
+                new java.util.ArrayList<>();
+
+        if (!finishedSelected.isEmpty()) {
+            actions.add(new org.schabi.newpipe.util.MultiSelectActionBar.DrawerAction(
+                    "Play All", R.drawable.ic_play_arrow, false, () -> {
+                org.schabi.newpipe.util.OfflineMediaPlaybackHelper.playMissionsSequential(
+                        mContext, finishedSelected, false);
+                if (mAdapter != null) mAdapter.clearMultiSelect();
+                return kotlin.Unit.INSTANCE;
+            }));
+            actions.add(new org.schabi.newpipe.util.MultiSelectActionBar.DrawerAction(
+                    "Save Gallery", R.drawable.ic_file_download, false, () -> {
+                final us.shandian.giga.service.DownloadManager dm =
+                        mAdapter != null ? mAdapter.getDownloadManager() : null;
+                for (final us.shandian.giga.get.Mission m : finishedSelected) {
+                    org.schabi.newpipe.util.DownloadMetadataStore.moveToGallery(
+                            mContext, m, dm, null, null, null);
+                }
+                Toast.makeText(mContext,
+                        "Moving " + finishedSelected.size() + " files to Gallery/Downloads",
+                        Toast.LENGTH_SHORT).show();
+                if (mAdapter != null) {
+                    mAdapter.clearMultiSelect();
+                    mAdapter.refreshProjectionNow();
+                }
+                return kotlin.Unit.INSTANCE;
+            }));
+            actions.add(new org.schabi.newpipe.util.MultiSelectActionBar.DrawerAction(
+                    "Share", R.drawable.ic_share, false, () -> {
+                if (mAdapter != null) {
+                    mAdapter.shareMissions(finishedSelected);
+                    mAdapter.clearMultiSelect();
+                }
+                return kotlin.Unit.INSTANCE;
+            }));
+            actions.add(new org.schabi.newpipe.util.MultiSelectActionBar.DrawerAction(
+                    "Move Folder", R.drawable.ic_playlist_add, false, () -> {
+                showBulkMoveFolderDialog(finishedSelected);
+                return kotlin.Unit.INSTANCE;
+            }));
+        }
+
+        actions.add(new org.schabi.newpipe.util.MultiSelectActionBar.DrawerAction(
+                "Delete Files", R.drawable.ic_delete, true, () -> {
+            new AlertDialog.Builder(mContext)
+                    .setTitle("Delete " + selected.size() + " downloaded files?")
+                    .setMessage("This removes both entries and files permanently.")
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.delete, (d, w) -> {
+                        if (mAdapter != null) mAdapter.deleteMissionsBulk(selected);
+                    })
+                    .show();
+            return kotlin.Unit.INSTANCE;
+        }));
+
+        mMultiSelectBar.bind(
+                active && !selected.isEmpty(),
+                selected.size(),
+                !visible.isEmpty() && selected.size() >= visible.size(),
+                () -> {
+                    if (mAdapter != null) mAdapter.clearMultiSelect();
+                    return kotlin.Unit.INSTANCE;
+                },
+                () -> {
+                    if (mAdapter != null) mAdapter.toggleSelectAllVisible();
+                    return kotlin.Unit.INSTANCE;
+                },
+                actions
+        );
+    }
+
+    private void showBulkMoveFolderDialog(
+            @NonNull final java.util.List<us.shandian.giga.get.Mission> targets) {
+        final android.widget.EditText input = new android.widget.EditText(mContext);
+        input.setHint("Series / Folder name (e.g. Classroom of the Elite)");
+        final int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        final android.widget.FrameLayout box = new android.widget.FrameLayout(mContext);
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input);
+
+        new AlertDialog.Builder(mContext)
+                .setTitle("Move " + targets.size() + " items to folder")
+                .setView(box)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.ok, (d, w) -> {
+                    final String folder = input.getText().toString().trim();
+                    for (final us.shandian.giga.get.Mission m : targets) {
+                        org.schabi.newpipe.util.DownloadMetadataStore.setCustomFolder(
+                                mContext, m, folder);
+                    }
+                    if (mAdapter != null) {
+                        mAdapter.clearMultiSelect();
+                        mAdapter.refreshProjectionNow();
+                    }
+                })
+                .show();
     }
 
     private void setupRecommendedDownloads(final View root) {
@@ -175,6 +379,9 @@ public class MissionsFragment extends Fragment {
                 final android.widget.TextView title = row.findViewById(R.id.yt_row_title);
                 final android.widget.TextView meta = row.findViewById(R.id.yt_row_meta);
                 final android.widget.ImageButton moreBtn = row.findViewById(R.id.yt_row_more);
+                final View bgMusicBtn = row.findViewById(R.id.yt_row_bg_music);
+                org.schabi.newpipe.info_list.dialog.YouTubeStreamMenuHelper
+                        .bindBgMusicButton(bgMusicBtn, item);
 
                 title.setText(item.getName());
                 meta.setText(item.getUploaderName());
@@ -425,8 +632,13 @@ public class MissionsFragment extends Fragment {
         }
         final Uri destUri = result.getData().getData();
         if (destUri != null && exportTargetMission != null) {
-            org.schabi.newpipe.util.DownloadMetadataStore.copyMissionToUri(
-                    mContext, exportTargetMission, destUri);
+            final us.shandian.giga.service.DownloadManager dm =
+                    mBinder != null ? mBinder.getDownloadManager() : null;
+            org.schabi.newpipe.util.DownloadMetadataStore.moveToGallery(
+                    mContext, exportTargetMission, dm, null, destUri, () -> {
+                        if (mAdapter != null) mAdapter.notifyDataSetChanged();
+                        return kotlin.Unit.INSTANCE;
+                    });
         }
     }
 

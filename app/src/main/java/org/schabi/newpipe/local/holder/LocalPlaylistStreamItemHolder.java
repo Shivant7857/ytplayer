@@ -30,6 +30,8 @@ public class LocalPlaylistStreamItemHolder extends LocalItemHolder {
     public final TextView itemDurationView;
     private final View itemHandleView;
     private final AnimatedProgressBar itemProgressView;
+    private final View itemBgMusicBtn;
+    private final View itemMoreVertView;
 
     LocalPlaylistStreamItemHolder(final LocalItemBuilder infoItemBuilder, final int layoutId,
                                   final ViewGroup parent) {
@@ -41,6 +43,8 @@ public class LocalPlaylistStreamItemHolder extends LocalItemHolder {
         itemDurationView = itemView.findViewById(R.id.itemDurationView);
         itemHandleView = itemView.findViewById(R.id.itemHandle);
         itemProgressView = itemView.findViewById(R.id.itemProgressView);
+        itemBgMusicBtn = itemView.findViewById(R.id.itemBgMusicBtn);
+        itemMoreVertView = itemView.findViewById(R.id.yt_more_vert_icon);
     }
 
     public LocalPlaylistStreamItemHolder(final LocalItemBuilder infoItemBuilder,
@@ -85,6 +89,8 @@ public class LocalPlaylistStreamItemHolder extends LocalItemHolder {
         // Default thumbnail is shown on error, while loading and if the url is empty
         CoilHelper.INSTANCE.loadThumbnail(itemThumbnailView,
                 item.getStreamEntity().getThumbnailUrl());
+        org.schabi.newpipe.info_list.dialog.YouTubeStreamMenuHelper
+                .bindBgMusicButton(itemBgMusicBtn, item.toStreamInfoItem());
 
         itemView.setOnClickListener(view -> {
             if (itemBuilder.getOnItemSelectedListener() != null) {
@@ -99,6 +105,14 @@ public class LocalPlaylistStreamItemHolder extends LocalItemHolder {
             }
             return true;
         });
+
+        if (itemMoreVertView != null) {
+            itemMoreVertView.setOnClickListener(v -> {
+                if (itemBuilder.getOnItemSelectedListener() != null) {
+                    itemBuilder.getOnItemSelectedListener().moreClicked(item);
+                }
+            });
+        }
 
         itemHandleView.setOnTouchListener(getOnTouchListener(item));
     }

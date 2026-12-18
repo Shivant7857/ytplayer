@@ -373,6 +373,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.topControls.setFocusable(true);
 
         binding.metadataView.setVisibility(isFullscreen ? View.VISIBLE : View.GONE);
+        applySeekbarBorderPlacement();
 
         // Reset workaround changes from popup player
         binding.audioTrackTextView.setMaxWidth(Integer.MAX_VALUE);
@@ -386,6 +387,22 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 resources.getDimensionPixelSize(R.dimen.player_main_controls_padding),
                 resources.getDimensionPixelSize(R.dimen.player_main_buttons_padding)
         );
+        applySeekbarBorderPlacement();
+    }
+
+    private void applySeekbarBorderPlacement() {
+        if (binding == null || isInAppMiniMode) {
+            return;
+        }
+        final int horizontalPad = isFullscreen
+                ? context.getResources().getDimensionPixelSize(R.dimen.player_main_controls_padding)
+                : 0;
+        binding.bottomControls.setPaddingRelative(horizontalPad, 0, horizontalPad, 0);
+        if (binding.playbackSeekBar.getLayoutParams()
+                instanceof android.view.ViewGroup.MarginLayoutParams seekLp) {
+            seekLp.bottomMargin = isFullscreen ? 0 : -DeviceUtils.dpToPx(6, context);
+            binding.playbackSeekBar.setLayoutParams(seekLp);
+        }
     }
     //endregion
 
@@ -551,6 +568,15 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             return;
         }
         super.showControls(duration);
+    }
+
+    @Override
+    protected void updatePlayingThinProgressVisibility() {
+        if (isInAppMiniMode && binding != null) {
+            binding.ytPlayingThinProgress.setVisibility(View.GONE);
+            return;
+        }
+        super.updatePlayingThinProgressVisibility();
     }
 
     public boolean isInAppMiniMode() {
@@ -1451,11 +1477,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         binding.metadataView.setVisibility(isFullscreen ? View.VISIBLE : View.GONE);
         binding.ytFullscreenActionRow.setVisibility(isFullscreen ? View.VISIBLE : View.GONE);
-        if (binding.playbackSeekBar.getLayoutParams()
-                instanceof android.view.ViewGroup.MarginLayoutParams seekLp) {
-            seekLp.bottomMargin = 0;
-            binding.playbackSeekBar.setLayoutParams(seekLp);
-        }
+        applySeekbarBorderPlacement();
         binding.playerCloseButton.setVisibility(View.GONE);
         setupScreenRotationButton();
 

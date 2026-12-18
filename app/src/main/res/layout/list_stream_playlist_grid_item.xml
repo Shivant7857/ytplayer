@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/itemRoot"
     android:layout_width="match_parent"
@@ -20,6 +21,24 @@
         android:src="@drawable/placeholder_thumbnail_video"
         tools:ignore="RtlHardcoded" />
 
+    <ImageButton
+        android:id="@+id/itemBgMusicBtn"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_alignStart="@id/itemThumbnailView"
+        android:layout_alignLeft="@id/itemThumbnailView"
+        android:layout_alignBottom="@id/itemThumbnailView"
+        android:layout_marginStart="6dp"
+        android:layout_marginLeft="6dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_player_circle_scrim"
+        android:contentDescription="@string/start_here_on_background"
+        android:padding="4dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_headset"
+        app:tint="@color/white"
+        tools:ignore="RtlHardcoded" />
+
     <org.schabi.newpipe.views.NewPipeTextView
         android:id="@+id/itemDurationView"
         android:layout_width="wrap_content"
@@ -38,6 +57,20 @@
         android:textSize="@dimen/video_item_search_duration_text_size"
         tools:ignore="RtlHardcoded"
         tools:text="1:09:10" />
+
+    <ImageButton
+        android:id="@+id/yt_more_vert_icon"
+        android:layout_width="24dp"
+        android:layout_height="28dp"
+        android:layout_above="@id/itemHandle"
+        android:layout_alignParentRight="true"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/more_options"
+        android:padding="2dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_yt_more_vert"
+        app:tint="?attr/yt_text_secondary"
+        tools:ignore="RtlHardcoded" />
 
     <ImageView
         android:id="@+id/itemHandle"

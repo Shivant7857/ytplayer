@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/yt_bg"
+    android:foreground="?attr/selectableItemBackground"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="8dp">
+
+    <!-- Subtle stacked folder lip behind preview thumbnail -->
+    <View
+        android:id="@+id/folder_stack_lip"
+        android:layout_width="136dp"
+        android:layout_height="6dp"
+        android:background="@drawable/bg_yt_playlist_stack_back"
+        app:layout_constraintEnd_toEndOf="@id/folder_thumb_container"
+        app:layout_constraintStart_toStartOf="@id/folder_thumb_container"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/folder_thumb_container"
+        android:layout_width="152dp"
+        android:layout_height="84dp"
+        android:layout_marginTop="4dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/folder_thumb"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@drawable/placeholder_thumbnail_video"
+            app:shapeAppearance="@style/Rounded8dpImageView"
+            tools:ignore="ContentDescription" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/yt_duration_pill_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="4dp"
+                android:src="@drawable/ic_playlist_play"
+                app:tint="@color/white"
+                tools:ignore="ContentDescription" />
+
+            <TextView
+                android:id="@+id/folder_count_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="8 videos" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <org.schabi.newpipe.views.NewPipeTextView
+        android:id="@+id/folder_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="6dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="?attr/yt_text_primary"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@id/folder_chevron"
+        app:layout_constraintStart_toEndOf="@id/folder_thumb_container"
+        app:layout_constraintTop_toTopOf="@id/folder_thumb_container"
+        tools:text="Classroom of the Elite" />
+
+    <org.schabi.newpipe.views.NewPipeTextView
+        android:id="@+id/folder_subtitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="6dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="?attr/yt_text_secondary"
+        android:textSize="12sp"
+        app:layout_constraintEnd_toStartOf="@id/folder_chevron"
+        app:layout_constraintStart_toEndOf="@id/folder_thumb_container"
+        app:layout_constraintTop_toBottomOf="@id/folder_title"
+        tools:text="Season 3 • Season 4 • 12 episodes" />
+
+    <ImageView
+        android:id="@+id/folder_chevron"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:src="@drawable/ic_yt_chevron_right"
+        app:layout_constraintBottom_toBottomOf="@id/folder_thumb_container"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/folder_thumb_container"
+        app:tint="?attr/yt_text_secondary"
+        tools:ignore="ContentDescription" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

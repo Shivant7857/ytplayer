@@ -56,7 +56,9 @@ import org.schabi.newpipe.util.image.CoilHelper;
 import org.schabi.newpipe.util.text.TextEllipsizer;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -89,6 +91,10 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
 
     private long streamCount;
     private long playlistOverallDurationSeconds;
+
+    private org.schabi.newpipe.util.MultiSelectActionBar multiSelectBar;
+    private final Set<String> selectedUrls = new LinkedHashSet<>();
+    private boolean multiSelectMode = false;
 
     public static PlaylistFragment getInstance(final int serviceId, final String url,
                                                final String name) {
@@ -141,6 +147,105 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
         // Is mini variant still relevant?
         // Only the remote playlist screen uses it now
         infoListAdapter.setUseMiniVariant(true);
+
+        final View barView = rootView.findViewById(R.id.multi_select_bar_root);
+        if (barView != null) {
+            multiSelectBar = new org.schabi.newpipe.util.MultiSelectActionBar(barView);
+        }
+        itemsList.addItemDecoration(new org.schabi.newpipe.util.MultiSelectHighlightDecoration(vh -> {
+            if (!multiSelectMode || !(vh instanceof org.schabi.newpipe.info_list.holder.StreamMiniInfoItemHolder)) {
+                return false;
+            }
+            final int idx = vh.getBindingAdapterPosition() - 1;
+            final List<InfoItem> list = infoListAdapter.getItemsList();
+            if (idx < 0 || idx >= list.size()) return false;
+            final InfoItem item = list.get(idx);
+            return item instanceof StreamInfoItem sii && selectedUrls.contains(sii.getUrl());
+        }));
+    }
+
+    @Override
+    protected void initListeners() {
+        super.initListeners();
+        infoListAdapter.setOnStreamSelectedListener(new org.schabi.newpipe.util.OnClickGesture<>() {
+            @Override
+            public void selected(final StreamInfoItem selectedItem) {
+                if (multiSelectMode) {
+                    toggleMultiSelectItem(selectedItem);
+                    return;
+                }
+                onItemSelected(selectedItem);
+                NavigationHelper.openVideoDetailFragment(requireContext(), getFM(),
+                        selectedItem.getServiceId(), selectedItem.getUrl(), selectedItem.getName(),
+                        null, false);
+            }
+
+            @Override
+            public void held(final StreamInfoItem selectedItem) {
+                multiSelectMode = true;
+                toggleMultiSelectItem(selectedItem);
+            }
+
+            @Override
+            public void moreClicked(final StreamInfoItem selectedItem) {
+                showInfoItemDialog(selectedItem);
+            }
+        });
+    }
+
+    private void toggleMultiSelectItem(@NonNull final StreamInfoItem item) {
+        final String url = item.getUrl();
+        if (selectedUrls.contains(url)) {
+            selectedUrls.remove(url);
+        } else {
+            selectedUrls.add(url);
+        }
+        if (selectedUrls.isEmpty()) {
+            multiSelectMode = false;
+        }
+        updateMultiSelectBar();
+    }
+
+    private void clearMultiSelect() {
+        multiSelectMode = false;
+        selectedUrls.clear();
+        updateMultiSelectBar();
+    }
+
+    private void updateMultiSelectBar() {
+        final List<StreamInfoItem> allStreams = infoListAdapter.getItemsList().stream()
+                .filter(StreamInfoItem.class::isInstance)
+                .map(StreamInfoItem.class::cast)
+                .collect(Collectors.toList());
+        final List<StreamInfoItem> selectedStreams = allStreams.stream()
+                .filter(s -> selectedUrls.contains(s.getUrl()))
+                .collect(Collectors.toList());
+        itemsList.invalidateItemDecorations();
+        PlaylistMultiSelectHelper.bindPlaylistBar(
+                this,
+                multiSelectBar,
+                getFM(),
+                name,
+                allStreams,
+                selectedStreams,
+                () -> {
+                    clearMultiSelect();
+                    return kotlin.Unit.INSTANCE;
+                },
+                () -> {
+                    if (selectedUrls.size() >= allStreams.size()) {
+                        clearMultiSelect();
+                    } else {
+                        for (final StreamInfoItem s : allStreams) {
+                            selectedUrls.add(s.getUrl());
+                        }
+                        multiSelectMode = !selectedUrls.isEmpty();
+                        updateMultiSelectBar();
+                    }
+                    return kotlin.Unit.INSTANCE;
+                },
+                null
+        );
     }
 
     private PlayQueue getPlayQueueStartingAt(final StreamInfoItem infoItem) {
@@ -150,6 +255,7 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
     @Override
     protected void showInfoItemDialog(final StreamInfoItem item) {
         final Context context = getContext();
+        org.schabi.newpipe.util.DownloadMetadataStore.setPendingPlaylistContext(name);
         try {
             final InfoItemDialog.Builder dialogBuilder =
                     new InfoItemDialog.Builder(getActivity(), context, this, item);
@@ -184,6 +290,9 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
     public void onDestroyView() {
         headerBinding = null;
         playlistControlBinding = null;
+        multiSelectBar = null;
+        selectedUrls.clear();
+        multiSelectMode = false;
 
         super.onDestroyView();
         if (isBookmarkButtonReady != null) {

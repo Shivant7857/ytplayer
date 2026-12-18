@@ -19,6 +19,7 @@ import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.extractor.stream.VideoStream
 import org.schabi.newpipe.fragments.detail.MusicPlayerSheetFragment
+import org.schabi.newpipe.player.playqueue.PlayQueue
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue
 import us.shandian.giga.get.Mission
 
@@ -43,11 +44,63 @@ object OfflineMediaPlaybackHelper {
 
     @JvmStatic
     fun playMissionInApp(context: Context, mission: Mission?) {
+        val built = buildOfflineStream(context, mission) ?: run {
+            Toast.makeText(context, R.string.missing_file, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val (info, isAudio) = built
+        launchOfflineQueue(context, SinglePlayQueue(info), isAudio)
+    }
+
+    @JvmStatic
+    @JvmOverloads
+    fun playMissionsSequential(
+        context: Context,
+        missions: List<Mission>,
+        forceAudioBackground: Boolean = false
+    ) {
+        val pairs = missions.mapNotNull { buildOfflineStream(context, it) }
+        if (pairs.isEmpty()) {
+            Toast.makeText(context, R.string.missing_file, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val infos = pairs.map { it.first }
+        val playAsAudio = forceAudioBackground || pairs.all { it.second }
+        val queue = SinglePlayQueue.fromStreamInfos(infos)
+        launchOfflineQueue(context, queue, playAsAudio)
+    }
+
+    private fun launchOfflineQueue(context: Context, queue: PlayQueue, isAudio: Boolean) {
+        val activity = findAppCompatActivity(context)
+        if (isAudio) {
+            NavigationHelper.playOnBackgroundPlayer(context, queue, true)
+            if (activity is MainActivity) {
+                val playerFrag = activity.supportFragmentManager
+                    .findFragmentById(R.id.fragment_player_holder)
+                if (playerFrag is org.schabi.newpipe.fragments.detail.VideoDetailFragment
+                    && playerFrag.isInAppMiniPlayerMode
+                ) {
+                    playerFrag.dismissInAppMiniPlayer()
+                }
+                activity.setArmedBackgroundPill(true)
+            }
+            if (activity != null) {
+                MusicPlayerSheetFragment().show(activity.supportFragmentManager, "MusicPlayerSheet")
+            }
+        } else {
+            if (activity != null) {
+                NavigationHelper.playOnMainPlayer(activity, queue)
+            } else {
+                NavigationHelper.playOnMainPlayer(context, queue, false)
+            }
+        }
+    }
+
+    private fun buildOfflineStream(context: Context, mission: Mission?): Pair<StreamInfo, Boolean>? {
         if (mission == null || mission.storage == null || mission.storage.isInvalid ||
             !mission.storage.existsAsFile()
         ) {
-            Toast.makeText(context, R.string.missing_file, Toast.LENGTH_SHORT).show()
-            return
+            return null
         }
 
         val fileName = mission.storage.name ?: "offline_media"
@@ -137,8 +190,6 @@ object OfflineMediaPlaybackHelper {
             info.audioStreams = emptyList()
         }
 
-        // Seed InfoCache + offline registry + metadata alias so ExoPlayer, VideoDetail,
-        // CommentsFragment, and MusicPlayerSheetFragment work offline without network calls.
         offlineStreams[offlineUrl] = info
         InfoCache.getInstance().putInfo(serviceId, offlineUrl, info, InfoCache.Type.STREAM)
         if (savedComments != null) {
@@ -146,31 +197,7 @@ object OfflineMediaPlaybackHelper {
             InfoCache.getInstance().putInfo(serviceId, offlineUrl, savedComments, InfoCache.Type.COMMENTS)
         }
         DownloadMetadataStore.aliasUrlMetadata(context, fileName, mission.source, offlineUrl)
-
-        val queue = SinglePlayQueue(info)
-        val activity = findAppCompatActivity(context)
-        if (isAudio) {
-            NavigationHelper.playOnBackgroundPlayer(context, queue, true)
-            if (activity is MainActivity) {
-                val playerFrag = activity.supportFragmentManager
-                    .findFragmentById(R.id.fragment_player_holder)
-                if (playerFrag is org.schabi.newpipe.fragments.detail.VideoDetailFragment
-                    && playerFrag.isInAppMiniPlayerMode
-                ) {
-                    playerFrag.dismissInAppMiniPlayer()
-                }
-                activity.setArmedBackgroundPill(true)
-            }
-            if (activity != null) {
-                MusicPlayerSheetFragment().show(activity.supportFragmentManager, "MusicPlayerSheet")
-            }
-        } else {
-            if (activity != null) {
-                NavigationHelper.playOnMainPlayer(activity, queue)
-            } else {
-                NavigationHelper.playOnMainPlayer(context, queue, false)
-            }
-        }
+        return info to isAudio
     }
 
     private tailrec fun findAppCompatActivity(context: Context?): AppCompatActivity? = when (context) {

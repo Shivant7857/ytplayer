@@ -148,6 +148,42 @@ public final class NewPipeSettings {
         return target;
     }
 
+    @NonNull
+    public static File getOrganizedVideoDownloadDir(@NonNull final Context context,
+                                                    @Nullable final String seriesName,
+                                                    @Nullable final String seasonName) {
+        final File rootVideo = getAppRootDownloadDir(context, "Video");
+        final String cleanSeries = sanitizeFolderSegment(seriesName);
+        if (cleanSeries.isEmpty()) {
+            return rootVideo;
+        }
+        File target = new File(rootVideo, cleanSeries);
+        final String cleanSeason = sanitizeFolderSegment(seasonName);
+        if (!cleanSeason.isEmpty()) {
+            target = new File(target, cleanSeason);
+        }
+        if (!target.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            target.mkdirs();
+        }
+        return target;
+    }
+
+    @NonNull
+    public static File getAppRootMusicLinkDir(@NonNull final Context context) {
+        return getAppRootDownloadDir(context, "Music");
+    }
+
+    @NonNull
+    public static String sanitizeFolderSegment(@Nullable final String raw) {
+        if (raw == null) {
+            return "";
+        }
+        return raw.replaceAll("[\\\\/:*?\"<>|]", " ")
+                .replaceAll("\\s+", " ")
+                .trim();
+    }
+
     public static boolean isAppOwnedDirectPath(@NonNull final Context context,
                                                @Nullable final String uriString) {
         if (uriString == null || !uriString.startsWith("file:")) {

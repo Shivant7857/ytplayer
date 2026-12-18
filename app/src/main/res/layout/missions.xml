@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/yt_bg">
+
+<androidx.core.widget.NestedScrollView
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/yt_bg"
@@ -12,6 +17,108 @@
         android:background="?attr/yt_bg"
         android:orientation="vertical"
         android:paddingBottom="24dp">
+
+        <!-- Folder filter chips: All | Video | Audio | Music -->
+        <HorizontalScrollView
+            android:id="@+id/downloads_folder_tabs_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="12dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="6dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tab_dl_all"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/yt_chip_active_bg"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="All"
+                    android:textColor="?attr/yt_chip_active_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tab_dl_video"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/yt_chip_inactive_bg"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="Video"
+                    android:textColor="?attr/yt_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tab_dl_audio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/yt_chip_inactive_bg"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="Audio"
+                    android:textColor="?attr/yt_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tab_dl_music"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:background="@drawable/yt_chip_inactive_bg"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="Music"
+                    android:textColor="?attr/yt_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Breadcrumb back bar when inside a Series / Season folder -->
+        <LinearLayout
+            android:id="@+id/downloads_folder_breadcrumb"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="8dp"
+                android:src="@drawable/ic_arrow_back"
+                tools:ignore="ContentDescription" />
+
+            <TextView
+                android:id="@+id/downloads_breadcrumb_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="?attr/yt_text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="Downloads / Classroom of the Elite" />
+        </LinearLayout>
 
         <include
             android:id="@+id/list_empty_view"
@@ -53,3 +160,13 @@
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
+
+    <include
+        layout="@layout/view_multi_select_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginHorizontal="10dp"
+        android:layout_marginBottom="102dp" />
+
+</FrameLayout>

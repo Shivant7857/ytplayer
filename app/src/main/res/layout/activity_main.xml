@@ -66,7 +66,42 @@
             android:clipToPadding="false"
             android:elevation="24dp">
 
-            <!-- ROUNDED PILL MUSIC BAR (visible when Background Audio is active) -->
+            <!-- Top 16:9 Drop-Zone Target Preview when dragging Music Pill upward -->
+            <LinearLayout
+                android:id="@+id/yt_music_drop_target"
+                android:layout_width="match_parent"
+                android:layout_height="196dp"
+                android:layout_alignParentTop="true"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="48dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_drop_video_target"
+                android:clickable="false"
+                android:elevation="20dp"
+                android:focusable="false"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_smart_display"
+                    app:tint="@color/white" />
+
+                <TextView
+                    android:id="@+id/yt_music_drop_target_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Drag up to open Video Player"
+                    android:textColor="@color/white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Legacy Pill Container (kept GONE; unified #01 Liquid Fold renders inside yt_nav_compose) -->
             <LinearLayout
                 android:id="@+id/yt_music_pill_bar"
                 android:layout_width="match_parent"
@@ -163,7 +198,7 @@
                 <androidx.compose.ui.platform.ComposeView
                     android:id="@+id/yt_nav_compose"
                     android:layout_width="match_parent"
-                    android:layout_height="84dp" />
+                    android:layout_height="wrap_content" />
             </FrameLayout>
 
         </RelativeLayout>

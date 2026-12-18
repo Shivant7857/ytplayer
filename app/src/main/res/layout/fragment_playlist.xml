@@ -74,4 +74,12 @@
         android:layout_alignParentTop="true"
         android:background="?attr/toolbar_shadow" />
 
+    <include
+        layout="@layout/view_multi_select_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_marginHorizontal="10dp"
+        android:layout_marginBottom="102dp" />
+
 </RelativeLayout>

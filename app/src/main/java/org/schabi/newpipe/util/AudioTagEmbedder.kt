@@ -4,72 +4,77 @@ import android.content.Context
 import android.util.Log
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import java.net.URI
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.charset.StandardCharsets
 import us.shandian.giga.get.DownloadMission
+import us.shandian.giga.get.Mission
 
 /**
  * Embeds downloaded metadata (title, artist, album, JPEG cover art, and lyrics)
- * directly into local audio files (.mp3 ID3v2.3 and .m4a/.mp4 ISO-BMFF ilst atoms)
- * so both in-app music playback and external gallery/music apps receive rich tags.
+ * directly into local audio (.mp3 ID3v2.3, .m4a) and video (.mp4 ISO-BMFF ilst atoms) files
+ * so both in-app playback and external gallery/music apps receive hardcoded tags.
  */
 object AudioTagEmbedder {
 
     private const val TAG = "AudioTagEmbedder"
+    private const val MAX_MOOV_IN_MEMORY_BYTES = 32L * 1024L * 1024L
 
     @JvmStatic
     fun embedIfAudioAsync(context: Context, mission: DownloadMission?) {
+        if (mission == null) return
+        val appCtx = context.applicationContext
+        Thread { ensureTagsEmbeddedSync(appCtx, mission) }.start()
+    }
+
+    @JvmStatic
+    fun ensureTagsEmbeddedSync(context: Context, mission: Mission?) {
         if (mission == null || mission.storage == null || mission.storage.isInvalid) return
         val fileName = mission.storage.name ?: return
         val lower = fileName.lowercase()
-        val isAudioKind = mission.kind == 'a' ||
-            lower.endsWith(".mp3") || lower.endsWith(".m4a") ||
+        val isSupported = lower.endsWith(".mp3") || lower.endsWith(".m4a") ||
             lower.endsWith(".aac") || lower.endsWith(".mp4")
-        if (!isAudioKind || !mission.storage.isDirect) return
+        if (!isSupported || !mission.storage.isDirect) return
 
         val appCtx = context.applicationContext
-        Thread {
-            try {
-                // Give async thumbnail/lyrics fetch a brief window to finish if still running
-                DownloadMetadataStore.awaitPendingExtras(fileName, mission.source, 3500L)
-                val meta = DownloadMetadataStore.getMetadata(appCtx, fileName, mission.source)
-                    ?: return@Thread
-                val file = File(URI.create(mission.storage.uri.toString()))
-                if (!file.exists() || !file.canWrite()) return@Thread
+        try {
+            DownloadMetadataStore.awaitPendingExtras(fileName, mission.source, 3500L)
+            val meta = DownloadMetadataStore.getMetadata(appCtx, fileName, mission.source)
+                ?: return
+            val file = File(URI.create(mission.storage.uri.toString()))
+            if (!file.exists() || !file.canWrite() || file.length() <= 0L) return
 
-                val coverBytes = meta.localThumbPath
-                    .takeIf { it.isNotBlank() }
-                    ?.let { File(it) }
-                    ?.takeIf { it.exists() && it.length() in 1..4_000_000 }
-                    ?.readBytes()
+            val coverBytes = meta.localThumbPath
+                .takeIf { it.isNotBlank() }
+                ?.let { File(it) }
+                ?.takeIf { it.exists() && it.length() in 1..4_000_000 }
+                ?.readBytes()
 
-                when {
-                    lower.endsWith(".mp3") -> writeId3v23(
-                        file = file,
-                        title = meta.title,
-                        artist = meta.uploaderName,
-                        album = "YTPlayer",
-                        lyrics = meta.lyrics,
-                        coverJpeg = coverBytes
-                    )
-                    lower.endsWith(".m4a") || (mission.kind == 'a' && lower.endsWith(".mp4")) -> {
-                        writeMp4Tags(
-                            file = file,
-                            title = meta.title,
-                            artist = meta.uploaderName,
-                            album = "YTPlayer",
-                            lyrics = meta.lyrics,
-                            coverJpeg = coverBytes
-                        )
-                    }
-                }
-            } catch (e: Exception) {
-                Log.w(TAG, "Audio metadata embedding skipped for $fileName: ${e.message}")
+            when {
+                lower.endsWith(".mp3") -> writeId3v23(
+                    file = file,
+                    title = meta.title,
+                    artist = meta.uploaderName,
+                    album = "YTPlayer",
+                    lyrics = meta.lyrics,
+                    coverJpeg = coverBytes
+                )
+                lower.endsWith(".m4a") || lower.endsWith(".mp4") -> writeMp4Tags(
+                    file = file,
+                    title = meta.title,
+                    artist = meta.uploaderName,
+                    album = "YTPlayer",
+                    lyrics = meta.lyrics,
+                    coverJpeg = coverBytes
+                )
             }
-        }.start()
+        } catch (e: Exception) {
+            Log.w(TAG, "Media metadata embedding skipped for $fileName: ${e.message}")
+        }
     }
 
     internal fun writeId3v23(
@@ -190,9 +195,51 @@ object AudioTagEmbedder {
         lyrics: String,
         coverJpeg: ByteArray?
     ) {
-        val data = file.readBytes()
-        val moov = findBox(data, 0, data.size, "moov") ?: return
-        val mdat = findBox(data, 0, data.size, "mdat")
+        val fileLen = file.length()
+        if (fileLen <= 16L) return
+
+        var moovOffset = -1L
+        var moovSize = -1L
+        var moovHeaderSize = 8
+        var mdatOffset = -1L
+
+        RandomAccessFile(file, "r").use { raf ->
+            var pos = 0L
+            val hdr = ByteArray(16)
+            while (pos + 8L <= fileLen) {
+                raf.seek(pos)
+                raf.readFully(hdr, 0, 8)
+                val size32 = ByteBuffer.wrap(hdr, 0, 4).order(ByteOrder.BIG_ENDIAN).int.toLong() and 0xFFFFFFFFL
+                val name = String(hdr, 4, 4, StandardCharsets.ISO_8859_1)
+                var headerSz = 8
+                val boxSize = when {
+                    size32 == 1L -> {
+                        if (pos + 16L > fileLen) break
+                        raf.readFully(hdr, 8, 8)
+                        headerSz = 16
+                        ByteBuffer.wrap(hdr, 8, 8).order(ByteOrder.BIG_ENDIAN).long
+                    }
+                    size32 == 0L -> fileLen - pos
+                    else -> size32
+                }
+                if (boxSize < headerSz || pos + boxSize > fileLen) break
+                if (name == "moov") {
+                    moovOffset = pos
+                    moovSize = boxSize
+                    moovHeaderSize = headerSz
+                } else if (name == "mdat" && mdatOffset < 0L) {
+                    mdatOffset = pos
+                }
+                pos += boxSize
+            }
+        }
+
+        if (moovOffset < 0L || moovSize !in 16L..MAX_MOOV_IN_MEMORY_BYTES) return
+        val moovData = ByteArray(moovSize.toInt())
+        RandomAccessFile(file, "r").use { raf ->
+            raf.seek(moovOffset)
+            raf.readFully(moovData)
+        }
 
         val ilstChildren = ByteArrayOutputStream()
         if (title.isNotBlank()) ilstChildren.write(buildItunesTextAtom("\u00A9nam", title))
@@ -202,59 +249,94 @@ object AudioTagEmbedder {
         if (coverJpeg != null && coverJpeg.isNotEmpty()) {
             ilstChildren.write(buildItunesCoverAtom(coverJpeg))
         }
+        if (ilstChildren.size() == 0) return
+
         val ilstBytes = wrapBox("ilst", ilstChildren.toByteArray())
         val hdlrPayload = ByteBuffer.allocate(25).order(ByteOrder.BIG_ENDIAN).apply {
-            putInt(0) // version+flags
-            putInt(0) // pre_defined
+            putInt(0)
+            putInt(0)
             put("mdir".toByteArray(StandardCharsets.US_ASCII))
             put("appl".toByteArray(StandardCharsets.US_ASCII))
             putInt(0)
             putInt(0)
-            put(0) // empty null-terminated handler name
+            put(0)
         }.array()
         val hdlrBox = wrapBox("hdlr", hdlrPayload)
         val metaPayload = ByteArrayOutputStream().apply {
-            write(ByteArray(4)) // version+flags
+            write(ByteArray(4))
             write(hdlrBox)
             write(ilstBytes)
         }.toByteArray()
         val metaBox = wrapBox("meta", metaPayload)
         val newUdta = wrapBox("udta", metaBox)
 
-        val moovContentStart = moov.offset + 8
-        val moovEnd = moov.offset + moov.size
-        val oldUdta = findBox(data, moovContentStart, moovEnd, "udta")
+        val moovContentStart = moovHeaderSize
+        val moovEnd = moovData.size
+        val oldUdta = findBox(moovData, moovContentStart, moovEnd, "udta")
 
         val moovInner = ByteArrayOutputStream()
         if (oldUdta != null) {
-            moovInner.write(data, moovContentStart, oldUdta.offset - moovContentStart)
+            moovInner.write(moovData, moovContentStart, oldUdta.offset - moovContentStart)
             val afterUdta = oldUdta.offset + oldUdta.size
             if (afterUdta < moovEnd) {
-                moovInner.write(data, afterUdta, moovEnd - afterUdta)
+                moovInner.write(moovData, afterUdta, moovEnd - afterUdta)
             }
         } else {
-            moovInner.write(data, moovContentStart, moovEnd - moovContentStart)
+            moovInner.write(moovData, moovContentStart, moovEnd - moovContentStart)
         }
         moovInner.write(newUdta)
 
-        val newMoovInner = moovInner.toByteArray()
-        val newMoov = wrapBox("moov", newMoovInner)
-        val delta = newMoov.size - moov.size
-
-        // If moov precedes mdat, shift chunk offsets (stco / co64) inside newMoov by delta
-        if (mdat != null && moov.offset < mdat.offset && delta != 0) {
+        val newMoov = wrapBox("moov", moovInner.toByteArray())
+        val delta = newMoov.size - moovSize.toInt()
+        if (mdatOffset >= 0L && moovOffset < mdatOffset && delta != 0) {
             shiftChunkOffsets(newMoov, 8, newMoov.size, delta)
         }
 
         val temp = File(file.parentFile, file.name + ".tagtmp")
-        FileOutputStream(temp).use { out ->
-            out.write(data, 0, moov.offset)
-            out.write(newMoov)
-            out.write(data, moovEnd, data.size - moovEnd)
+        FileInputStream(file).use { input ->
+            FileOutputStream(temp).use { out ->
+                val buf = ByteArray(1024 * 1024)
+                copyExactBytes(input, out, moovOffset, buf)
+                skipExactBytes(input, moovSize)
+                out.write(newMoov)
+                val remaining = fileLen - (moovOffset + moovSize)
+                if (remaining > 0L) {
+                    copyExactBytes(input, out, remaining, buf)
+                }
+            }
         }
         if (!temp.renameTo(file)) {
             temp.copyTo(file, overwrite = true)
             temp.delete()
+        }
+    }
+
+    private fun copyExactBytes(
+        input: FileInputStream,
+        out: FileOutputStream,
+        count: Long,
+        buf: ByteArray
+    ) {
+        var left = count
+        while (left > 0L) {
+            val toRead = minOf(buf.size.toLong(), left).toInt()
+            val n = input.read(buf, 0, toRead)
+            if (n <= 0) break
+            out.write(buf, 0, n)
+            left -= n
+        }
+    }
+
+    private fun skipExactBytes(input: FileInputStream, count: Long) {
+        var left = count
+        while (left > 0L) {
+            val skipped = input.skip(left)
+            if (skipped > 0L) {
+                left -= skipped
+            } else {
+                if (input.read() < 0) break
+                left--
+            }
         }
     }
 

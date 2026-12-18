@@ -88,6 +88,7 @@ class MusicPlayerSheetFragment : BottomSheetDialogFragment() {
     private lateinit var prevBtn: ImageButton
     private lateinit var playPauseBtn: ImageButton
     private lateinit var nextBtn: ImageButton
+    private lateinit var videoModeBtn: View
     private lateinit var volumeSeekBar: SeekBar
 
     private lateinit var tabLyrics: ImageButton
@@ -201,6 +202,7 @@ class MusicPlayerSheetFragment : BottomSheetDialogFragment() {
         prevBtn = v.findViewById(R.id.mp_prev_btn)
         playPauseBtn = v.findViewById(R.id.mp_play_pause_btn)
         nextBtn = v.findViewById(R.id.mp_next_btn)
+        videoModeBtn = v.findViewById(R.id.mp_video_mode_btn)
         volumeSeekBar = v.findViewById(R.id.mp_volume_seekbar)
 
         tabLyrics = v.findViewById(R.id.mp_tab_lyrics)
@@ -240,6 +242,24 @@ class MusicPlayerSheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun setupListeners() {
+        videoModeBtn.setOnClickListener {
+            val ctx = context ?: return@setOnClickListener
+            (activity as? org.schabi.newpipe.MainActivity)?.apply {
+                setArmedBackgroundPill(false)
+                switchAudioToMainVideoPlayer()
+            } ?: run {
+                val player = PlayerHolder.getInstance().player.orElse(null)
+                if (player != null) {
+                    player.saveStreamProgressState()
+                    player.setRecovery()
+                    val queue = player.playQueue
+                    if (queue != null) {
+                        NavigationHelper.playOnMainPlayer(ctx, queue, true)
+                    }
+                }
+            }
+            dismissAllowingStateLoss()
+        }
         prevBtn.setOnClickListener { PlayerHolder.getInstance().player.ifPresent(Player::playPrevious) }
         nextBtn.setOnClickListener { PlayerHolder.getInstance().player.ifPresent(Player::playNext) }
         playPauseBtn.setOnClickListener {

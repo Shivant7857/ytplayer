@@ -67,7 +67,9 @@ import org.schabi.newpipe.util.external_communication.ShareUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
@@ -109,6 +111,10 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
      */
     @Nullable
     private MainFragment.SelectedTabsPagerAdapter tabsPagerAdapter = null;
+
+    private org.schabi.newpipe.util.MultiSelectActionBar multiSelectBar;
+    private final Set<Long> selectedStreamIds = new LinkedHashSet<>();
+    private boolean multiSelectMode = false;
 
     public static LocalPlaylistFragment getInstance(final long playlistId, final String name) {
         final var instance = new LocalPlaylistFragment();
@@ -168,6 +174,23 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
     protected void initViews(final View rootView, final Bundle savedInstanceState) {
         super.initViews(rootView, savedInstanceState);
         setTitle(name);
+
+        final View barView = rootView.findViewById(R.id.multi_select_bar_root);
+        if (barView != null) {
+            multiSelectBar = new org.schabi.newpipe.util.MultiSelectActionBar(barView);
+        }
+        itemsList.addItemDecoration(new org.schabi.newpipe.util.MultiSelectHighlightDecoration(vh -> {
+            if (!multiSelectMode
+                    || !(vh instanceof org.schabi.newpipe.local.holder.LocalPlaylistStreamItemHolder)) {
+                return false;
+            }
+            final int idx = vh.getBindingAdapterPosition() - 1;
+            final List<LocalItem> list = itemListAdapter.getItemsList();
+            if (idx < 0 || idx >= list.size()) return false;
+            final LocalItem item = list.get(idx);
+            return item instanceof PlaylistStreamEntry entry
+                    && selectedStreamIds.contains(entry.getStreamId());
+        }));
     }
 
     @Override
@@ -194,6 +217,10 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
             @Override
             public void selected(final LocalItem selectedItem) {
                 if (selectedItem instanceof PlaylistStreamEntry entry) {
+                    if (multiSelectMode) {
+                        toggleMultiSelectItem(entry);
+                        return;
+                    }
                     final StreamEntity item = entry.getStreamEntity();
                     NavigationHelper.openVideoDetailFragment(requireContext(), getFM(),
                             item.getServiceId(), item.getUrl(), item.getTitle(), null, false);
@@ -202,8 +229,16 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
 
             @Override
             public void held(final LocalItem selectedItem) {
-                if (selectedItem instanceof PlaylistStreamEntry) {
-                    showInfoItemDialog((PlaylistStreamEntry) selectedItem);
+                if (selectedItem instanceof PlaylistStreamEntry entry) {
+                    multiSelectMode = true;
+                    toggleMultiSelectItem(entry);
+                }
+            }
+
+            @Override
+            public void moreClicked(final LocalItem selectedItem) {
+                if (selectedItem instanceof PlaylistStreamEntry entry) {
+                    showInfoItemDialog(entry);
                 }
             }
 
@@ -215,6 +250,76 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
                 }
             }
         });
+    }
+
+    private void toggleMultiSelectItem(@NonNull final PlaylistStreamEntry entry) {
+        final long id = entry.getStreamId();
+        if (selectedStreamIds.contains(id)) {
+            selectedStreamIds.remove(id);
+        } else {
+            selectedStreamIds.add(id);
+        }
+        if (selectedStreamIds.isEmpty()) {
+            multiSelectMode = false;
+        }
+        updateMultiSelectBar();
+    }
+
+    private void clearMultiSelect() {
+        multiSelectMode = false;
+        selectedStreamIds.clear();
+        updateMultiSelectBar();
+    }
+
+    private void updateMultiSelectBar() {
+        final List<PlaylistStreamEntry> allEntries = new ArrayList<>();
+        final List<StreamInfoItem> allInfoItems = new ArrayList<>();
+        final List<StreamInfoItem> selectedInfoItems = new ArrayList<>();
+        final List<PlaylistStreamEntry> selectedEntries = new ArrayList<>();
+
+        for (final LocalItem local : itemListAdapter.getItemsList()) {
+            if (local instanceof PlaylistStreamEntry entry) {
+                allEntries.add(entry);
+                final StreamInfoItem sii = entry.toStreamInfoItem();
+                allInfoItems.add(sii);
+                if (selectedStreamIds.contains(entry.getStreamId())) {
+                    selectedInfoItems.add(sii);
+                    selectedEntries.add(entry);
+                }
+            }
+        }
+        itemsList.invalidateItemDecorations();
+        org.schabi.newpipe.fragments.list.playlist.PlaylistMultiSelectHelper.bindPlaylistBar(
+                this,
+                multiSelectBar,
+                getFM(),
+                name,
+                allInfoItems,
+                selectedInfoItems,
+                () -> {
+                    clearMultiSelect();
+                    return kotlin.Unit.INSTANCE;
+                },
+                () -> {
+                    if (selectedStreamIds.size() >= allEntries.size()) {
+                        clearMultiSelect();
+                    } else {
+                        for (final PlaylistStreamEntry entry : allEntries) {
+                            selectedStreamIds.add(entry.getStreamId());
+                        }
+                        multiSelectMode = !selectedStreamIds.isEmpty();
+                        updateMultiSelectBar();
+                    }
+                    return kotlin.Unit.INSTANCE;
+                },
+                () -> {
+                    for (final PlaylistStreamEntry entry : selectedEntries) {
+                        deleteItem(entry);
+                    }
+                    clearMultiSelect();
+                    return kotlin.Unit.INSTANCE;
+                }
+        );
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -699,6 +804,7 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
 
     protected void showInfoItemDialog(final PlaylistStreamEntry item) {
         final StreamInfoItem infoItem = item.toStreamInfoItem();
+        org.schabi.newpipe.util.DownloadMetadataStore.setPendingPlaylistContext(name);
 
         try {
             final Context context = getContext();

@@ -199,6 +199,7 @@ class ChannelHomeFragment : Fragment() {
                 title = row.findViewById(R.id.yt_row_title),
                 meta = row.findViewById(R.id.yt_row_meta),
                 moreBtn = row.findViewById(R.id.yt_row_more),
+                bgMusicBtn = row.findViewById(R.id.yt_row_bg_music),
                 showPlayIconInMeta = false
             )
             container.addView(row)
@@ -214,6 +215,7 @@ class ChannelHomeFragment : Fragment() {
         title: TextView,
         meta: TextView,
         moreBtn: ImageButton,
+        bgMusicBtn: View?,
         showPlayIconInMeta: Boolean
     ) {
         title.text = item.name
@@ -272,6 +274,7 @@ class ChannelHomeFragment : Fragment() {
             YouTubeStreamMenuHelper.setLastAnchorView(anchor)
             YouTubeStreamMenuHelper.showMenu(this, item)
         }
+        YouTubeStreamMenuHelper.bindBgMusicButton(bgMusicBtn, item)
     }
 
     private inner class ForYouAdapter(
@@ -285,6 +288,7 @@ class ChannelHomeFragment : Fragment() {
             val title: TextView = v.findViewById(R.id.yt_card_title)
             val meta: TextView = v.findViewById(R.id.yt_card_meta)
             val more: ImageButton = v.findViewById(R.id.yt_card_more)
+            val bgMusic: View? = v.findViewById(R.id.yt_card_bg_music)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -303,6 +307,7 @@ class ChannelHomeFragment : Fragment() {
                 title = holder.title,
                 meta = holder.meta,
                 moreBtn = holder.more,
+                bgMusicBtn = holder.bgMusic,
                 showPlayIconInMeta = true
             )
         }

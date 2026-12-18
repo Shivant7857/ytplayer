@@ -473,6 +473,55 @@ public class MainActivity extends AppCompatActivity {
     private void setupBottomNavigation() {
         org.schabi.newpipe.views.ConvxLiquidNavBridge.setOnCompactHomeClickListener(
                 () -> setNavScrollMorphed(false));
+        org.schabi.newpipe.views.ConvxLiquidNavBridge.setMusicPillCallbacks(
+                new org.schabi.newpipe.views.ConvxLiquidNavBridge.MusicPillCallbacks() {
+                    @Override
+                    public void onPillTap() {
+                        new org.schabi.newpipe.fragments.detail.MusicPlayerSheetFragment()
+                                .show(getSupportFragmentManager(), "MusicPlayerSheet");
+                    }
+
+                    @Override
+                    public void onPlayPauseClick() {
+                        org.schabi.newpipe.player.helper.PlayerHolder.getInstance()
+                                .getPlayer().ifPresent(p -> {
+                                    p.playPause();
+                                    updateMusicPillBar();
+                                });
+                    }
+
+                    @Override
+                    public void onPreviousClick() {
+                        org.schabi.newpipe.player.helper.PlayerHolder.getInstance()
+                                .getPlayer().ifPresent(
+                                        org.schabi.newpipe.player.Player::playPrevious);
+                    }
+
+                    @Override
+                    public void onNextClick() {
+                        org.schabi.newpipe.player.helper.PlayerHolder.getInstance()
+                                .getPlayer().ifPresent(
+                                        org.schabi.newpipe.player.Player::playNext);
+                    }
+
+                    @Override
+                    public void onSwipeDismiss() {
+                        armedBackgroundPill = false;
+                        org.schabi.newpipe.player.helper.PlayerHolder.getInstance()
+                                .stopService();
+                        updateMusicPillBar();
+                    }
+
+                    @Override
+                    public void onFlingToVideoPlayer() {
+                        switchAudioToMainVideoPlayer();
+                    }
+
+                    @Override
+                    public void onVerticalDragProgress(final float progress, final boolean locked) {
+                        updateVideoDropZoneOverlay(progress, locked);
+                    }
+                });
         org.schabi.newpipe.views.ConvxLiquidNavBridge.attach(
                 mainBinding.ytNavCompose,
                 mainBinding.fragmentHolder,
@@ -967,63 +1016,91 @@ public class MainActivity extends AppCompatActivity {
     };
 
     private void setupMusicPillBar() {
-        if (mainBinding.ytMusicPillBar == null) {
-            return;
+        if (mainBinding != null && mainBinding.ytMusicPillBar != null) {
+            mainBinding.ytMusicPillBar.setVisibility(View.GONE);
         }
-        mainBinding.ytMusicPillBar.setOnClickListener(v ->
-                new org.schabi.newpipe.fragments.detail.MusicPlayerSheetFragment()
-                        .show(getSupportFragmentManager(), "MusicPlayerSheet"));
-        mainBinding.ytMusicPillPlayPause.setOnClickListener(v ->
-                org.schabi.newpipe.player.helper.PlayerHolder.getInstance()
-                        .getPlayer().ifPresent(p -> {
-                            p.playPause();
-                            updateMusicPillBar();
-                        }));
-        mainBinding.ytMusicPillNext.setOnClickListener(v ->
-                org.schabi.newpipe.player.helper.PlayerHolder.getInstance()
-                        .getPlayer().ifPresent(
-                                org.schabi.newpipe.player.Player::playNext));
     }
 
     private boolean armedBackgroundPill = false;
+    private boolean musicPillActive = false;
+    private String lastPillTitle = "";
+    private String lastPillArtist = "";
+    private String lastPillThumbUrl = null;
 
     public void setArmedBackgroundPill(final boolean armed) {
         this.armedBackgroundPill = armed;
-        if (armed && mainBinding != null && mainBinding.ytMusicPillBar != null
-                && mainBinding.ytMusicPillBar.getVisibility() != View.VISIBLE) {
-            mainBinding.ytMusicPillBar.setAlpha(0f);
-            mainBinding.ytMusicPillBar.setTranslationY(40f);
-            updateMusicPillBar();
-            mainBinding.ytMusicPillBar.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setDuration(240L)
-                    .start();
-        } else {
-            updateMusicPillBar();
+        updateMusicPillBar();
+    }
+
+    public void switchAudioToMainVideoPlayer() {
+        armedBackgroundPill = false;
+        musicPillActive = false;
+        org.schabi.newpipe.views.ConvxLiquidNavBridge.updateMusicState(
+                false, "", "", null, false);
+        final org.schabi.newpipe.player.Player player =
+                org.schabi.newpipe.player.helper.PlayerHolder.getInstance()
+                        .getPlayer().orElse(null);
+        if (player == null) {
+            return;
+        }
+        player.saveStreamProgressState();
+        player.setRecovery();
+        final org.schabi.newpipe.player.playqueue.PlayQueue queue = player.getPlayQueue();
+        if (queue != null) {
+            updateVideoDropZoneOverlay(0f, false);
+            NavigationHelper.playOnMainPlayer(this, queue, true);
         }
     }
 
-    public void updateMusicPillBar() {
-        if (mainBinding == null || mainBinding.ytMusicPillBar == null) {
+    private void updateVideoDropZoneOverlay(final float progress, final boolean locked) {
+        if (mainBinding == null || mainBinding.ytMusicDropTarget == null) {
             return;
+        }
+        if (progress <= 0.02f) {
+            mainBinding.ytMusicDropTarget.setVisibility(View.GONE);
+            mainBinding.ytMusicDropTarget.setAlpha(0f);
+            return;
+        }
+        if (mainBinding.ytMusicDropTarget.getVisibility() != View.VISIBLE) {
+            mainBinding.ytMusicDropTarget.setVisibility(View.VISIBLE);
+        }
+        mainBinding.ytMusicDropTarget.setAlpha(progress);
+        final float s = 0.94f + 0.06f * progress;
+        mainBinding.ytMusicDropTarget.setScaleX(s);
+        mainBinding.ytMusicDropTarget.setScaleY(s);
+        mainBinding.ytMusicDropTargetLabel.setText(
+                locked ? "Release to open Video Player" : "Drag up for Video Player");
+        mainBinding.ytMusicDropTargetLabel.setTextColor(
+                locked ? 0xFFFF453A : 0xFFFFFFFF);
+    }
+
+    public void updateMusicPillBar() {
+        if (mainBinding == null) {
+            return;
+        }
+        if (mainBinding.ytMusicPillBar != null) {
+            mainBinding.ytMusicPillBar.setVisibility(View.GONE);
         }
         final org.schabi.newpipe.player.helper.PlayerHolder holder =
                 org.schabi.newpipe.player.helper.PlayerHolder.getInstance();
         final org.schabi.newpipe.player.Player player = holder.getPlayer().orElse(null);
-        final boolean isAudio = holder.getType() == org.schabi.newpipe.player.PlayerType.AUDIO;
-        if (player == null || (!isAudio && !armedBackgroundPill)) {
-            mainBinding.ytMusicPillBar.setVisibility(View.GONE);
+        final boolean isAudio = player != null && player.audioPlayerSelected();
+        final boolean videoExpanded = !bottomSheetHiddenOrCollapsed();
+        if (player == null || (!isAudio && !armedBackgroundPill)
+                || (videoExpanded && !armedBackgroundPill)) {
+            musicPillActive = false;
             lastPillUrl = "";
+            lastPillTitle = "";
+            lastPillArtist = "";
+            lastPillThumbUrl = null;
+            org.schabi.newpipe.views.ConvxLiquidNavBridge.updateMusicState(
+                    false, "", "", null, false);
             return;
         }
         if (isAudio) {
             armedBackgroundPill = false;
         }
-
-        mainBinding.ytMusicPillBar.setVisibility(View.VISIBLE);
-        mainBinding.ytMusicPillPlayPause.setImageResource(
-                player.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play_arrow);
+        musicPillActive = true;
 
         final org.schabi.newpipe.player.mediaitem.MediaItemTag tag =
                 player.getCurrentMetadata();
@@ -1033,21 +1110,28 @@ public class MainActivity extends AppCompatActivity {
                 player.getPlayQueue() != null ? player.getPlayQueue().getItem() : null;
         final String url = meta != null ? meta.getUrl()
                 : (qItem != null ? qItem.getUrl() : "");
-        if (url != null && !url.equals(lastPillUrl)) {
+        if (url != null && (!url.equals(lastPillUrl) || lastPillThumbUrl == null)) {
             lastPillUrl = url;
-            final String title = meta != null ? meta.getName()
+            lastPillTitle = meta != null ? meta.getName()
                     : (qItem != null ? qItem.getTitle() : "");
-            final String artist = meta != null ? meta.getUploaderName()
+            lastPillArtist = meta != null ? meta.getUploaderName()
                     : (qItem != null ? qItem.getUploader() : "");
-            mainBinding.ytMusicPillTitle.setText(title);
-            mainBinding.ytMusicPillTitle.setSelected(true);
-            mainBinding.ytMusicPillArtist.setText(artist);
             final java.util.List<org.schabi.newpipe.extractor.Image> thumbs = meta != null
                     ? meta.getThumbnails()
                     : (qItem != null ? qItem.getThumbnails() : java.util.Collections.emptyList());
-            org.schabi.newpipe.util.image.CoilHelper.INSTANCE.loadThumbnail(
-                    mainBinding.ytMusicPillThumb, thumbs);
+            String resolvedThumb = org.schabi.newpipe.util.image.ImageStrategy
+                    .choosePreferredImage(thumbs);
+            if (resolvedThumb == null && !thumbs.isEmpty()) {
+                resolvedThumb = thumbs.get(0).getUrl();
+            }
+            lastPillThumbUrl = resolvedThumb;
         }
+        org.schabi.newpipe.views.ConvxLiquidNavBridge.updateMusicState(
+                true,
+                lastPillTitle != null ? lastPillTitle : "",
+                lastPillArtist != null ? lastPillArtist : "",
+                lastPillThumbUrl,
+                player.isPlaying());
     }
 
     private boolean isNavScrollMorphed = false;
@@ -1081,7 +1165,9 @@ public class MainActivity extends AppCompatActivity {
 
         if (isFullscreen) {
             setNavScrollMorphed(false);
-            mainBinding.ytMusicPillBar.setVisibility(View.GONE);
+            musicPillActive = false;
+            org.schabi.newpipe.views.ConvxLiquidNavBridge.updateMusicState(
+                    false, "", "", null, false);
         } else {
             updateMusicPillBar();
         }
@@ -1091,7 +1177,7 @@ public class MainActivity extends AppCompatActivity {
         if (mainBinding == null) {
             return;
         }
-        if (mainBinding.ytMusicPillBar.getVisibility() != View.VISIBLE) {
+        if (!musicPillActive) {
             if (isNavScrollMorphed) {
                 setNavScrollMorphed(false);
             }
@@ -1101,7 +1187,7 @@ public class MainActivity extends AppCompatActivity {
         if (scrolling) {
             setNavScrollMorphed(true);
         } else {
-            // Auto-restore full nav bar after 30 seconds idle (or immediately on Home tap)
+            // Auto-restore full nav bar after 30 seconds idle (or immediately on tab orb tap)
             navRestoreHandler.postDelayed(navRestoreRunnable, 30_000L);
         }
     }
@@ -1110,45 +1196,11 @@ public class MainActivity extends AppCompatActivity {
         if (mainBinding == null || isNavScrollMorphed == morphed) {
             return;
         }
-        if (morphed && mainBinding.ytMusicPillBar.getVisibility() != View.VISIBLE) {
+        if (morphed && !musicPillActive) {
             return;
         }
         isNavScrollMorphed = morphed;
-
-        if (mainBinding.ytMusicPillBar.getParent() instanceof android.view.ViewGroup) {
-            final androidx.transition.AutoTransition transition =
-                    new androidx.transition.AutoTransition();
-            transition.setDuration(280L);
-            transition.setInterpolator(
-                    new androidx.interpolator.view.animation.FastOutSlowInInterpolator());
-            androidx.transition.TransitionManager.beginDelayedTransition(
-                    (android.view.ViewGroup) mainBinding.ytMusicPillBar.getParent(),
-                    transition);
-        }
-
         org.schabi.newpipe.views.ConvxLiquidNavBridge.setCompactMode(morphed);
-
-        final android.view.ViewGroup.LayoutParams rawLp =
-                mainBinding.ytMusicPillBar.getLayoutParams();
-        if (rawLp instanceof android.widget.RelativeLayout.LayoutParams) {
-            final android.widget.RelativeLayout.LayoutParams lp =
-                    (android.widget.RelativeLayout.LayoutParams) rawLp;
-            final float density = getResources().getDisplayMetrics().density;
-            if (morphed) {
-                lp.removeRule(android.widget.RelativeLayout.ABOVE);
-                lp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_BOTTOM);
-                lp.setMarginStart(Math.round(78 * density));
-                lp.setMarginEnd(Math.round(12 * density));
-                lp.bottomMargin = Math.round(12 * density);
-            } else {
-                lp.removeRule(android.widget.RelativeLayout.ALIGN_PARENT_BOTTOM);
-                lp.addRule(android.widget.RelativeLayout.ABOVE, R.id.yt_bottom_nav);
-                lp.setMarginStart(Math.round(12 * density));
-                lp.setMarginEnd(Math.round(12 * density));
-                lp.bottomMargin = Math.round(4 * density);
-            }
-            mainBinding.ytMusicPillBar.setLayoutParams(lp);
-        }
     }
 
     @Override

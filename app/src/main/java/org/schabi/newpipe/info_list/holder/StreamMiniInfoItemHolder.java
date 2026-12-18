@@ -28,6 +28,7 @@ public class StreamMiniInfoItemHolder extends InfoItemHolder {
     public final TextView itemUploaderView;
     public final TextView itemDurationView;
     private final AnimatedProgressBar itemProgressView;
+    private final View itemBgMusicBtn;
 
     StreamMiniInfoItemHolder(final InfoItemBuilder infoItemBuilder, final int layoutId,
                              final ViewGroup parent) {
@@ -38,6 +39,7 @@ public class StreamMiniInfoItemHolder extends InfoItemHolder {
         itemUploaderView = itemView.findViewById(R.id.itemUploaderView);
         itemDurationView = itemView.findViewById(R.id.itemDurationView);
         itemProgressView = itemView.findViewById(R.id.itemProgressView);
+        itemBgMusicBtn = itemView.findViewById(R.id.itemBgMusicBtn);
     }
 
     public StreamMiniInfoItemHolder(final InfoItemBuilder infoItemBuilder, final ViewGroup parent) {
@@ -88,12 +90,25 @@ public class StreamMiniInfoItemHolder extends InfoItemHolder {
 
         // Default thumbnail is shown on error, while loading and if the url is empty
         CoilHelper.INSTANCE.loadThumbnail(itemThumbnailView, item.getThumbnails());
+        org.schabi.newpipe.info_list.dialog.YouTubeStreamMenuHelper
+                .bindBgMusicButton(itemBgMusicBtn, item);
 
         itemView.setOnClickListener(view -> {
             if (itemBuilder.getOnStreamSelectedListener() != null) {
                 itemBuilder.getOnStreamSelectedListener().selected(item);
             }
         });
+
+        final View moreVert = itemView.findViewById(R.id.yt_more_vert_icon);
+        if (moreVert != null) {
+            moreVert.setOnClickListener(v -> {
+                if (itemBuilder.getOnStreamSelectedListener() != null) {
+                    org.schabi.newpipe.info_list.dialog.YouTubeStreamMenuHelper
+                            .setLastAnchorView(v);
+                    itemBuilder.getOnStreamSelectedListener().moreClicked(item);
+                }
+            });
+        }
 
         switch (item.getStreamType()) {
             case AUDIO_STREAM:

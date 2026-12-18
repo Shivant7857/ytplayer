@@ -1,5 +1,6 @@
 package org.schabi.newpipe.info_list.dialog
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
@@ -16,8 +17,11 @@ import java.lang.ref.WeakReference
 import org.schabi.newpipe.R
 import org.schabi.newpipe.database.subscription.SubscriptionEntity
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
+import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.local.subscription.SubscriptionManager
 import org.schabi.newpipe.util.ExtractorHelper
+import org.schabi.newpipe.util.NavigationHelper
+import org.schabi.newpipe.util.SparseItemUtil
 
 object YouTubeStreamMenuHelper {
 
@@ -211,6 +215,29 @@ object YouTubeStreamMenuHelper {
         } else {
             val rootView = fragment.view ?: return
             popup.showAtLocation(rootView, Gravity.CENTER, 0, 0)
+        }
+    }
+
+    @JvmStatic
+    fun playInBackground(context: Context?, item: StreamInfoItem?) {
+        val ctx = context?.applicationContext ?: return
+        if (item == null || item.streamType == StreamType.NONE) return
+        SparseItemUtil.fetchItemInfoIfSparse(ctx, item) { singlePlayQueue ->
+            NavigationHelper.playOnBackgroundPlayer(ctx, singlePlayQueue, true)
+        }
+    }
+
+    @JvmStatic
+    fun bindBgMusicButton(button: View?, item: StreamInfoItem?) {
+        if (button == null) return
+        if (item == null || item.streamType == StreamType.NONE) {
+            button.visibility = View.GONE
+            button.setOnClickListener(null)
+            return
+        }
+        button.visibility = View.VISIBLE
+        button.setOnClickListener { v ->
+            playInBackground(v.context, item)
         }
     }
 }

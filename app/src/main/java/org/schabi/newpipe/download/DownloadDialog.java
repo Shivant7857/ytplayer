@@ -853,6 +853,26 @@ public class DownloadDialog extends DialogFragment
             }
         }
 
+        if (!askForSavePath && !isAudio && mainStorage != null
+                && mainStorage.isDirect()
+                && NewPipeSettings.isAppOwnedDirectPath(
+                        context, mainStorage.getUri().toString())) {
+            final org.schabi.newpipe.util.DownloadMetadataStore.SeriesSeasonInfo parsed =
+                    org.schabi.newpipe.util.DownloadMetadataStore.parseSeriesAndSeason(
+                            currentInfo.getName(),
+                            org.schabi.newpipe.util.DownloadMetadataStore
+                                    .peekPendingPlaylistContext());
+            if (!parsed.getSeriesName().isEmpty()) {
+                try {
+                    final File organizedDir = NewPipeSettings.getOrganizedVideoDownloadDir(
+                            context, parsed.getSeriesName(), parsed.getSeasonName());
+                    mainStorage = new StoredDirectoryHelper(
+                            context, Uri.fromFile(organizedDir), DownloadManager.TAG_VIDEO);
+                } catch (final IOException ignored) {
+                }
+            }
+        }
+
         if (askForSavePath) {
             final Uri initialPath;
             if (NewPipeSettings.useStorageAccessFramework(context)) {
@@ -1150,7 +1170,7 @@ public class DownloadDialog extends DialogFragment
         }
 
         org.schabi.newpipe.util.DownloadMetadataStore.saveMetadata(
-                context, storage.getName(), currentInfo);
+                context, storage.getName(), currentInfo, null, kind);
 
         DownloadManagerService.startMission(context, urls, storage, kind, threads,
                 currentInfo, psName, psArgs, nearLength, new ArrayList<>(recoveryInfo));

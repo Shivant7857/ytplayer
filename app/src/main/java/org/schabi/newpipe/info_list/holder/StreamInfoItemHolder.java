@@ -84,16 +84,6 @@ public class StreamInfoItemHolder extends StreamMiniInfoItemHolder {
                 }
             });
         }
-
-        final android.view.View moreVert = itemView.findViewById(R.id.yt_more_vert_icon);
-        if (moreVert != null) {
-            moreVert.setOnClickListener(v -> {
-                if (itemBuilder.getOnStreamSelectedListener() != null) {
-                    org.schabi.newpipe.info_list.dialog.YouTubeStreamMenuHelper.setLastAnchorView(v);
-                    itemBuilder.getOnStreamSelectedListener().held(item);
-                }
-            });
-        }
     }
 
     private CharSequence getStreamInfoDetailLine(final StreamInfoItem infoItem) {

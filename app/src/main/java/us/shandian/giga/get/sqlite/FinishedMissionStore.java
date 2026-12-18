@@ -241,4 +241,21 @@ public class FinishedMissionStore extends SQLiteOpenHelper {
             Log.e("FinishedMissionStore", "Expected 1 row to be affected by update but got " + rowsAffected);
         }
     }
+
+    public void relinkMissionPath(@NonNull final Mission mission, final String oldUri) {
+        final ContentValues values = getValuesOfMission(mission);
+        final SQLiteDatabase database = getWritableDatabase();
+        final String ts = String.valueOf(mission.timestamp);
+        int rowsAffected;
+        if (oldUri != null && !oldUri.isEmpty()) {
+            rowsAffected = database.update(FINISHED_TABLE_NAME, values,
+                    KEY_TIMESTAMP + " = ? AND " + KEY_PATH + " = ?", new String[]{ts, oldUri});
+        } else {
+            rowsAffected = database.update(FINISHED_TABLE_NAME, values,
+                    KEY_TIMESTAMP + " = ?", new String[]{ts});
+        }
+        if (rowsAffected == 0) {
+            database.update(FINISHED_TABLE_NAME, values, KEY_TIMESTAMP + " = ?", new String[]{ts});
+        }
+    }
 }

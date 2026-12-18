@@ -25,6 +25,21 @@
             app:tint="@null"
             tools:ignore="ContentDescription" />
 
+        <ImageButton
+            android:id="@+id/yt_card_bg_music"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_player_circle_scrim"
+            android:contentDescription="@string/start_here_on_background"
+            android:padding="5dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_headset"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:tint="@color/white" />
+
         <TextView
             android:id="@+id/yt_card_duration"
             android:layout_width="wrap_content"

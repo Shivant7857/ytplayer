@@ -49,6 +49,18 @@
             android:layout_width="match_parent"
             android:layout_height="3dp"
             app:layout_constraintBottom_toBottomOf="parent" />
+
+        <ProgressBar
+            android:id="@+id/item_watch_progress"
+            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:max="1000"
+            android:progressDrawable="?progress_horizontal_drawable"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            tools:progress="750"
+            tools:visibility="visible" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <org.schabi.newpipe.views.NewPipeTextView
@@ -66,39 +78,80 @@
         app:layout_constraintTop_toTopOf="@id/item_thumb_container"
         tools:text="CMF Phone 1 &amp; Phone 2 Pro August Update | Nothing OS 5.0 Next?" />
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/item_channel_row"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:layout_marginTop="4dp"
         android:layout_marginEnd="4dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
         app:layout_constraintEnd_toStartOf="@id/item_more"
         app:layout_constraintStart_toEndOf="@id/item_thumb_container"
         app:layout_constraintTop_toBottomOf="@id/item_name">
 
-        <ImageView
-            android:id="@+id/item_downloaded_badge"
-            android:layout_width="14dp"
-            android:layout_height="14dp"
-            android:layout_marginEnd="5dp"
-            android:src="@drawable/ic_file_download"
-            app:tint="?attr/yt_text_secondary"
-            tools:ignore="ContentDescription" />
+        <LinearLayout
+            android:id="@+id/item_channel_wrap"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/item_status_dot"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintHorizontal_chainStyle="packed"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/item_downloaded_badge"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginEnd="5dp"
+                android:src="@drawable/ic_file_download"
+                app:tint="?attr/yt_text_secondary"
+                tools:ignore="ContentDescription" />
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/item_channel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="?attr/yt_text_secondary"
+                android:textSize="12sp"
+                tools:text="TechiBoy" />
+        </LinearLayout>
 
         <org.schabi.newpipe.views.NewPipeTextView
-            android:id="@+id/item_channel"
-            android:layout_width="0dp"
+            android:id="@+id/item_status_dot"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
+            android:text="•"
             android:textColor="?attr/yt_text_secondary"
             android:textSize="12sp"
-            tools:text="TechiBoy" />
-    </LinearLayout>
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/item_status"
+            app:layout_constraintStart_toEndOf="@id/item_channel_wrap"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:ignore="HardcodedText" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/item_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:textColor="?attr/yt_text_secondary"
+            android:textSize="12sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintStart_toEndOf="@id/item_status_dot"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="80% watched" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <LinearLayout
         android:layout_width="0dp"
@@ -121,16 +174,6 @@
             tools:text="283 MB" />
 
         <org.schabi.newpipe.views.NewPipeTextView
-            android:id="@+id/item_status"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:singleLine="true"
-            android:textColor="?attr/yt_text_secondary"
-            android:textSize="12sp"
-            tools:text="100%" />
-
-        <org.schabi.newpipe.views.NewPipeTextView
             android:id="@+id/item_date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -139,7 +182,7 @@
             android:singleLine="true"
             android:textColor="?attr/yt_text_secondary"
             android:textSize="12sp"
-            tools:text="11 Dec 2026" />
+            tools:text="• 11 Dec 2026" />
     </LinearLayout>
 
     <ImageView

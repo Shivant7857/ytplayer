@@ -22,7 +22,6 @@ import static us.shandian.giga.get.DownloadMission.ERROR_UNKNOWN_EXCEPTION;
 import static us.shandian.giga.get.DownloadMission.ERROR_UNKNOWN_HOST;
 
 import android.annotation.SuppressLint;
-import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -33,21 +32,18 @@ import android.os.Message;
 import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
-import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.MimeTypeMap;
 import android.widget.ImageView;
-import android.widget.PopupMenu;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.app.NotificationCompat;
-import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.os.HandlerCompat;
 import androidx.recyclerview.widget.DiffUtil;
@@ -55,6 +51,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.RecyclerView.Adapter;
 import androidx.recyclerview.widget.RecyclerView.ViewHolder;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 
 import org.schabi.newpipe.BuildConfig;
@@ -63,10 +60,13 @@ import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.NewPipe;
+import org.schabi.newpipe.info_list.dialog.YtActionCardDialog;
 import org.schabi.newpipe.streams.io.StoredFileHelper;
+import org.schabi.newpipe.util.DownloadFolderProjection;
 import org.schabi.newpipe.util.DownloadMetadataStore;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.NavigationHelper;
+import org.schabi.newpipe.util.OfflineMediaPlaybackHelper;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.image.CoilHelper;
 
@@ -76,11 +76,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.text.DateFormat;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import us.shandian.giga.get.DownloadMission;
@@ -102,8 +105,6 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
     private static final String UPDATER = "updater";
     private static final String DELETE = "deleteFinishedDownloads";
 
-    private static final int HASH_NOTIFICATION_ID = 123790;
-
     private final Context mContext;
     private final LayoutInflater mInflater;
     private final DownloadManager mDownloadManager;
@@ -123,6 +124,18 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
     private Snackbar mSnackbar;
 
     private final CompositeDisposable compositeDisposable = new CompositeDisposable();
+    private final Map<String, DownloadMetadataStore.WatchStatus> mWatchCache = new ConcurrentHashMap<>();
+    private BottomSheetDialog mActiveActionSheet;
+
+    private List<DownloadFolderProjection.Row> mProjectedRows = new ArrayList<>();
+    private DownloadFolderProjection.FilterTab mFilterTab = DownloadFolderProjection.FilterTab.ALL;
+    private String mOpenSeries = null;
+    private String mOpenSeason = null;
+    private FolderChangeListener mFolderChangeListener;
+
+    private boolean mMultiSelectActive = false;
+    private final java.util.Set<String> mSelectedKeys = new java.util.LinkedHashSet<>();
+    private MultiSelectListener mMultiSelectListener;
 
     public MissionAdapter(Context context, @NonNull DownloadManager downloadManager, View emptyMessage, View root) {
         mContext = context;
@@ -136,6 +149,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         mEmptyMessage = emptyMessage;
 
         mIterator = downloadManager.getIterator();
+        rebuildProjection();
 
         mDeleter = new Deleter(root, mContext, this, mDownloadManager, mIterator, mHandler);
 
@@ -147,13 +161,190 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         onResume();
     }
 
+    public void setFolderChangeListener(FolderChangeListener listener) {
+        mFolderChangeListener = listener;
+    }
+
+    public void setMultiSelectListener(MultiSelectListener listener) {
+        mMultiSelectListener = listener;
+    }
+
+    private String missionKey(@NonNull final Mission mission) {
+        final String path = mission.storage != null && !mission.storage.isInvalid()
+                ? mission.storage.getUri().toString()
+                : "";
+        return mission.timestamp + "|" + path;
+    }
+
+    public boolean isMultiSelectActive() {
+        return mMultiSelectActive;
+    }
+
+    public boolean isViewHolderSelected(@NonNull final ViewHolder vh) {
+        if (!mMultiSelectActive || !(vh instanceof ViewHolderItem h) || h.item == null) {
+            return false;
+        }
+        return mSelectedKeys.contains(missionKey(h.item.mission));
+    }
+
+    public void toggleMissionSelection(@NonNull final Mission mission) {
+        final String key = missionKey(mission);
+        if (mSelectedKeys.contains(key)) {
+            mSelectedKeys.remove(key);
+        } else {
+            mSelectedKeys.add(key);
+        }
+        if (mSelectedKeys.isEmpty()) {
+            mMultiSelectActive = false;
+        }
+        notifyMultiSelectChanged();
+    }
+
+    public void clearMultiSelect() {
+        mMultiSelectActive = false;
+        mSelectedKeys.clear();
+        notifyMultiSelectChanged();
+    }
+
+    public List<Mission> getVisibleFinishedMissions() {
+        final List<Mission> out = new ArrayList<>();
+        for (final DownloadFolderProjection.Row row : mProjectedRows) {
+            if (row instanceof DownloadFolderProjection.Row.MissionRow mr) {
+                out.add(mr.getMission());
+            }
+        }
+        return out;
+    }
+
+    public List<Mission> getSelectedMissions() {
+        final List<Mission> out = new ArrayList<>();
+        for (final DownloadFolderProjection.Row row : mProjectedRows) {
+            if (row instanceof DownloadFolderProjection.Row.MissionRow mr
+                    && mSelectedKeys.contains(missionKey(mr.getMission()))) {
+                out.add(mr.getMission());
+            }
+        }
+        return out;
+    }
+
+    public void toggleSelectAllVisible() {
+        final List<Mission> visible = getVisibleFinishedMissions();
+        final List<Mission> selected = getSelectedMissions();
+        if (!visible.isEmpty() && selected.size() >= visible.size()) {
+            clearMultiSelect();
+        } else {
+            for (final Mission m : visible) {
+                mSelectedKeys.add(missionKey(m));
+            }
+            mMultiSelectActive = !mSelectedKeys.isEmpty();
+            notifyMultiSelectChanged();
+        }
+    }
+
+    private void notifyMultiSelectChanged() {
+        if (mMultiSelectListener != null) {
+            mMultiSelectListener.onMultiSelectChanged(
+                    mMultiSelectActive, getVisibleFinishedMissions(), getSelectedMissions());
+        }
+    }
+
+    public void shareMissions(@NonNull final List<Mission> missions) {
+        if (missions.isEmpty()) return;
+        if (missions.size() == 1) {
+            shareFile(missions.get(0));
+            return;
+        }
+        final ArrayList<Uri> uris = new ArrayList<>();
+        for (final Mission m : missions) {
+            if (!checkInvalidFile(m)) {
+                uris.add(resolveShareableUri(m));
+            }
+        }
+        if (uris.isEmpty()) return;
+        final Intent intent = new Intent(Intent.ACTION_SEND_MULTIPLE);
+        intent.setType("*/*");
+        intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+        intent.addFlags(FLAG_GRANT_READ_URI_PERMISSION | FLAG_ACTIVITY_NEW_TASK);
+        final Intent chooser = createChooser(intent, "Share " + uris.size() + " files");
+        chooser.addFlags(FLAG_ACTIVITY_NEW_TASK | FLAG_GRANT_READ_URI_PERMISSION);
+        mContext.startActivity(chooser);
+    }
+
+    public void deleteMissionsBulk(@NonNull final List<Mission> missions) {
+        for (final Mission m : missions) {
+            mDownloadManager.deleteMission(m, true);
+        }
+        clearMultiSelect();
+        applyChanges();
+        checkMasterButtonsVisibility();
+    }
+
+    public void refreshProjectionNow() {
+        rebuildProjection();
+        notifyDataSetChanged();
+        checkEmptyMessageVisibility();
+    }
+
+    public DownloadManager getDownloadManager() {
+        return mDownloadManager;
+    }
+
+    public void setFilterTab(@NonNull DownloadFolderProjection.FilterTab tab) {
+        mFilterTab = tab;
+        mOpenSeries = null;
+        mOpenSeason = null;
+        rebuildProjection();
+        notifyDataSetChanged();
+        checkEmptyMessageVisibility();
+        notifyFolderChanged();
+    }
+
+    public boolean navigateFolderUp() {
+        if (mOpenSeason != null) {
+            mOpenSeason = null;
+        } else if (mOpenSeries != null) {
+            mOpenSeries = null;
+        } else {
+            return false;
+        }
+        rebuildProjection();
+        notifyDataSetChanged();
+        checkEmptyMessageVisibility();
+        notifyFolderChanged();
+        return true;
+    }
+
+    public String getCurrentBreadcrumb() {
+        if (mOpenSeries == null) return null;
+        return mOpenSeason != null ? (mOpenSeries + " / " + mOpenSeason) : mOpenSeries;
+    }
+
+    private void notifyFolderChanged() {
+        if (mFolderChangeListener != null) {
+            mFolderChangeListener.onFolderStateChanged(mFilterTab, getCurrentBreadcrumb());
+        }
+    }
+
+    private void rebuildProjection() {
+        mProjectedRows = DownloadFolderProjection.build(
+                mContext,
+                mIterator.getSnapshotPendingMissions(),
+                mIterator.getSnapshotMissions(),
+                mFilterTab,
+                mOpenSeries,
+                mOpenSeason
+        );
+    }
+
     @Override
     @NonNull
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         switch (viewType) {
-            case DownloadManager.SPECIAL_PENDING:
-            case DownloadManager.SPECIAL_FINISHED:
+            case DownloadFolderProjection.VIEW_TYPE_PENDING_HEADER:
+            case DownloadFolderProjection.VIEW_TYPE_FINISHED_HEADER:
                 return new ViewHolderHeader(mInflater.inflate(R.layout.missions_header, parent, false));
+            case DownloadFolderProjection.VIEW_TYPE_FOLDER:
+                return new ViewHolderFolder(mInflater.inflate(R.layout.item_download_folder_card, parent, false));
         }
 
         return new ViewHolderItem(mInflater.inflate(mLayout, parent, false));
@@ -163,17 +354,16 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
     public void onViewRecycled(@NonNull ViewHolder view) {
         super.onViewRecycled(view);
 
-        if (view instanceof ViewHolderHeader) return;
+        if (!(view instanceof ViewHolderItem)) return;
         ViewHolderItem h = (ViewHolderItem) view;
 
-        if (h.item.mission instanceof DownloadMission) {
+        if (h.item != null && h.item.mission instanceof DownloadMission) {
             mPendingDownloadsItems.remove(h);
             if (mPendingDownloadsItems.size() < 1) {
                 checkMasterButtonsVisibility();
             }
         }
 
-        h.popupMenu.dismiss();
         h.item = null;
         h.resetSpeedMeasure();
     }
@@ -181,18 +371,42 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
     @Override
     @SuppressLint("SetTextI18n")
     public void onBindViewHolder(@NonNull ViewHolder view, @SuppressLint("RecyclerView") int pos) {
-        DownloadManager.MissionItem item = mIterator.getItem(pos);
+        final DownloadFolderProjection.Row row = mProjectedRows.get(pos);
 
         if (view instanceof ViewHolderHeader) {
-            if (item.special == DownloadManager.SPECIAL_NOTHING) return;
-            if (item.special == DownloadManager.SPECIAL_PENDING) {
-                ((ViewHolderHeader) view).header.setText(R.string.missions_header_pending);
-            } else {
-                ((ViewHolderHeader) view).header.setText("Your downloads");
-                if (mClear != null) mClear.setVisible(true);
+            if (row instanceof DownloadFolderProjection.Row.Header hdr) {
+                ((ViewHolderHeader) view).header.setText(hdr.getTitle());
+                if (!hdr.isPending() && mClear != null) mClear.setVisible(true);
             }
             return;
         }
+
+        if (view instanceof ViewHolderFolder) {
+            if (row instanceof DownloadFolderProjection.Row.Folder fld) {
+                final ViewHolderFolder fh = (ViewHolderFolder) view;
+                fh.title.setText(fld.getSeasonName() != null ? fld.getSeasonName() : fld.getSeriesName());
+                fh.subtitle.setText(fld.getSubtitle());
+                fh.badge.setText(fld.getBadgeText());
+                if (fld.getThumbModel() != null && !fld.getThumbModel().isEmpty()) {
+                    CoilHelper.INSTANCE.loadThumbnail(fh.thumb, fld.getThumbModel());
+                } else {
+                    fh.thumb.setImageResource(R.drawable.placeholder_thumbnail_video);
+                }
+                fh.itemView.setOnClickListener(v -> {
+                    mOpenSeries = fld.getSeriesName();
+                    mOpenSeason = fld.getSeasonName();
+                    rebuildProjection();
+                    notifyDataSetChanged();
+                    checkEmptyMessageVisibility();
+                    notifyFolderChanged();
+                });
+            }
+            return;
+        }
+
+        if (!(row instanceof DownloadFolderProjection.Row.MissionRow missionRow)) return;
+        DownloadManager.MissionItem item = new DownloadManager.MissionItem(
+                DownloadManager.SPECIAL_NOTHING, missionRow.getMission());
 
         ViewHolderItem h = (ViewHolderItem) view;
         h.item = item;
@@ -215,11 +429,18 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         }
 
         if (h.channelRow != null && h.channel != null) {
-            if (meta != null && !meta.getUploaderName().isEmpty()) {
+            final boolean hasChannel = meta != null && !meta.getUploaderName().isEmpty();
+            if (hasChannel) {
                 h.channel.setText(meta.getUploaderName());
+            }
+            if (h.channelWrap != null) {
+                h.channelWrap.setVisibility(hasChannel ? View.VISIBLE : View.GONE);
                 h.channelRow.setVisibility(View.VISIBLE);
             } else {
-                h.channelRow.setVisibility(View.GONE);
+                h.channelRow.setVisibility(hasChannel ? View.VISIBLE : View.GONE);
+            }
+            if (h.statusDot != null) {
+                h.statusDot.setVisibility(hasChannel ? View.VISIBLE : View.GONE);
             }
         }
 
@@ -239,12 +460,12 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
 
         if (h.item.mission instanceof DownloadMission) {
             if (h.progressBarView != null) h.progressBarView.setVisibility(View.VISIBLE);
+            if (h.watchProgress != null) h.watchProgress.setVisibility(View.GONE);
             DownloadMission mission = (DownloadMission) item.mission;
             String length = Utility.formatBytes(mission.getLength());
             if (mission.running && !mission.isPsRunning()) length += " --.- kB/s";
 
             h.size.setText(length);
-            h.pause.setTitle(mission.unknownLength ? R.string.stop : R.string.pause);
             updateProgress(h);
             mPendingDownloadsItems.add(h);
 
@@ -252,7 +473,6 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         } else {
             if (h.progressBarView != null) h.progressBarView.setVisibility(View.GONE);
             h.progress.setMarquee(false);
-            h.status.setText("100%");
             h.progress.setProgress(1.0f);
             if (meta != null && meta.getViewCount() >= 0) {
                 h.size.setText(Localization.shortViewCount(mContext, meta.getViewCount()));
@@ -263,17 +483,19 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
             DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault());
             Date date = new Date(item.mission.timestamp);
             h.date.setText("• " + dateFormat.format(date));
+
+            bindFinishedWatchStatus(h, item, meta);
         }
     }
 
     @Override
     public int getItemCount() {
-        return mIterator.getOldListSize();
+        return mProjectedRows.size();
     }
 
     @Override
     public int getItemViewType(int position) {
-        return mIterator.getSpecialAtItem(position);
+        return mProjectedRows.get(position).getViewType();
     }
 
     @SuppressLint("DefaultLocale")
@@ -667,111 +889,276 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         }
     }
 
-    private boolean handlePopupItem(@NonNull ViewHolderItem h, @NonNull MenuItem option) {
-        if (h.item == null) return true;
+    private void bindFinishedWatchStatus(
+            @NonNull final ViewHolderItem h,
+            @NonNull final DownloadManager.MissionItem item,
+            final DownloadMetadataStore.DownloadMeta meta) {
+        final String key = watchCacheKey(item.mission);
+        final DownloadMetadataStore.WatchStatus cached = mWatchCache.get(key);
+        applyWatchUi(h, cached);
 
-        int id = option.getItemId();
-        DownloadMission mission = h.item.mission instanceof DownloadMission ? (DownloadMission) h.item.mission : null;
+        compositeDisposable.add(
+                Single.fromCallable(() -> DownloadMetadataStore.resolveWatchStatus(
+                                mContext, item.mission, meta))
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .subscribe(status -> {
+                            mWatchCache.put(key, status);
+                            if (h.item == item) {
+                                applyWatchUi(h, status);
+                            }
+                        }, ignored -> { })
+        );
+    }
 
-        if (mission != null) {
-            if (id == R.id.start) {
-                h.status.setText(UNDEFINED_PROGRESS);
-                mDownloadManager.resumeMission(mission);
-                return true;
-            } else if (id == R.id.pause) {
-                mDownloadManager.pauseMission(mission);
-                return true;
-            } else if (id == R.id.error_message_view) {
-                showError(mission);
-                return true;
-            } else if (id == R.id.queue) {
-                boolean flag = !h.queue.isChecked();
-                h.queue.setChecked(flag);
-                mission.setEnqueued(flag);
-                updateProgress(h);
-                return true;
-            } else if (id == R.id.retry) {
-                if (mission.isPsRunning()) {
-                    mission.psContinue(true);
-                } else {
-                    mDownloadManager.tryRecover(mission);
-                    if (mission.storage.isInvalid())
-                        mRecover.tryRecover(mission);
-                    else
-                        recoverMission(mission);
+    private String watchCacheKey(@NonNull final Mission mission) {
+        final String uri = mission.storage != null && !mission.storage.isInvalid()
+                ? mission.storage.getUri().toString()
+                : "";
+        return uri + "|" + (mission.source != null ? mission.source : "");
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void applyWatchUi(
+            @NonNull final ViewHolderItem h,
+            final DownloadMetadataStore.WatchStatus status) {
+        if (status == null || status.getFraction() <= 0f) {
+            if (h.watchProgress != null) h.watchProgress.setVisibility(View.GONE);
+            h.status.setText("100%");
+            return;
+        }
+        if (h.watchProgress != null) {
+            h.watchProgress.setVisibility(View.VISIBLE);
+            h.watchProgress.setMax(1000);
+            h.watchProgress.setProgress(Math.round(status.getFraction() * 1000f));
+        }
+        if (status.isWatched()) {
+            h.status.setText("Watched");
+        } else {
+            final int pct = Math.max(1, Math.min(99, Math.round(status.getFraction() * 100f)));
+            h.status.setText(pct + "% watched");
+        }
+    }
+
+    private void showMissionActionCard(@NonNull final ViewHolderItem h) {
+        if (h.item == null) return;
+        if (mActiveActionSheet != null && mActiveActionSheet.isShowing()) {
+            mActiveActionSheet.dismiss();
+        }
+        final Mission rawMission = h.item.mission;
+        final String fileName = rawMission.storage != null ? rawMission.storage.getName() : "";
+        final DownloadMetadataStore.DownloadMeta meta =
+                DownloadMetadataStore.getMetadata(mContext, fileName, rawMission.source);
+
+        final String title = (meta != null && !meta.getTitle().isEmpty())
+                ? meta.getTitle()
+                : (fileName != null && !fileName.isEmpty() ? fileName : "Downloaded item");
+
+        String thumbModel = null;
+        if (meta != null && !meta.getLocalThumbPath().isEmpty()) {
+            final File localThumb = new File(meta.getLocalThumbPath());
+            if (localThumb.exists()) {
+                thumbModel = Uri.fromFile(localThumb).toString();
+            }
+        }
+        if (thumbModel == null && meta != null && !meta.getThumbnailUrl().isEmpty()) {
+            thumbModel = meta.getThumbnailUrl();
+        }
+
+        final DownloadMetadataStore.WatchStatus watchStatus =
+                rawMission instanceof FinishedMission ? mWatchCache.get(watchCacheKey(rawMission)) : null;
+        final StringBuilder subtitle = new StringBuilder();
+        if (meta != null && !meta.getUploaderName().isEmpty()) {
+            subtitle.append(meta.getUploaderName());
+        } else {
+            subtitle.append(Utility.formatBytes(rawMission.length));
+        }
+        if (watchStatus != null && watchStatus.getFraction() > 0f) {
+            subtitle.append(" • ").append(watchStatus.isWatched()
+                    ? "Watched"
+                    : Math.round(watchStatus.getFraction() * 100f) + "% watched");
+        } else if (rawMission instanceof FinishedMission && rawMission.length > 0) {
+            subtitle.append(" • ").append(Utility.formatBytes(rawMission.length));
+        }
+
+        final List<YtActionCardDialog.ActionItem> actions = new ArrayList<>();
+        final DownloadMission dm = rawMission instanceof DownloadMission
+                ? (DownloadMission) rawMission : null;
+
+        if (dm != null) {
+            if (dm.hasInvalidStorage()) {
+                actions.add(new YtActionCardDialog.ActionItem(
+                        mContext.getString(R.string.retry), R.drawable.ic_refresh, false, () -> {
+                    retryDownloadMission(dm);
+                    return kotlin.Unit.INSTANCE;
+                }));
+                actions.add(new YtActionCardDialog.ActionItem(
+                        mContext.getString(R.string.show_error), R.drawable.ic_info_outline, false, () -> {
+                    showError(dm);
+                    return kotlin.Unit.INSTANCE;
+                }));
+                actions.add(new YtActionCardDialog.ActionItem(
+                        mContext.getString(R.string.delete_file), R.drawable.ic_delete, true, () -> {
+                    deleteMissionCompletely(rawMission);
+                    return kotlin.Unit.INSTANCE;
+                }));
+            } else if (dm.isPsRunning()) {
+                if (dm.errCode == ERROR_INSUFFICIENT_STORAGE
+                        || dm.errCode == ERROR_POSTPROCESSING_HOLD) {
+                    actions.add(new YtActionCardDialog.ActionItem(
+                            mContext.getString(R.string.retry), R.drawable.ic_refresh, false, () -> {
+                        dm.psContinue(true);
+                        return kotlin.Unit.INSTANCE;
+                    }));
+                    actions.add(new YtActionCardDialog.ActionItem(
+                            mContext.getString(R.string.cancel), R.drawable.ic_close, false, () -> {
+                        dm.psContinue(false);
+                        return kotlin.Unit.INSTANCE;
+                    }));
+                    actions.add(new YtActionCardDialog.ActionItem(
+                            mContext.getString(R.string.show_error), R.drawable.ic_info_outline, false, () -> {
+                        showError(dm);
+                        return kotlin.Unit.INSTANCE;
+                    }));
                 }
-                return true;
-            } else if (id == R.id.cancel) {
-                mission.psContinue(false);
-                return false;
+            } else if (dm.running) {
+                final int pauseStr = dm.unknownLength ? R.string.stop : R.string.pause;
+                actions.add(new YtActionCardDialog.ActionItem(
+                        mContext.getString(pauseStr), R.drawable.ic_pause, false, () -> {
+                    mDownloadManager.pauseMission(dm);
+                    return kotlin.Unit.INSTANCE;
+                }));
+            } else {
+                if (dm.errCode != ERROR_NOTHING) {
+                    actions.add(new YtActionCardDialog.ActionItem(
+                            mContext.getString(R.string.show_error), R.drawable.ic_info_outline, false, () -> {
+                        showError(dm);
+                        return kotlin.Unit.INSTANCE;
+                    }));
+                }
+                final boolean canStart = !dm.isPsFailed() && dm.urls.length > 0;
+                if (canStart) {
+                    actions.add(new YtActionCardDialog.ActionItem(
+                            mContext.getString(R.string.start), R.drawable.ic_play_arrow, false, () -> {
+                        h.status.setText(UNDEFINED_PROGRESS);
+                        mDownloadManager.resumeMission(dm);
+                        return kotlin.Unit.INSTANCE;
+                    }));
+                    final String queueLabel = dm.enqueued
+                            ? "Remove from queue"
+                            : mContext.getString(R.string.enqueue);
+                    actions.add(new YtActionCardDialog.ActionItem(
+                            queueLabel,
+                            dm.enqueued ? R.drawable.ic_check : R.drawable.ic_playlist_add,
+                            false,
+                            () -> {
+                                dm.setEnqueued(!dm.enqueued);
+                                updateProgress(h);
+                                return kotlin.Unit.INSTANCE;
+                            }));
+                }
+                actions.add(new YtActionCardDialog.ActionItem(
+                        mContext.getString(R.string.delete_file), R.drawable.ic_delete, true, () -> {
+                    deleteMissionCompletely(rawMission);
+                    return kotlin.Unit.INSTANCE;
+                }));
             }
+        } else {
+            final boolean isAudio = rawMission.kind == 'a'
+                    || resolveMimeType(rawMission).startsWith("audio/");
+            actions.add(new YtActionCardDialog.ActionItem(
+                    isAudio ? "Play in Music Player" : "Play Offline",
+                    isAudio ? R.drawable.ic_headset : R.drawable.ic_play_arrow,
+                    false,
+                    () -> {
+                        OfflineMediaPlaybackHelper.playMissionInApp(mContext, rawMission);
+                        return kotlin.Unit.INSTANCE;
+                    }));
+            actions.add(new YtActionCardDialog.ActionItem(
+                    "Save to Gallery / Downloads",
+                    R.drawable.ic_file_download,
+                    false,
+                    () -> {
+                        showSaveToGalleryChooser(rawMission);
+                        return kotlin.Unit.INSTANCE;
+                    }));
+            actions.add(new YtActionCardDialog.ActionItem(
+                    mContext.getString(R.string.share),
+                    R.drawable.ic_share,
+                    false,
+                    () -> {
+                        shareFile(rawMission);
+                        return kotlin.Unit.INSTANCE;
+                    }));
         }
 
-        if (id == R.id.save_to_gallery) {
-            showSaveToGalleryChooser(h.item.mission);
-            return true;
-        } else if (id == R.id.menu_item_share) {
-            shareFile(h.item.mission);
-            return true;
-        } else if (id == R.id.delete) {// delete the entry and the file
-            mDeleter.append(h.item.mission, true);
-            applyChanges();
-            checkMasterButtonsVisibility();
-            return true;
-        } else if (id == R.id.delete_entry) {// just delete the entry
-            mDeleter.append(h.item.mission, false);
-            applyChanges();
-            checkMasterButtonsVisibility();
-            return true;
-        } else if (id == R.id.md5 || id == R.id.sha1) {
-            final StoredFileHelper storage = h.item.mission.storage;
-            if (!storage.existsAsFile()) {
-                Toast.makeText(mContext, R.string.missing_file, Toast.LENGTH_SHORT).show();
-                mDeleter.append(h.item.mission, true);
-                applyChanges();
-                return true;
-            }
-            final NotificationManager notificationManager
-                    = ContextCompat.getSystemService(mContext, NotificationManager.class);
-            final NotificationCompat.Builder progressNotificationBuilder
-                    = new NotificationCompat.Builder(mContext,
-                    mContext.getString(R.string.hash_channel_id))
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
-                    .setSmallIcon(R.drawable.ic_newpipe_triangle_white)
-                    .setContentTitle(mContext.getString(R.string.msg_calculating_hash))
-                    .setContentText(mContext.getString(R.string.msg_wait))
-                    .setProgress(0, 0, true)
-                    .setOngoing(true);
-
-            notificationManager.notify(HASH_NOTIFICATION_ID, progressNotificationBuilder
-                    .build());
-            compositeDisposable.add(
-                    Observable.fromCallable(() -> Utility.checksum(storage, id))
-                            .subscribeOn(Schedulers.computation())
-                            .observeOn(AndroidSchedulers.mainThread())
-                            .subscribe(result -> {
-                                ShareUtils.copyToClipboard(mContext, result);
-                                notificationManager.cancel(HASH_NOTIFICATION_ID);
-                            })
-            );
-            return true;
-        } else if (id == R.id.source) {
-            try {
-                Intent intent = NavigationHelper.getIntentByLink(mContext, h.item.mission.source);
-                intent.addFlags(Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP);
-                mContext.startActivity(intent);
-            } catch (Exception e) {
-                Log.w(TAG, "Selected item has a invalid source", e);
-            }
-            return true;
+        if (rawMission.source != null && !rawMission.source.isEmpty()) {
+            actions.add(new YtActionCardDialog.ActionItem(
+                    mContext.getString(R.string.show_info),
+                    R.drawable.ic_info_outline,
+                    false,
+                    () -> {
+                        try {
+                            final Intent intent = NavigationHelper.getIntentByLink(
+                                    mContext, rawMission.source);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP);
+                            mContext.startActivity(intent);
+                        } catch (final Exception e) {
+                            Log.w(TAG, "Selected item has an invalid source", e);
+                        }
+                        return kotlin.Unit.INSTANCE;
+                    }));
         }
-        return false;
+
+        if (dm == null) {
+            actions.add(new YtActionCardDialog.ActionItem(
+                    mContext.getString(R.string.delete_file),
+                    R.drawable.ic_delete,
+                    true,
+                    () -> {
+                        deleteMissionCompletely(rawMission);
+                        return kotlin.Unit.INSTANCE;
+                    }));
+        }
+
+        final int fallbackRes = rawMission.kind == 'a'
+                ? R.drawable.ic_music_note
+                : R.drawable.placeholder_thumbnail_video;
+        mActiveActionSheet = YtActionCardDialog.show(
+                mContext,
+                title,
+                subtitle.toString(),
+                thumbModel,
+                null,
+                fallbackRes,
+                actions
+        );
+    }
+
+    private void retryDownloadMission(@NonNull final DownloadMission mission) {
+        if (mission.isPsRunning()) {
+            mission.psContinue(true);
+        } else {
+            mDownloadManager.tryRecover(mission);
+            if (mission.storage.isInvalid()) {
+                if (mRecover != null) mRecover.tryRecover(mission);
+            } else {
+                recoverMission(mission);
+            }
+        }
+    }
+
+    private void deleteMissionCompletely(@NonNull final Mission mission) {
+        mDeleter.append(mission, true);
+        applyChanges();
+        checkMasterButtonsVisibility();
     }
 
     public void applyChanges() {
         mIterator.start();
-        DiffUtil.calculateDiff(mIterator, true).dispatchUpdatesTo(this);
         mIterator.end();
+        rebuildProjection();
+        notifyDataSetChanged();
 
         checkEmptyMessageVisibility();
         if (mClear != null) mClear.setVisible(mIterator.hasFinishedMissions());
@@ -780,6 +1167,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
     public void forceUpdate() {
         mIterator.start();
         mIterator.end();
+        rebuildProjection();
 
         for (ViewHolderItem item : mPendingDownloadsItems) {
             item.resetSpeedMeasure();
@@ -809,7 +1197,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
     }
 
     private void checkEmptyMessageVisibility() {
-        int flag = mIterator.getOldListSize() > 0 ? View.GONE : View.VISIBLE;
+        int flag = mProjectedRows.size() > 0 ? View.GONE : View.VISIBLE;
         if (mEmptyMessage.getVisibility() != flag) mEmptyMessage.setVisibility(flag);
     }
 
@@ -843,12 +1231,20 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
 
     public void onResume() {
         mDeleter.resume();
+        mWatchCache.clear();
+        mIterator.start();
+        mIterator.end();
+        rebuildProjection();
+        notifyDataSetChanged();
         HandlerCompat.postDelayed(mHandler, this::updater, UPDATER, 0);
     }
 
     public void onPaused() {
         mDeleter.pause();
         mHandler.removeCallbacksAndMessages(UPDATER);
+        if (mActiveActionSheet != null && mActiveActionSheet.isShowing()) {
+            mActiveActionSheet.dismiss();
+        }
     }
 
     public void recoverMission(DownloadMission mission) {
@@ -894,23 +1290,13 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         TextView size;
         TextView date;
         View progressBarView;
+        ProgressBar watchProgress;
         View channelRow;
+        View channelWrap;
+        View statusDot;
         TextView channel;
         TextView duration;
         ProgressDrawable progress;
-
-        PopupMenu popupMenu;
-        MenuItem retry;
-        MenuItem cancel;
-        MenuItem start;
-        MenuItem pause;
-        MenuItem saveToGallery;
-        MenuItem open;
-        MenuItem queue;
-        MenuItem showError;
-        MenuItem delete;
-        MenuItem source;
-        MenuItem checksum;
 
         long lastTimestamp = -1;
         double lastDone;
@@ -926,6 +1312,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
             if (progressBarView != null) {
                 progressBarView.setBackground(progress);
             }
+            watchProgress = itemView.findViewById(R.id.item_watch_progress);
 
             status = itemView.findViewById(R.id.item_status);
             name = itemView.findViewById(R.id.item_name);
@@ -933,31 +1320,24 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
             size = itemView.findViewById(R.id.item_size);
             date = itemView.findViewById(R.id.item_date);
             channelRow = itemView.findViewById(R.id.item_channel_row);
+            channelWrap = itemView.findViewById(R.id.item_channel_wrap);
+            statusDot = itemView.findViewById(R.id.item_status_dot);
             channel = itemView.findViewById(R.id.item_channel);
             duration = itemView.findViewById(R.id.item_duration);
 
             name.setSelected(true);
 
             ImageView button = itemView.findViewById(R.id.item_more);
-            popupMenu = buildPopup(button);
-            button.setOnClickListener(v -> showPopupMenu());
-
-            Menu menu = popupMenu.getMenu();
-            retry = menu.findItem(R.id.retry);
-            cancel = menu.findItem(R.id.cancel);
-            start = menu.findItem(R.id.start);
-            pause = menu.findItem(R.id.pause);
-            saveToGallery = menu.findItem(R.id.save_to_gallery);
-            open = menu.findItem(R.id.menu_item_share);
-            queue = menu.findItem(R.id.queue);
-            showError = menu.findItem(R.id.error_message_view);
-            delete = menu.findItem(R.id.delete);
-            source = menu.findItem(R.id.source);
-            checksum = menu.findItem(R.id.checksum);
+            button.setOnClickListener(v -> showMissionActionCard(this));
 
             itemView.setHapticFeedbackEnabled(true);
 
             itemView.setOnClickListener(v -> {
+                if (item == null) return;
+                if (mMultiSelectActive) {
+                    toggleMissionSelection(item.mission);
+                    return;
+                }
                 if (item.mission instanceof FinishedMission) {
                     org.schabi.newpipe.util.OfflineMediaPlaybackHelper.playMissionInApp(
                             mContext, item.mission);
@@ -965,78 +1345,12 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
             });
 
             itemView.setOnLongClickListener(v -> {
+                if (item == null) return true;
                 v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-                showPopupMenu();
+                mMultiSelectActive = true;
+                toggleMissionSelection(item.mission);
                 return true;
             });
-        }
-
-        private void showPopupMenu() {
-            retry.setVisible(false);
-            cancel.setVisible(false);
-            start.setVisible(false);
-            pause.setVisible(false);
-            if (saveToGallery != null) saveToGallery.setVisible(false);
-            open.setVisible(false);
-            queue.setVisible(false);
-            showError.setVisible(false);
-            delete.setVisible(false);
-            source.setVisible(false);
-            checksum.setVisible(false);
-
-            DownloadMission mission = item.mission instanceof DownloadMission ? (DownloadMission) item.mission : null;
-
-            if (mission != null) {
-                if (mission.hasInvalidStorage()) {
-                    retry.setVisible(true);
-                    delete.setVisible(true);
-                    showError.setVisible(true);
-                } else if (mission.isPsRunning()) {
-                    switch (mission.errCode) {
-                        case ERROR_INSUFFICIENT_STORAGE:
-                        case ERROR_POSTPROCESSING_HOLD:
-                            retry.setVisible(true);
-                            cancel.setVisible(true);
-                            showError.setVisible(true);
-                            break;
-                    }
-                } else {
-                    if (mission.running) {
-                        pause.setVisible(true);
-                    } else {
-                        if (mission.errCode != ERROR_NOTHING) {
-                            showError.setVisible(true);
-                        }
-
-                        queue.setChecked(mission.enqueued);
-
-                        delete.setVisible(true);
-
-                        boolean flag = !mission.isPsFailed() && mission.urls.length > 0;
-                        start.setVisible(flag);
-                        queue.setVisible(flag);
-                    }
-                }
-            } else {
-                if (saveToGallery != null) saveToGallery.setVisible(true);
-                open.setVisible(true);
-                delete.setVisible(true);
-                checksum.setVisible(true);
-            }
-
-            if (item.mission.source != null && !item.mission.source.isEmpty()) {
-                source.setVisible(true);
-            }
-
-            popupMenu.show();
-        }
-
-        private PopupMenu buildPopup(final View button) {
-            PopupMenu popup = new PopupMenu(mContext, button);
-            popup.inflate(R.menu.mission);
-            popup.setOnMenuItemClickListener(option -> handlePopupItem(this, option));
-
-            return popup;
         }
 
         private void resetSpeedMeasure() {
@@ -1055,6 +1369,34 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         }
     }
 
+    static class ViewHolderFolder extends RecyclerView.ViewHolder {
+        ImageView thumb;
+        TextView title;
+        TextView subtitle;
+        TextView badge;
+
+        ViewHolderFolder(View view) {
+            super(view);
+            thumb = itemView.findViewById(R.id.folder_thumb);
+            title = itemView.findViewById(R.id.folder_title);
+            subtitle = itemView.findViewById(R.id.folder_subtitle);
+            badge = itemView.findViewById(R.id.folder_count_badge);
+        }
+    }
+
+    public interface FolderChangeListener {
+        void onFolderStateChanged(
+                @NonNull DownloadFolderProjection.FilterTab tab,
+                String breadcrumb);
+    }
+
+    public interface MultiSelectListener {
+        void onMultiSelectChanged(
+                boolean active,
+                @NonNull List<Mission> visibleMissions,
+                @NonNull List<Mission> selectedMissions);
+    }
+
     public void setExportCustom(@NonNull ExportCustomHelper helper) {
         mExportCustom = helper;
     }
@@ -1071,10 +1413,14 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
                 || name.endsWith(".opus")
                 || name.endsWith(".ogg");
         final String presetLabel = isAudio
-                ? "Save to Downloads/ytplayer/Audio"
-                : "Save to Downloads/ytplayer/Video";
+                ? "Move to Downloads/ytplayer/Audio"
+                : "Move to Downloads/ytplayer/Video";
         if (mExportCustom == null) {
-            DownloadMetadataStore.saveToGallery(mContext, mission, mime);
+            DownloadMetadataStore.moveToGallery(
+                    mContext, mission, mDownloadManager, mime, null, () -> {
+                        notifyDataSetChanged();
+                        return kotlin.Unit.INSTANCE;
+                    });
             return;
         }
         new AlertDialog.Builder(mContext)
@@ -1082,7 +1428,11 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
                 .setItems(new CharSequence[]{presetLabel, "Choose custom location..."},
                         (dialog, which) -> {
                             if (which == 0) {
-                                DownloadMetadataStore.saveToGallery(mContext, mission, mime);
+                                DownloadMetadataStore.moveToGallery(
+                                        mContext, mission, mDownloadManager, mime, null, () -> {
+                                            notifyDataSetChanged();
+                                            return kotlin.Unit.INSTANCE;
+                                        });
                             } else {
                                 mExportCustom.chooseLocation(mission, mime);
                             }

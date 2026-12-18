@@ -51,6 +51,8 @@ public class LocalStatisticStreamItemHolder extends LocalItemHolder {
     @Nullable
     public final TextView itemAdditionalDetails;
     private final AnimatedProgressBar itemProgressView;
+    @Nullable
+    private final View itemBgMusicBtn;
 
     public LocalStatisticStreamItemHolder(final LocalItemBuilder itemBuilder,
                                           final ViewGroup parent) {
@@ -67,6 +69,7 @@ public class LocalStatisticStreamItemHolder extends LocalItemHolder {
         itemDurationView = itemView.findViewById(R.id.itemDurationView);
         itemAdditionalDetails = itemView.findViewById(R.id.itemAdditionalDetails);
         itemProgressView = itemView.findViewById(R.id.itemProgressView);
+        itemBgMusicBtn = itemView.findViewById(R.id.itemBgMusicBtn);
     }
 
     private String getStreamInfoDetailLine(final StreamStatisticsEntry entry,
@@ -119,6 +122,8 @@ public class LocalStatisticStreamItemHolder extends LocalItemHolder {
         // Default thumbnail is shown on error, while loading and if the url is empty
         CoilHelper.INSTANCE.loadThumbnail(itemThumbnailView,
                 item.getStreamEntity().getThumbnailUrl());
+        org.schabi.newpipe.info_list.dialog.YouTubeStreamMenuHelper
+                .bindBgMusicButton(itemBgMusicBtn, item.toStreamInfoItem());
 
         itemView.setOnClickListener(view -> {
             if (itemBuilder.getOnItemSelectedListener() != null) {

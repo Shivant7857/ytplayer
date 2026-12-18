@@ -21,6 +21,21 @@
         app:layout_constraintTop_toTopOf="parent"
         app:shapeAppearance="@style/Rounded8dpImageView" />
 
+    <ImageButton
+        android:id="@+id/itemBgMusicBtn"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_marginStart="6dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_player_circle_scrim"
+        android:contentDescription="@string/start_here_on_background"
+        android:padding="5dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_headset"
+        app:layout_constraintBottom_toBottomOf="@+id/itemThumbnailView"
+        app:layout_constraintStart_toStartOf="@+id/itemThumbnailView"
+        app:tint="@color/white" />
+
     <org.schabi.newpipe.views.NewPipeTextView
         android:id="@+id/itemDurationView"
         android:layout_width="wrap_content"
@@ -40,6 +55,19 @@
         app:layout_constraintEnd_toEndOf="@+id/itemThumbnailView"
         tools:text="1:09:10" />
 
+    <ImageButton
+        android:id="@+id/yt_more_vert_icon"
+        android:layout_width="24dp"
+        android:layout_height="28dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/more_options"
+        android:padding="2dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_yt_more_vert"
+        app:layout_constraintEnd_toEndOf="@+id/itemThumbnailView"
+        app:layout_constraintTop_toBottomOf="@+id/itemProgressView"
+        app:tint="?attr/yt_text_secondary" />
+
     <org.schabi.newpipe.views.NewPipeTextView
         android:id="@+id/itemVideoTitleView"
         android:layout_width="0dp"
@@ -49,7 +77,7 @@
         android:textAppearance="?android:attr/textAppearanceLarge"
         android:textSize="@dimen/video_item_search_title_text_size"
         app:layout_constraintBottom_toTopOf="@+id/itemUploaderView"
-        app:layout_constraintEnd_toEndOf="@+id/itemThumbnailView"
+        app:layout_constraintEnd_toStartOf="@+id/yt_more_vert_icon"
         app:layout_constraintStart_toStartOf="@+id/itemThumbnailView"
         app:layout_constraintTop_toBottomOf="@+id/itemProgressView"
         tools:text="@tools:sample/lorem[10]" />

@@ -3,7 +3,7 @@
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <size android:height="2dp" />
-            <solid android:color="#33FFFFFF" />
+            <solid android:color="#4DFFFFFF" />
         </shape>
     </item>
     <item android:id="@android:id/secondaryProgress">
@@ -18,7 +18,7 @@
         <clip>
             <shape android:shape="rectangle">
                 <size android:height="2dp" />
-                <solid android:color="#F2FFFFFF" />
+                <solid android:color="#FFFFFFFF" />
             </shape>
         </clip>
     </item>

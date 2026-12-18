@@ -105,6 +105,10 @@ data class StreamItem(
         }
 
         CoilHelper.loadThumbnail(viewBinding.itemThumbnailView, stream.thumbnailUrl)
+        org.schabi.newpipe.info_list.dialog.YouTubeStreamMenuHelper.bindBgMusicButton(
+            viewBinding.root.findViewById(R.id.itemBgMusicBtn),
+            stream.toStreamInfoItem()
+        )
 
         if (itemVersion != ItemVersion.MINI) {
             viewBinding.itemAdditionalDetails.text =

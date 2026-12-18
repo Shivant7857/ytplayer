@@ -47,6 +47,7 @@ public class DownloadManager {
 
     private final Handler mHandler;
     private final File mPendingMissionsDir;
+    private final Context mContext;
 
     private NetworkState mLastNetworkStatus = NetworkState.Unavailable;
 
@@ -70,6 +71,7 @@ public class DownloadManager {
         }
 
         mFinishedMissionStore = new FinishedMissionStore(context);
+        mContext = context.getApplicationContext();
         mHandler = handler;
         mMainStorageAudio = storageAudio;
         mMainStorageVideo = storageVideo;
@@ -294,7 +296,23 @@ public class DownloadManager {
             }
 
             if (alsoDeleteFile) {
+                org.schabi.newpipe.util.DownloadMetadataStore
+                        .cleanupLinkedMusicFile(mContext, mission);
                 mission.delete();
+            }
+        }
+    }
+
+    public void relinkFinishedMissionStorage(
+            @NonNull final Mission mission,
+            @NonNull final StoredFileHelper newStorage) {
+        synchronized (this) {
+            final String oldUri = mission.storage != null && !mission.storage.isInvalid()
+                    ? mission.storage.getUri().toString()
+                    : null;
+            mission.storage = newStorage;
+            if (mission instanceof FinishedMission) {
+                mFinishedMissionStore.relinkMissionPath(mission, oldUri);
             }
         }
     }
@@ -678,6 +696,31 @@ public class DownloadManager {
             hidden.remove(mission);
         }
 
+        public List<Mission> getSnapshotMissions() {
+            synchronized (DownloadManager.this) {
+                final List<Mission> list = new ArrayList<>(mMissionsFinished.size());
+                final List<Mission> hiddenSet = hidden;
+                for (final FinishedMission fm : mMissionsFinished) {
+                    if (!hiddenSet.contains(fm)) {
+                        list.add(fm);
+                    }
+                }
+                return list;
+            }
+        }
+
+        public List<Mission> getSnapshotPendingMissions() {
+            synchronized (DownloadManager.this) {
+                final List<Mission> list = new ArrayList<>(mMissionsPending.size());
+                for (final DownloadMission dm : mMissionsPending) {
+                    if (!hidden.contains(dm) || canRecoverMission(dm)) {
+                        list.add(dm);
+                    }
+                }
+                return list;
+            }
+        }
+
         public boolean hasFinishedMissions() {
             return hasFinished;
         }
@@ -741,12 +784,12 @@ public class DownloadManager {
         public int special;
         public Mission mission;
 
-        MissionItem(int s, Mission m) {
+        public MissionItem(int s, Mission m) {
             special = s;
             mission = m;
         }
 
-        MissionItem(int s) {
+        public MissionItem(int s) {
             this(s, null);
         }
     }

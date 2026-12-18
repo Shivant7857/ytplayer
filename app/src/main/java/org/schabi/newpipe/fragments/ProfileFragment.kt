@@ -433,6 +433,7 @@ class ProfileFragment : BaseFragment() {
             val title: TextView = view.findViewById(R.id.history_item_title)
             val channel: TextView = view.findViewById(R.id.history_item_channel)
             val more: View = view.findViewById(R.id.history_item_more)
+            val bgMusic: View? = view.findViewById(R.id.history_item_bg_music)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -455,6 +456,7 @@ class ProfileFragment : BaseFragment() {
                 holder.duration.visibility = View.GONE
             }
             CoilHelper.loadThumbnail(holder.thumb, entity.thumbnailUrl)
+            YouTubeStreamMenuHelper.bindBgMusicButton(holder.bgMusic, infoItem)
 
             holder.itemView.setOnClickListener {
                 NavigationHelper.openVideoDetailFragment(

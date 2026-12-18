@@ -261,6 +261,7 @@ public class DownloadManagerService extends Service {
         switch (msg.what) {
             case MESSAGE_FINISHED:
                 org.schabi.newpipe.util.AudioTagEmbedder.embedIfAudioAsync(this, mission);
+                org.schabi.newpipe.util.DownloadMetadataStore.linkMusicFileIfEligible(this, mission);
                 notifyMediaScanner(mission.storage.getUri());
                 notifyFinishedDownload(mission.storage.getName());
                 mManager.setFinished(mission);
